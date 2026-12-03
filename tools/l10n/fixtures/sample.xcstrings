@@ -1,0 +1,33 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Cancel" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Abbrechen" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Annuler" } }
+      }
+    },
+    "Welcome, %@" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Willkommen" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Bienvenue, %@" } }
+      }
+    },
+    "%lld photos" : {
+      "localizations" : {
+        "en" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld photo" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld photos" } } } } },
+        "fr" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld photo" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld photos" } } } } }
+      }
+    },
+    "Colour" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Colour" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

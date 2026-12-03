@@ -3,6 +3,8 @@ build/
 DerivedData/
 .DS_Store
 Packages/**/.build/
+*.pyc
+__pycache__/
 .scratch/
 .swiftpm/
 *.xcodeproj/

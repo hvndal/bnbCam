@@ -10,7 +10,7 @@ The owner asked for these explicitly on 2026-12-02. They apply to code, sample d
    - Time zone: `TimeZone.current`, show its abbreviation (PST, EST, ...). Store instants in UTC plus the zone identifier.
    - Currency: whatever StoreKit returns for the storefront. Never format prices by hand.
    - Dates and numbers: `Locale.current` formatters.
-2. **Languages:** launch with `en-US` and `en-CA`. Next language: `fr-CA` (Canada). Every user-facing string goes through `String(localized:)` so adding a language is mechanical.
+2. **Languages: multi-language from day one.** Wave 1 (v1.0): English (US) with en-CA, en-GB and en-AU variants, French (fr and fr-CA), German, Spanish (es and es-MX), Italian, Japanese. Wave 2: Portuguese (BR, PT), Dutch, Swedish, Danish, Norwegian, Finnish, Polish. Wave 3 by demand. Everything lives in one String Catalog; no concatenated sentences; evidence stays language-neutral; the evidence-pack language is selectable per export. Full plan, rules, workflow and risks: [localization/LANGUAGES.md](localization/LANGUAGES.md). The machine-readable list is [localization/languages.json](localization/languages.json).
 3. **Units:** metric or imperial follows the locale, with a manual override in Settings (GPS accuracy, distances).
 4. **PDF page size:** US Letter by default in the US and Canada, A4 elsewhere, user-overridable.
 5. **Sample, demo and test data must be North American and neutral:**

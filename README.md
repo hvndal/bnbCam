@@ -8,6 +8,7 @@ An iPhone app for short-term-rental hosts: before and after photos of every room
 
 - [docs/PROJECT-STATE.md](docs/PROJECT-STATE.md): decisions, pricing ladder, design tokens, known gaps, next steps.
 - [docs/LOCALE-AND-AUDIENCE.md](docs/LOCALE-AND-AUDIENCE.md): the global / US-Canada-first rules (no region-specific defaults).
+- [docs/localization/LANGUAGES.md](docs/localization/LANGUAGES.md): the multi-language plan (English variants, French, German, Spanish, Italian, Japanese first) and the `tools/l10n` checker.
 - [tools/workflows/README.md](tools/workflows/README.md): how to run the multi-agent build workflow later.
 - Design: Figma file key `3nH5SjFK581zba2yJK8QLY`; screenshots in `docs/design/`.
 

@@ -6,7 +6,7 @@
 
 1. Open this repo in Claude Code (any machine), with the **Figma connector** enabled (the design agents read the Figma file `3nH5SjFK581zba2yJK8QLY`; they never write to it).
 2. Say: `Run the workflow in tools/workflows/ios-foundation.js`. Claude calls the Workflow tool with `scriptPath` pointing at this file. Workflows only run when you ask for multi-agent work in your own words or have ultracode on.
-3. Expect roughly 40 to 60 agents and a long run. Progress shows in `/workflows`.
+3. Expect roughly 50 to 70 agents and a long run. Progress shows in `/workflows`.
 
 The script writes to the repo (docs, `Packages/BnbCamCore`, app shell) and never commits, pushes or installs anything.
 
@@ -14,11 +14,11 @@ The script writes to the repo (docs, `Packages/BnbCamCore`, app shell) and never
 
 | Phase | Agents | Output |
 |---|---|---|
-| Research | 5 (SDK, capture and evidence, export, StoreKit, tooling) | `docs/research/*.md` with sources |
+| Research | 6 (SDK, capture and evidence, export, StoreKit, tooling, localization) | `docs/research/*.md` with sources |
 | Design specs | 3 (shell/home/settings, capture/review, export/paywall/handoff) | `docs/design/*.md` + PNGs in `docs/design/refs/` |
 | Contract | 1 architect + 2 reviewers + fixer | frozen models, protocols, routes, ownership map |
-| Foundation | 3 (pure-Swift core + tests, app shell + theme + fakes, plan docs) | `Packages/BnbCamCore`, `BnbCam/`, `docs/PLAN.md` etc. |
-| Review | 6 lenses, then 2 skeptics per blocker/major finding, then fixers | confirmed fixes only |
+| Foundation | 4 (pure-Swift core + tests, app shell + theme + fakes, localization layer with wave-1 String Catalogs, plan docs) | `Packages/BnbCamCore`, `BnbCam/`, `BnbCam/Resources/*.xcstrings`, `docs/PLAN.md` etc. |
+| Review | 7 lenses (incl. i18n readiness), then 2 skeptics per blocker/major finding, then fixers | confirmed fixes only |
 | Critic | 1 | `docs/STATUS.md`: honest report of what was and was NOT verified |
 
 There is no compiler on the dev machine, so the review phase is adversarial reading plus Python cross-checks of the algorithms (SHA-256, CRC-32, ZIP layout). Nothing it produces counts as built until a macOS CI run or an Xcode build says so.
