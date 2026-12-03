@@ -1,0 +1,20 @@
+name: BnbCam
+options:
+  bundleIdPrefix: com.bnbcam
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  BnbCam:
+    type: application
+    platform: iOS
+    sources: [BnbCam]
+    info:
+      path: BnbCam/Info.plist
+      properties:
+        CFBundleDisplayName: bnb cam
+        UILaunchScreen: {}
+        NSCameraUsageDescription: bnb cam uses the camera to take photos.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bnbcam.app
+        SWIFT_VERSION: "5.0"
