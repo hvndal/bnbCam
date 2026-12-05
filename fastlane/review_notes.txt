@@ -1,0 +1,5 @@
+BeforeCam needs no account and has no server. Everything stays on the iPhone until the user exports a report.
+
+To try it: tap "New stay", pick a type and the rooms, then tap "Check-in" and take a photo in each room. Open a photo and tap "Verify" to re-check its seal. Tap "Export proof", then "Create report & open Gmail" to build the PDF and ZIP report and open the share sheet (Gmail is optional; any share target works).
+
+The camera is required (sealed photos must be taken in the app). Location is optional and only adds where each photo was taken. Microphone is used only for walkthrough videos. PhotosPicker is used to import older photos, which are marked "not sealed"; no photo-library permission is requested.

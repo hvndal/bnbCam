@@ -1,0 +1,23 @@
+# Uploads the product page (name, subtitle, keywords, description, promo text)
+# in 50 locales from fastlane/metadata, plus screenshots from fastlane/screenshots.
+app_identifier("com.beforecam.app")
+platform("ios")
+metadata_path("./fastlane/metadata")
+screenshots_path("./fastlane/screenshots")
+copyright("#{Time.now.year} BeforeCam")
+primary_category("PRODUCTIVITY")
+secondary_category("UTILITIES")
+price_tier(0)
+submit_for_review(false)
+automatic_release(false)
+force(true)                 # skip the HTML preview
+precheck_include_in_app_purchases(false)
+app_review_information(
+  first_name: "",           # fill in before submitting
+  last_name: "",
+  phone_number: "",
+  email_address: "",
+  demo_user: "",
+  demo_password: "",
+  notes: File.read(File.expand_path("review_notes.txt", __dir__))
+)

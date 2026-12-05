@@ -1,21 +1,27 @@
-# bnbCam (iOS)
+# BeforeCam (iOS)
 
-An iPhone app for short-term-rental hosts: before and after photos of every room, stamped with tamper-evident metadata, compiled into an evidence pack (PDF + ZIP with a SHA-256 manifest) for damage claims. Global audience, United States and Canada first. Working design name: StayShot (final brand name not chosen yet).
+Sealed check-in and check-out photos for any stay: hotels, rentals, inns and long-term lets, for guests and hosts alike. Each photo and video is hashed with its time, place and device the moment it is taken, and every seal links to the one before it, so any later edit or deletion shows. Reports export as a PDF plus a ZIP of the originals through the share sheet (Gmail, Mail, Files, Drive, Dropbox). Local-only: no account, no server.
 
-> **Status: starter only. Nothing in this repo has been compiled or run.** There is no Mac, Xcode or Swift toolchain on the development machine. See [docs/PROJECT-STATE.md](docs/PROJECT-STATE.md) for what exists, what was decided and what comes next.
-
-## Start here
-
-- [docs/PROJECT-STATE.md](docs/PROJECT-STATE.md): decisions, pricing ladder, design tokens, known gaps, next steps.
-- [docs/LOCALE-AND-AUDIENCE.md](docs/LOCALE-AND-AUDIENCE.md): the global / US-Canada-first rules (no region-specific defaults).
-- [docs/localization/LANGUAGES.md](docs/localization/LANGUAGES.md): the multi-language plan (English variants, French, German, Spanish, Italian, Japanese first) and the `tools/l10n` checker.
-- [tools/workflows/README.md](tools/workflows/README.md): how to run the multi-agent build workflow later.
-- Design: Figma file key `3nH5SjFK581zba2yJK8QLY`; screenshots in `docs/design/`.
-
-## Open in Xcode (needs a Mac or a cloud macOS build)
+## Open in Xcode
 
 1. `brew install xcodegen`
-2. From the repo root: `xcodegen generate`
-3. Open `BnbCam.xcodeproj` and run.
+2. `xcodegen generate`
+3. Open `BeforeCam.xcodeproj` and run (Xcode 26 or later, iOS 18+ target).
 
-The Xcode project is generated from `project.yml`, so edit that file rather than the `.xcodeproj` (which is git-ignored). Building and running iOS apps needs Xcode 26 or later on macOS; Apple requires Xcode 26 / the iOS 26 SDK for App Store uploads since 2026-04-28.
+Edit `project.yml`, not the generated `.xcodeproj` (git-ignored).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `BeforeCam/App` | App entry and tab bar |
+| `BeforeCam/Models` | SwiftData models: Stay, Room, Capture |
+| `BeforeCam/Services` | Camera, capture recorder, sealing (SHA-256 chain), location, report builder (PDF + ZIP) |
+| `BeforeCam/Views` | Stays, capture, evidence detail, compare, export, timeline, reports, settings, onboarding |
+| `BeforeCam/Resources` | Assets (icon, illustrations, colors), `Localizable.xcstrings` and `InfoPlist.xcstrings` (52 languages), privacy manifest |
+| `BeforeCamTests` | Sealing unit tests |
+| `fastlane/` | App Store product page in 50 locales, screenshot export steps, review notes |
+| `marketing/` | Header and promo graphics, logo lockups |
+| `docs/APP-STORE-SUBMISSION.md` | What is left to do before submitting |
+
+CI (`.github/workflows/ios.yml`) checks the string catalogs and builds and tests the app on a macOS runner.

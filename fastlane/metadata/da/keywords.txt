@@ -1,0 +1,1 @@
+depositum,lejebolig,indflytning,fraflytning,skade,lejer,udlejer,hotel,sommerhus,syn,lejlighed

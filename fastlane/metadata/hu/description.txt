@@ -1,0 +1,12 @@
+Bizonyítsd, hogy minden rendben volt.
+
+A BeforeCam bizonyítékrögzítő kamerává teszi az iPhone-odat minden szálláshoz: szállodákhoz, apartmanokhoz, fogadókhoz és albérletekhez. Járd végig helyiségenként érkezéskor és távozáskor. Minden fotó és videó időt, helyet és eszközadatot kap, majd lepecsételődik, így minden későbbi módosítás látszik.
+
+• Helyiségenkénti irányított fotózás, listákkal minden szállástípushoz
+• Manipulációbiztos pecsét és fájl-hash minden képen
+• A teljes tartózkodás idővonala, incidensekkel együtt
+• Előtte–utána összehasonlítás egymás mellett
+• Bizonyíték exportálása egy koppintással: PDF-jelentés, fotónkénti napló, Gmail-piszkozat, Fájlok, Google Drive vagy Dropbox
+• Sablonok Airbnb-, Booking.com- és Vrbo-igényekhez és kaucióvitákhoz
+
+Alapból privát: nincs fiók, nincs felhő. A fotóid az iPhone-odon maradnak, amíg meg nem osztod őket.

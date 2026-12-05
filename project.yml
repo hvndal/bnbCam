@@ -1,20 +1,71 @@
-name: BnbCam
+# XcodeGen spec. Run `xcodegen generate`, then open BeforeCam.xcodeproj.
+# The bundle id lives in ONE place (BUNDLE_ID below). It cannot change after
+# the first App Store upload, so confirm it before registering it.
+name: BeforeCam
 options:
-  bundleIdPrefix: com.bnbcam
+  bundleIdPrefix: com.beforecam
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
+  developmentLanguage: en
+settings:
+  base:
+    BUNDLE_ID: com.beforecam.app
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""   # set your Apple Developer Team ID
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 targets:
-  BnbCam:
+  BeforeCam:
     type: application
     platform: iOS
-    sources: [BnbCam]
+    sources:
+      - path: BeforeCam
     info:
-      path: BnbCam/Info.plist
+      path: BeforeCam/Info.plist
       properties:
-        CFBundleDisplayName: bnb cam
-        UILaunchScreen: {}
-        NSCameraUsageDescription: bnb cam uses the camera to take photos.
+        CFBundleDisplayName: BeforeCam
+        CFBundleDevelopmentRegion: en
+        CFBundleAllowMixedLocalizations: true
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.productivity
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        LSApplicationQueriesSchemes: [googlegmail]
+        # Base (English) text. Translations live in BeforeCam/Resources/InfoPlist.xcstrings.
+        NSCameraUsageDescription: BeforeCam uses the camera to take sealed photos and videos of your stay.
+        NSMicrophoneUsageDescription: BeforeCam records sound with walkthrough videos.
+        NSLocationWhenInUseUsageDescription: BeforeCam adds where each photo was taken to its sealed record. It never leaves your iPhone unless you export a report.
+        # Reports show up in Files › On My iPhone › BeforeCam.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # PhotosPicker runs out of process, so no photo-library permission is needed.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.bnbcam.app
-        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID)
+        PRODUCT_NAME: BeforeCam
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: YES
+  BeforeCamTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [BeforeCamTests]
+    dependencies:
+      - target: BeforeCam
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  BeforeCam:
+    build:
+      targets:
+        BeforeCam: all
+        BeforeCamTests: [test]
+    test:
+      targets: [BeforeCamTests]

@@ -1,0 +1,3 @@
+app_identifier("com.beforecam.app")
+# apple_id("you@example.com")   # your Apple Account email
+# team_id("XXXXXXXXXX")         # Apple Developer Team ID

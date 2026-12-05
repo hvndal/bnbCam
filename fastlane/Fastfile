@@ -1,0 +1,13 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Upload product page text and screenshots (no binary, no review submission)"
+  lane :metadata do
+    deliver(skip_binary_upload: true, skip_screenshots: false, overwrite_screenshots: true)
+  end
+
+  desc "Upload product page text only"
+  lane :text do
+    deliver(skip_binary_upload: true, skip_screenshots: true)
+  end
+end

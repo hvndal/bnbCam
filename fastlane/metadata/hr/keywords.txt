@@ -1,0 +1,1 @@
+depozit,najam,stan,šteta,najmoprimac,najmodavac,hotel,apartman,primopredaja,zapisnik,smještaj

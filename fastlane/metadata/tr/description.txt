@@ -1,0 +1,12 @@
+Her şeyin yolunda olduğunu kanıtlayın.
+
+BeforeCam, iPhone’unuzu her konaklama için bir kanıt kamerasına dönüştürür: oteller, kısa dönem kiralıklar, pansiyonlar ve kiralık evler. Girişte ve çıkışta oda oda dolaşın. Her fotoğraf ve video saat, konum ve cihaz bilgisi alır ve mühürlenir; sonradan yapılan her değişiklik görünür.
+
+• Her konaklama türü için listelerle oda oda rehberli çekim
+• Her karede değiştirilemez mühür ve dosya özeti (hash)
+• Olaylar dâhil tüm konaklamanın zaman çizelgesi
+• Önce / sonra yan yana karşılaştırma
+• Tek dokunuşla kanıt dışa aktarma: PDF rapor, fotoğraf başına kanıt kaydı, Gmail taslağı, Dosyalar, Google Drive veya Dropbox
+• Airbnb, Booking.com ve Vrbo talepleri ile depozito anlaşmazlıkları için şablonlar
+
+Tasarımdan gelen gizlilik: hesap yok, bulut yok. Fotoğraflarınız siz paylaşana kadar iPhone’unuzda kalır.

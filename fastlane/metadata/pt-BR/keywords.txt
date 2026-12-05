@@ -1,0 +1,1 @@
+caução,vistoria,aluguel,danos,inquilino,proprietário,hotel,temporada,imóvel,apartamento,laudo

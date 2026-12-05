@@ -1,0 +1,1 @@
+depósito,renta,departamento,daños,inquilino,arrendador,hotel,inventario,reclamo,casa,vacacional

@@ -1,0 +1,12 @@
+Chứng minh nơi ở vẫn nguyên vẹn.
+
+BeforeCam biến iPhone thành máy ảnh thu thập bằng chứng cho mọi kỳ lưu trú: khách sạn, homestay, nhà nghỉ và nhà thuê. Đi qua từng phòng khi nhận và trả phòng. Mỗi ảnh và video được ghi thời gian, vị trí, thông tin thiết bị rồi niêm phong, nên mọi chỉnh sửa sau đó đều lộ rõ.
+
+• Chụp có hướng dẫn theo từng phòng, kèm danh sách kiểm tra cho mọi loại chỗ ở
+• Niêm phong chống chỉnh sửa và mã băm tệp trên mọi ảnh
+• Dòng thời gian của cả kỳ lưu trú, gồm cả sự cố
+• So sánh trước và sau cạnh nhau
+• Xuất bằng chứng một chạm: báo cáo PDF, nhật ký từng ảnh, bản nháp Gmail, Tệp, Google Drive hoặc Dropbox
+• Mẫu cho yêu cầu bồi thường trên Airbnb, Booking.com, Vrbo và tranh chấp tiền cọc
+
+Riêng tư từ thiết kế: không tài khoản, không đám mây. Ảnh ở lại trên iPhone cho tới khi bạn chia sẻ.

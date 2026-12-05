@@ -1,0 +1,12 @@
+Demostra que tot estava bé.
+
+BeforeCam converteix l’iPhone en una càmera de proves per a cada estada: hotels, pisos turístics, hostals i lloguers. Recorre estança per estança a l’entrada i a la sortida: cada foto i vídeo porta hora, ubicació i dades del dispositiu, i queda segellat perquè qualsevol canvi es noti.
+
+• Captura guiada per estança, amb llistes per a cada tipus d’allotjament
+• Segell inviolable i hash del fitxer a cada foto
+• Cronologia de tota l’estada, incidents inclosos
+• Comparació abans / després
+• Exporta la prova amb un toc: informe PDF, registre per foto, esborrany de Gmail, Fitxers, Google Drive o Dropbox
+• Plantilles per a reclamacions d’Airbnb, Booking.com i Vrbo i disputes de fiança
+
+Privat per disseny: sense compte ni núvol. Les fotos es queden a l’iPhone fins que les comparteixis.

@@ -1,0 +1,14 @@
+Demuestra que todo estaba bien.
+
+BeforeCam convierte tu iPhone en una cámara de pruebas para cada estancia: hoteles, rentas vacacionales, posadas y casas en renta. Recorre habitación por habitación al llegar y al salir: cada foto y video lleva hora, ubicación y datos del dispositivo, y queda sellado para que cualquier cambio posterior se note.
+
+• Captura guiada por habitación, con listas para cada tipo de alojamiento
+• Sello a prueba de manipulación y hash del archivo en cada foto
+• Cronología de toda la estancia, incidentes incluidos
+• Comparación antes / después lado a lado
+• Exporta la prueba con un toque: reporte PDF, registro por foto, borrador de Gmail, Archivos, Google Drive o Dropbox
+• Plantillas para reclamaciones de Airbnb, Booking.com y Vrbo y disputas de depósito
+
+Privado por diseño: sin cuenta ni nube. Tus fotos se quedan en tu iPhone hasta que decidas compartirlas.
+
+Para huéspedes, anfitriones, inquilinos y arrendadores.
