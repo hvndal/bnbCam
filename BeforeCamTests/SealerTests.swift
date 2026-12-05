@@ -38,7 +38,14 @@ final class SealerTests: XCTestCase {
         XCTAssertTrue(text.contains("uptime=1234.568"))
         XCTAssertTrue(text.contains("lat=48.858370"))
         XCTAssertTrue(text.contains("hdg=181.2") || text.contains("hdg=181.3"))
-        XCTAssertFalse(text.contains(","), "Decimal separators must never be localized")
+        // Numeric fields must use "." whatever the locale. (Other fields, like the
+        // device model "iPhone17,1", may legitimately contain commas.)
+        for line in text.split(separator: "\n") {
+            let isNumeric = ["lat=", "lon=", "alt=", "acc=", "uptime=", "hdg="].contains { line.hasPrefix($0) }
+            if isNumeric {
+                XCTAssertFalse(line.contains(","), "Decimal separators must never be localized: \(line)")
+            }
+        }
     }
 
     func testMissingValuesUseDash() {
