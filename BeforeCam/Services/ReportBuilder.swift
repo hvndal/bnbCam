@@ -225,14 +225,14 @@ enum ReportBuilder {
                                   withAttributes: [.font: font, .foregroundColor: UIColor(hex: 0xF2A900)])
     }
 
-    private static func measure(_ string: String, font: UIFont, width: CGFloat) -> CGFloat {
+    nonisolated private static func measure(_ string: String, font: UIFont, width: CGFloat) -> CGFloat {
         let rect = (string as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
                                                      options: [.usesLineFragmentOrigin, .usesFontLeading],
                                                      attributes: [.font: font], context: nil)
         return ceil(rect.height)
     }
 
-    private static func draw(_ string: String, font: UIFont, color: UIColor, in rect: CGRect) {
+    nonisolated private static func draw(_ string: String, font: UIFont, color: UIColor, in rect: CGRect) {
         let style = NSMutableParagraphStyle()
         style.lineBreakMode = .byWordWrapping
         style.baseWritingDirection = .natural
