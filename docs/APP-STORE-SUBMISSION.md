@@ -11,7 +11,7 @@ Everything below is already in the repo except the items marked **you**.
 
 ## 2. Build and upload
 
-Builds need macOS with Xcode 26 (the iOS 26 SDK is required for uploads since 28 April 2026). With no Mac, use Xcode Cloud or a GitHub Actions macOS runner with signing set up.
+Builds need macOS with Xcode 26 (the iOS 26 SDK is required for uploads since 28 April 2026). With no Mac, run the `TestFlight` GitHub workflow (`gh workflow run testflight.yml`); setup is in the README under "TestFlight".
 
 ```
 brew install xcodegen

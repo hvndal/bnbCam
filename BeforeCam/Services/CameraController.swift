@@ -12,7 +12,9 @@ final class CameraController: NSObject, ObservableObject {
     @Published private(set) var isAvailable = false
     @Published private(set) var isAuthorized = false
     @Published private(set) var isRecording = false
-    @Published var mode: Mode = .photo
+    @Published var mode: Mode = .photo {
+        didSet { applyPreset() }
+    }
 
     let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "beforecam.camera")
@@ -32,6 +34,17 @@ final class CameraController: NSObject, ObservableObject {
             guard let self else { return }
             if !self.configured { self.configure() }
             if self.configured, !self.session.isRunning { self.session.startRunning() }
+        }
+    }
+
+    /// The .photo preset is for stills; video needs a movie preset or recording can fail or come out tiny.
+    private func applyPreset() {
+        let target: AVCaptureSession.Preset = mode == .video ? .high : .photo
+        sessionQueue.async { [weak self] in
+            guard let self, self.configured, !self.movieOutput.isRecording else { return }
+            self.session.beginConfiguration()
+            if self.session.canSetSessionPreset(target) { self.session.sessionPreset = target }
+            self.session.commitConfiguration()
         }
     }
 
@@ -75,6 +88,12 @@ final class CameraController: NSObject, ObservableObject {
         }
         if session.canAddOutput(movieOutput) {
             session.addOutput(movieOutput)
+        }
+        // The app is portrait-only. Without this, files come out in the sensor's landscape orientation.
+        for output in [photoOutput as AVCaptureOutput, movieOutput as AVCaptureOutput] {
+            if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
         }
         configured = true
         DispatchQueue.main.async { self.isAvailable = true }
