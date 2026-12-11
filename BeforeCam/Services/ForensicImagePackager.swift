@@ -160,70 +160,46 @@ enum ForensicImagePackager {
         let acc = (input.location?.horizontalAccuracy ?? -1) >= 0 ? input.location?.horizontalAccuracy : nil
         let utcString = Sealer.iso8601.string(from: input.capturedAt)
 
-        // Build unsigned shell first to sign canonical payload with Secure Enclave P-256 key
-        let tempKeyBundle = SecureEnclaveSigner.sign(Data("init".utf8))
-        let pubKey = tempKeyBundle?.publicKeyX963Base64 ?? ""
-        let hwBacked = tempKeyBundle?.hardwareBacked ?? false
+        // Atomically resolve the hardware key ONCE and sign the canonical payload embedding that exact public key
+        func makeProof(pubKey: String, hwBacked: Bool, signature: String) -> EmbeddedProof {
+            EmbeddedProof(
+                format: "beforecam-proof/2",
+                stayID: input.stayID.uuidString,
+                stayName: input.stayName,
+                captureID: input.captureID.uuidString,
+                sequence: input.sequence,
+                phase: input.phaseRaw,
+                room: input.roomDisplay,
+                capturedAtUTC: utcString,
+                timeZoneID: input.timeZoneID,
+                systemUptimeSeconds: input.systemUptime,
+                address: input.address,
+                latitude: lat,
+                longitude: lon,
+                altitudeMeters: alt,
+                horizontalAccuracyMeters: acc,
+                headingDegrees: input.headingDegrees,
+                deviceModelID: input.deviceModelID,
+                deviceMarketingName: input.deviceMarketingName,
+                systemVersion: input.systemVersion,
+                appVersion: input.appVersion,
+                rawSensorSHA256: rawHash,
+                previousSeal: input.previousSeal,
+                visualStampBurnedIn: input.burnInStamp,
+                optics: optics,
+                hardwareBackedKey: hwBacked,
+                publicKeyX963: pubKey,
+                signatureDER: signature
+            )
+        }
 
-        let unsignedProof = EmbeddedProof(
-            format: "beforecam-proof/2",
-            stayID: input.stayID.uuidString,
-            stayName: input.stayName,
-            captureID: input.captureID.uuidString,
-            sequence: input.sequence,
-            phase: input.phaseRaw,
-            room: input.roomDisplay,
-            capturedAtUTC: utcString,
-            timeZoneID: input.timeZoneID,
-            systemUptimeSeconds: input.systemUptime,
-            address: input.address,
-            latitude: lat,
-            longitude: lon,
-            altitudeMeters: alt,
-            horizontalAccuracyMeters: acc,
-            headingDegrees: input.headingDegrees,
-            deviceModelID: input.deviceModelID,
-            deviceMarketingName: input.deviceMarketingName,
-            systemVersion: input.systemVersion,
-            appVersion: input.appVersion,
-            rawSensorSHA256: rawHash,
-            previousSeal: input.previousSeal,
-            visualStampBurnedIn: input.burnInStamp,
-            optics: optics,
-            hardwareBackedKey: hwBacked,
-            publicKeyX963: pubKey,
-            signatureDER: ""
-        )
-
-        let finalSig = SecureEnclaveSigner.sign(unsignedProof.canonicalSigningPayload)
-        let signedProof = EmbeddedProof(
-            format: unsignedProof.format,
-            stayID: unsignedProof.stayID,
-            stayName: unsignedProof.stayName,
-            captureID: unsignedProof.captureID,
-            sequence: unsignedProof.sequence,
-            phase: unsignedProof.phase,
-            room: unsignedProof.room,
-            capturedAtUTC: unsignedProof.capturedAtUTC,
-            timeZoneID: unsignedProof.timeZoneID,
-            systemUptimeSeconds: unsignedProof.systemUptimeSeconds,
-            address: unsignedProof.address,
-            latitude: unsignedProof.latitude,
-            longitude: unsignedProof.longitude,
-            altitudeMeters: unsignedProof.altitudeMeters,
-            horizontalAccuracyMeters: unsignedProof.horizontalAccuracyMeters,
-            headingDegrees: unsignedProof.headingDegrees,
-            deviceModelID: unsignedProof.deviceModelID,
-            deviceMarketingName: unsignedProof.deviceMarketingName,
-            systemVersion: unsignedProof.systemVersion,
-            appVersion: unsignedProof.appVersion,
-            rawSensorSHA256: unsignedProof.rawSensorSHA256,
-            previousSeal: unsignedProof.previousSeal,
-            visualStampBurnedIn: unsignedProof.visualStampBurnedIn,
-            optics: unsignedProof.optics,
-            hardwareBackedKey: finalSig?.hardwareBacked ?? hwBacked,
-            publicKeyX963: finalSig?.publicKeyX963Base64 ?? pubKey,
-            signatureDER: finalSig?.signatureDERBase64 ?? ""
+        let finalSig = SecureEnclaveSigner.signCanonical { pubKey, hwBacked in
+            makeProof(pubKey: pubKey, hwBacked: hwBacked, signature: "").canonicalSigningPayload
+        }
+        let signedProof = makeProof(
+            pubKey: finalSig?.publicKeyX963Base64 ?? "",
+            hwBacked: finalSig?.hardwareBacked ?? false,
+            signature: finalSig?.signatureDERBase64 ?? ""
         )
 
         // Render upright image with burned-in forensic evidence banner (if burnInStamp is ON)
@@ -268,21 +244,35 @@ enum ForensicImagePackager {
         let props = extractProperties(from: data)
         let optics = extractOptics(from: props, imageData: data)
 
-        if let exif = props[kCGImagePropertyExifDictionary as String] as? [String: Any],
-           let comment = exif[kCGImagePropertyExifUserComment as String] as? String,
-           let jsonData = extractProofJSON(from: comment),
-           let proof = try? JSONDecoder().decode(EmbeddedProof.self, from: jsonData) {
-            let sigValid = !proof.signatureDER.isEmpty && SecureEnclaveSigner.verify(
-                payload: proof.canonicalSigningPayload,
-                publicKeyX963Base64: proof.publicKeyX963,
-                signatureDERBase64: proof.signatureDER
-            )
-            return InspectionResult(
-                proof: proof,
-                optics: proof.optics.conciseLine.isEmpty ? optics : proof.optics,
-                signatureValid: sigValid,
-                hasVisualStamp: proof.visualStampBurnedIn
-            )
+        var candidates: [String] = []
+        if let exif = props[kCGImagePropertyExifDictionary as String] as? [String: Any] {
+            if let s = exif[kCGImagePropertyExifUserComment as String] as? String {
+                candidates.append(s)
+            } else if let d = exif[kCGImagePropertyExifUserComment as String] as? Data,
+                      let s = String(data: d, encoding: .utf8) ?? String(data: d, encoding: .ascii) {
+                candidates.append(s)
+            }
+        }
+        if let iptc = props[kCGImagePropertyIPTCDictionary as String] as? [String: Any],
+           let special = iptc[kCGImagePropertyIPTCSpecialInstructions as String] as? String {
+            candidates.append(special)
+        }
+
+        for raw in candidates {
+            if let jsonData = extractProofJSON(from: raw),
+               let proof = try? JSONDecoder().decode(EmbeddedProof.self, from: jsonData) {
+                let sigValid = !proof.signatureDER.isEmpty && SecureEnclaveSigner.verify(
+                    payload: proof.canonicalSigningPayload,
+                    publicKeyX963Base64: proof.publicKeyX963,
+                    signatureDERBase64: proof.signatureDER
+                )
+                return InspectionResult(
+                    proof: proof,
+                    optics: proof.optics.conciseLine.isEmpty ? optics : proof.optics,
+                    signatureValid: sigValid,
+                    hasVisualStamp: proof.visualStampBurnedIn
+                )
+            }
         }
         return InspectionResult(proof: nil, optics: optics, signatureValid: false, hasVisualStamp: false)
     }
@@ -433,18 +423,18 @@ enum ForensicImagePackager {
         props[kCGImagePropertyPixelWidth as String] = Int(finalPixelSize.width)
         props[kCGImagePropertyPixelHeight as String] = Int(finalPixelSize.height)
 
-        let proofJSON: String = {
+        let proofToken: String = {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys]
-            guard let data = try? encoder.encode(proof), let str = String(data: data, encoding: .utf8) else { return "" }
-            return "BEFORECAM_PROOF_V2:" + str
+            guard let data = try? encoder.encode(proof) else { return "" }
+            return "BEFORECAM_PROOF_V2_B64:" + data.base64EncodedString()
         }()
 
         let readableSummary = buildReadableCaption(input: input, proof: proof)
 
-        // 1. EXIF dictionary (preserves real Apple camera optics & adds UserComment proof)
+        // 1. EXIF dictionary (preserves real Apple camera optics & adds pure-ASCII Base64 UserComment proof)
         var exif = (props[kCGImagePropertyExifDictionary as String] as? [String: Any]) ?? [:]
-        exif[kCGImagePropertyExifUserComment as String] = proofJSON
+        exif[kCGImagePropertyExifUserComment as String] = proofToken
         exif[kCGImagePropertyExifPixelXDimension as String] = Int(finalPixelSize.width)
         exif[kCGImagePropertyExifPixelYDimension as String] = Int(finalPixelSize.height)
         if exif[kCGImagePropertyExifDateTimeOriginal as String] == nil {
@@ -482,6 +472,7 @@ enum ForensicImagePackager {
         iptc[kCGImagePropertyIPTCHeadline as String] = "BeforeCam Sealed #\(proof.sequence) · \(input.stayName) · \(input.roomDisplay)"
         iptc[kCGImagePropertyIPTCOriginatingProgram as String] = "BeforeCam"
         iptc[kCGImagePropertyIPTCProgramVersion as String] = proof.appVersion
+        iptc[kCGImagePropertyIPTCSpecialInstructions as String] = proofToken
         var keywords = ["BeforeCam", "Sealed", "SHA-256", "HardwareSigned", input.phaseDisplay]
         if !input.roomDisplay.isEmpty { keywords.append(input.roomDisplay) }
         iptc[kCGImagePropertyIPTCKeywords as String] = keywords
@@ -611,6 +602,13 @@ enum ForensicImagePackager {
     }
 
     private static func extractProofJSON(from comment: String) -> Data? {
+        let b64Prefix = "BEFORECAM_PROOF_V2_B64:"
+        if let range = comment.range(of: b64Prefix) {
+            let token = comment[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            if let decoded = Data(base64Encoded: token) {
+                return decoded
+            }
+        }
         let prefix = "BEFORECAM_PROOF_V2:"
         if let range = comment.range(of: prefix) {
             return Data(comment[range.upperBound...].utf8)

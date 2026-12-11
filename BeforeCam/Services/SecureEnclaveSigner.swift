@@ -2,8 +2,8 @@ import CryptoKit
 import Foundation
 import Security
 
-/// Hardware-backed ECDSA P-256 signer using Apple's Secure Enclave (with Keychain fallback
-/// when running on devices/simulators without Secure Enclave).
+/// Hardware-backed ECDSA P-256 signer using Apple's Secure Enclave (with Keychain + in-memory
+/// fallback when running on devices/simulators without Secure Enclave or Keychain entitlements).
 ///
 /// Each sealed photo's canonical forensic payload (including raw sensor SHA-256, UTC time,
 /// monotonic boot uptime, GPS, compass, real lens/exposure optics, and chain link) is signed
@@ -15,14 +15,56 @@ enum SecureEnclaveSigner {
         let hardwareBacked: Bool
     }
 
+    private enum SigningKey {
+        case secureEnclave(SecureEnclave.P256.Signing.PrivateKey)
+        case software(P256.Signing.PrivateKey)
+
+        var hardwareBacked: Bool {
+            if case .secureEnclave = self { return true }
+            return false
+        }
+
+        var publicKeyX963Base64: String {
+            switch self {
+            case .secureEnclave(let key):
+                return key.publicKey.x963Representation.base64EncodedString()
+            case .software(let key):
+                return key.publicKey.x963Representation.base64EncodedString()
+            }
+        }
+
+        func signature(for data: Data) throws -> Data {
+            switch self {
+            case .secureEnclave(let key):
+                return try key.signature(for: data).derRepresentation
+            case .software(let key):
+                return try key.signature(for: data).derRepresentation
+            }
+        }
+    }
+
     private static let keyTag = "com.beforecam.app.forensic.signingkey.v1"
+    private static let lock = NSLock()
+    private static var cachedKey: SigningKey?
+
+    /// Atomically resolves the persistent signing key once, lets the caller construct the canonical
+    /// payload containing that exact public key, and returns the ECDSA P-256 signature bundle.
+    static func signCanonical(_ makePayload: (_ publicKeyX963Base64: String, _ hardwareBacked: Bool) -> Data) -> SignatureBundle? {
+        guard let key = resolveKey() else { return nil }
+        let pub = key.publicKeyX963Base64
+        let hw = key.hardwareBacked
+        let payload = makePayload(pub, hw)
+        guard let sigDER = try? key.signature(for: payload) else { return nil }
+        return SignatureBundle(
+            publicKeyX963Base64: pub,
+            signatureDERBase64: sigDER.base64EncodedString(),
+            hardwareBacked: hw
+        )
+    }
 
     /// Signs arbitrary canonical payload data with the device's persistent signing key.
     static func sign(_ payload: Data) -> SignatureBundle? {
-        if SecureEnclave.isAvailable, let bundle = signWithSecureEnclave(payload) {
-            return bundle
-        }
-        return signWithKeychainFallback(payload)
+        signCanonical { _, _ in payload }
     }
 
     /// Cryptographically verifies an ECDSA P-256 signature against an embedded x963 public key.
@@ -36,53 +78,42 @@ enum SecureEnclaveSigner {
         return publicKey.isValidSignature(signature, for: payload)
     }
 
-    // MARK: - Secure Enclave
+    // MARK: - Key Lifecycle
 
-    private static func signWithSecureEnclave(_ payload: Data) -> SignatureBundle? {
-        do {
-            let privateKey = try loadOrCreateSecureEnclaveKey()
-            let signature = try privateKey.signature(for: payload)
-            return SignatureBundle(
-                publicKeyX963Base64: privateKey.publicKey.x963Representation.base64EncodedString(),
-                signatureDERBase64: signature.derRepresentation.base64EncodedString(),
-                hardwareBacked: true
-            )
-        } catch {
-            return nil
+    private static func resolveKey() -> SigningKey? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let cachedKey { return cachedKey }
+
+        if SecureEnclave.isAvailable, let seKey = loadOrCreateSecureEnclaveKey() {
+            let wrapped = SigningKey.secureEnclave(seKey)
+            cachedKey = wrapped
+            return wrapped
         }
+        let swKey = loadOrCreateSoftwareKey()
+        let wrapped = SigningKey.software(swKey)
+        cachedKey = wrapped
+        return wrapped
     }
 
-    private static func loadOrCreateSecureEnclaveKey() throws -> SecureEnclave.P256.Signing.PrivateKey {
+    private static func loadOrCreateSecureEnclaveKey() -> SecureEnclave.P256.Signing.PrivateKey? {
         if let stored = loadKeychainBlob(account: keyTag + ".se"),
            let existing = try? SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: stored) {
             return existing
         }
-        let created = try SecureEnclave.P256.Signing.PrivateKey()
+        guard let created = try? SecureEnclave.P256.Signing.PrivateKey() else { return nil }
         saveKeychainBlob(created.dataRepresentation, account: keyTag + ".se")
         return created
     }
 
-    // MARK: - Keychain P-256 Fallback (Simulator / non-SE environments)
-
-    private static func signWithKeychainFallback(_ payload: Data) -> SignatureBundle? {
-        do {
-            let privateKey: P256.Signing.PrivateKey
-            if let stored = loadKeychainBlob(account: keyTag + ".sw"),
-               let existing = try? P256.Signing.PrivateKey(rawRepresentation: stored) {
-                privateKey = existing
-            } else {
-                privateKey = P256.Signing.PrivateKey()
-                saveKeychainBlob(privateKey.rawRepresentation, account: keyTag + ".sw")
-            }
-            let signature = try privateKey.signature(for: payload)
-            return SignatureBundle(
-                publicKeyX963Base64: privateKey.publicKey.x963Representation.base64EncodedString(),
-                signatureDERBase64: signature.derRepresentation.base64EncodedString(),
-                hardwareBacked: false
-            )
-        } catch {
-            return nil
+    private static func loadOrCreateSoftwareKey() -> P256.Signing.PrivateKey {
+        if let stored = loadKeychainBlob(account: keyTag + ".sw"),
+           let existing = try? P256.Signing.PrivateKey(rawRepresentation: stored) {
+            return existing
         }
+        let created = P256.Signing.PrivateKey()
+        saveKeychainBlob(created.rawRepresentation, account: keyTag + ".sw")
+        return created
     }
 
     // MARK: - Minimal Keychain Helpers
