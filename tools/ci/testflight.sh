@@ -59,13 +59,8 @@ xcodebuild archive \
   -destination "generic/platform=iOS" \
   -archivePath "$ARCHIVE" \
   -derivedDataPath build/DerivedData \
-  -allowProvisioningUpdates \
-  -authenticationKeyPath "$KEY_PATH" \
-  -authenticationKeyID "$ASC_KEY_ID" \
-  -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-  CODE_SIGN_STYLE=Automatic \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+  CODE_SIGNING_ALLOWED=NO \
   > build/logs/archive.log 2>&1
 grep -E "error:|\*\* ARCHIVE" build/logs/archive.log | sort -u | head -200
 if ! grep -q "ARCHIVE SUCCEEDED" build/logs/archive.log; then
