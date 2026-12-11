@@ -99,7 +99,9 @@ set ASC_KEY_ID=...  ASC_ISSUER_ID=...  ASC_KEY_FILE=C:\path\AuthKey_XXXX.p8
 bundle exec fastlane text
 ```
 
-**Screenshots:** 250 images (5 per locale × 50, 6.9-inch, 1320 × 2868) are designed in Figma file `UMXOue1AAXoBUvdNKETNMI`, page "App Store Screenshots", but are **not exported into the repo yet**. Follow `fastlane/screenshots/README.md` (select all frames, Export, JPG), then run `bundle exec fastlane metadata` to upload text and screenshots together. A product page art set also lives in `marketing/product-page-art/` (see its README).
+**Screenshots:** 250 images (5 per locale × 50, 6.9-inch, 1320 × 2868) are designed in Figma file `UMXOue1AAXoBUvdNKETNMI`, page "App Store Screenshots". The **five en-US screenshots are already exported** into `fastlane/screenshots/en-US/`. That is enough to submit: App Store Connect shows the primary-language screenshots in any locale that has none of its own. For localized screenshots, export the other frames from Figma following `fastlane/screenshots/README.md` (select all frames, Export, JPG, into `fastlane/screenshots/`), then run `bundle exec fastlane metadata` to upload text and screenshots together. A product page art set also lives in `marketing/product-page-art/` (see its README).
+
+Check before uploading: the en-US screenshots show the word "Airbnb" in the caption and in a stay label. Apple can reject screenshots that use another company's brand, so consider swapping it for a generic word like "rental" in Figma first.
 
 **App icon:** already in the app (`BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset`). There is no app preview video yet, and AI-generated footage cannot be used for one; Apple requires real app footage.
 
@@ -124,7 +126,7 @@ Press **Add for Review** only when every row below is true:
 - [ ] Privacy and support URLs filled in, `BCPrivacyURL` set
 - [ ] Three subscriptions created and attached, prices confirmed by the owner
 - [ ] Tested on a real iPhone via TestFlight (step 6)
-- [ ] Screenshots uploaded for every locale you ship
+- [ ] Screenshots uploaded (en-US is enough; export the rest from Figma if you want them localized)
 - [ ] Review contact details filled in
 
 Review usually takes one to two days. If Apple rejects it, the message appears in the Resolution Center; reply there or fix and upload a new build (re-run step 5).
