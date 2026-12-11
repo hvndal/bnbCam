@@ -1,0 +1,452 @@
+{
+ "_order": [
+  "scene1 headline",
+  "scene1 sub",
+  "scene2 headline",
+  "scene2 sub",
+  "scene3 headline",
+  "scene3 sub",
+  "scene4 headline",
+  "scene4 sub"
+ ],
+ "en": [
+  "Snap every room before you unpack",
+  "Time-stamped, located and sealed on your iPhone",
+  "Hosts: record the room before guests arrive",
+  "Guided room checklists for hosts and guests",
+  "Compare check-in and check-out",
+  "Same room, same angle, side by side",
+  "Turn your photos into proof",
+  "Export a PDF report for any deposit or damage claim"
+ ],
+ "ar": [
+  "صوّر كل غرفة قبل أن تفرغ حقائبك",
+  "بختم زمني وموقع جغرافي ومحمية على جهاز iPhone",
+  "للمضيفين: وثّق الغرفة قبل وصول الضيوف",
+  "قوائم تحقق لكل غرفة للمضيفين والضيوف",
+  "قارن بين الدخول والمغادرة",
+  "الغرفة نفسها والزاوية نفسها جنبًا إلى جنب",
+  "حوّل صورك إلى دليل",
+  "صدّر تقرير PDF لأي مطالبة بوديعة أو أضرار"
+ ],
+ "bn": [
+  "জিনিস গোছানোর আগে প্রতিটি ঘরের ছবি তুলুন",
+  "সময়, অবস্থান ও সিল সহ আপনার iPhone-এই",
+  "হোস্ট: অতিথি আসার আগে ঘর নথিভুক্ত করুন",
+  "হোস্ট ও অতিথির জন্য ঘরভিত্তিক চেকলিস্ট",
+  "চেক-ইন ও চেক-আউট তুলনা করুন",
+  "একই ঘর, একই কোণ, পাশাপাশি",
+  "আপনার ছবিকে প্রমাণে পরিণত করুন",
+  "জামানত বা ক্ষতির দাবির জন্য PDF রিপোর্ট এক্সপোর্ট করুন"
+ ],
+ "ca": [
+  "Fes foto a cada estança abans de desfer la maleta",
+  "Amb data, ubicació i segell al teu iPhone",
+  "Amfitrions: documenta l'estança abans que arribin els hostes",
+  "Llistes de verificació per estança per a amfitrions i hostes",
+  "Compara l'entrada i la sortida",
+  "Mateixa estança, mateix angle, un al costat de l'altre",
+  "Converteix les teves fotos en proves",
+  "Exporta un informe en PDF per a qualsevol reclamació de fiança o danys"
+ ],
+ "cs": [
+  "Vyfoťte každou místnost, než se vybalíte",
+  "S časem, polohou a pečetí přímo v iPhonu",
+  "Hostitelé: zdokumentujte pokoj před příjezdem hostů",
+  "Kontrolní seznamy po místnostech pro hostitele i hosty",
+  "Porovnejte příjezd a odjezd",
+  "Stejná místnost, stejný úhel, vedle sebe",
+  "Změňte své fotky v důkaz",
+  "Exportujte PDF zprávu pro jakýkoli nárok na kauci nebo škody"
+ ],
+ "da": [
+  "Tag billeder af hvert rum, før du pakker ud",
+  "Tidsstemplet, stedbestemt og forseglet på din iPhone",
+  "Værter: dokumentér rummet, før gæsterne ankommer",
+  "Guidede tjeklister pr. rum til værter og gæster",
+  "Sammenlign check-in og check-ud",
+  "Samme rum, samme vinkel, side om side",
+  "Gør dine fotos til bevis",
+  "Eksportér en PDF-rapport til ethvert krav om depositum eller skader"
+ ],
+ "de": [
+  "Fotografiere jeden Raum, bevor du auspackst",
+  "Mit Zeitstempel, Standort und Siegel auf deinem iPhone",
+  "Gastgeber: Zimmer dokumentieren, bevor die Gäste kommen",
+  "Geführte Checklisten pro Raum für Gastgeber und Gäste",
+  "Check-in und Check-out im Vergleich",
+  "Gleicher Raum, gleicher Winkel, nebeneinander",
+  "Mach deine Fotos zum Beweis",
+  "PDF-Bericht für jede Kaution oder Schadensforderung exportieren"
+ ],
+ "el": [
+  "Φωτογραφίστε κάθε δωμάτιο πριν ξεπακετάρετε",
+  "Με ημερομηνία, τοποθεσία και σφραγίδα στο iPhone σας",
+  "Οικοδεσπότες: καταγράψτε το δωμάτιο πριν φτάσουν οι επισκέπτες",
+  "Λίστες ελέγχου ανά δωμάτιο για οικοδεσπότες και επισκέπτες",
+  "Συγκρίνετε check-in και check-out",
+  "Ίδιο δωμάτιο, ίδια γωνία, δίπλα δίπλα",
+  "Κάντε τις φωτογραφίες σας απόδειξη",
+  "Εξαγάγετε αναφορά PDF για κάθε αξίωση εγγύησης ή ζημιών"
+ ],
+ "es": [
+  "Fotografía cada habitación antes de deshacer la maleta",
+  "Con fecha, ubicación y sello en tu iPhone",
+  "Anfitriones: documentad la habitación antes de que lleguen los huéspedes",
+  "Listas por habitación para anfitriones y huéspedes",
+  "Compara la entrada y la salida",
+  "Misma habitación, mismo ángulo, lado a lado",
+  "Convierte tus fotos en pruebas",
+  "Exporta un informe PDF para cualquier reclamación de fianza o daños"
+ ],
+ "fi": [
+  "Kuvaa jokainen huone ennen kuin purat laukut",
+  "Aikaleimattu, paikannettu ja sinetöity iPhonellasi",
+  "Isännät: dokumentoi huone ennen vieraiden saapumista",
+  "Huonekohtaiset tarkistuslistat isännille ja vieraille",
+  "Vertaa sisään- ja uloskirjautumista",
+  "Sama huone, sama kuvakulma, rinnakkain",
+  "Muuta kuvasi todisteeksi",
+  "Vie PDF-raportti vakuus- tai vahinkovaatimukseen"
+ ],
+ "fr": [
+  "Photographiez chaque pièce avant de défaire vos valises",
+  "Horodaté, géolocalisé et scellé sur votre iPhone",
+  "Hôtes : documentez la pièce avant l'arrivée des voyageurs",
+  "Listes de contrôle par pièce pour hôtes et voyageurs",
+  "Comparez l'arrivée et le départ",
+  "Même pièce, même angle, côte à côte",
+  "Transformez vos photos en preuves",
+  "Exportez un rapport PDF pour toute réclamation de caution ou de dommages"
+ ],
+ "gu": [
+  "સામાન ખોલતા પહેલાં દરેક રૂમનો ફોટો પાડો",
+  "સમય, સ્થાન અને સીલ સાથે તમારા iPhone પર",
+  "હોસ્ટ: મહેમાનો આવે તે પહેલાં રૂમ નોંધો",
+  "હોસ્ટ અને મહેમાનો માટે રૂમ મુજબ ચેકલિસ્ટ",
+  "ચેક-ઇન અને ચેક-આઉટની સરખામણી કરો",
+  "એ જ રૂમ, એ જ એંગલ, બાજુ-બાજુમાં",
+  "તમારા ફોટાને પુરાવામાં ફેરવો",
+  "ડિપોઝિટ કે નુકસાનના દાવા માટે PDF રિપોર્ટ એક્સપોર્ટ કરો"
+ ],
+ "he": [
+  "צלמו כל חדר לפני שפורקים את המזוודות",
+  "עם חותמת זמן, מיקום ואיטום ב-iPhone שלכם",
+  "מארחים: תעדו את החדר לפני שהאורחים מגיעים",
+  "רשימות בדיקה לכל חדר למארחים ולאורחים",
+  "השוו בין הכניסה ליציאה",
+  "אותו חדר, אותה זווית, זה לצד זה",
+  "הפכו את התמונות שלכם להוכחה",
+  "ייצאו דוח PDF לכל תביעת פיקדון או נזק"
+ ],
+ "hi": [
+  "सामान खोलने से पहले हर कमरे की फ़ोटो लें",
+  "समय, लोकेशन और सील के साथ आपके iPhone पर",
+  "होस्ट: मेहमानों के आने से पहले कमरे का रिकॉर्ड बनाएँ",
+  "होस्ट और मेहमानों के लिए कमरे-वार चेकलिस्ट",
+  "चेक-इन और चेक-आउट की तुलना करें",
+  "वही कमरा, वही कोण, आमने-सामने",
+  "अपनी फ़ोटो को सबूत बनाएँ",
+  "डिपॉज़िट या नुकसान के दावे के लिए PDF रिपोर्ट निर्यात करें"
+ ],
+ "hr": [
+  "Fotografirajte svaku sobu prije raspakiravanja",
+  "S vremenom, lokacijom i pečatom na vašem iPhoneu",
+  "Domaćini: dokumentirajte sobu prije dolaska gostiju",
+  "Popisi za provjeru po sobama za domaćine i goste",
+  "Usporedite prijavu i odjavu",
+  "Ista soba, isti kut, jedno uz drugo",
+  "Pretvorite svoje fotografije u dokaz",
+  "Izvezite PDF izvješće za svaki zahtjev za jamčevinu ili štetu"
+ ],
+ "hu": [
+  "Fotózz le minden szobát, mielőtt kipakolsz",
+  "Időbélyeggel, helyadattal és pecséttel az iPhone-odon",
+  "Vendéglátók: dokumentáljátok a szobát a vendégek érkezése előtt",
+  "Szobánkénti ellenőrzőlisták vendéglátóknak és vendégeknek",
+  "Hasonlítsd össze az érkezést és a távozást",
+  "Ugyanaz a szoba, ugyanaz a szög, egymás mellett",
+  "Alakítsd a fotóidat bizonyítékká",
+  "Exportálj PDF-jelentést bármilyen kaució- vagy kárigényhez"
+ ],
+ "id": [
+  "Foto setiap ruangan sebelum membongkar koper",
+  "Berstempel waktu, lokasi, dan tersegel di iPhone Anda",
+  "Tuan rumah: dokumentasikan kamar sebelum tamu tiba",
+  "Daftar periksa per ruangan untuk tuan rumah dan tamu",
+  "Bandingkan check-in dan check-out",
+  "Ruangan sama, sudut sama, berdampingan",
+  "Ubah foto Anda menjadi bukti",
+  "Ekspor laporan PDF untuk klaim deposit atau kerusakan"
+ ],
+ "it": [
+  "Fotografa ogni stanza prima di disfare le valigie",
+  "Con data, posizione e sigillo sul tuo iPhone",
+  "Host: documenta la stanza prima dell'arrivo degli ospiti",
+  "Liste di controllo per stanza per host e ospiti",
+  "Confronta check-in e check-out",
+  "Stessa stanza, stessa angolazione, fianco a fianco",
+  "Trasforma le tue foto in prove",
+  "Esporta un report PDF per qualsiasi richiesta di cauzione o danni"
+ ],
+ "ja": [
+  "荷ほどきの前に、すべての部屋を撮影",
+  "日時・場所を記録し、iPhoneで封印",
+  "ホストの方へ：ゲスト到着前に部屋を記録",
+  "ホストにもゲストにも、部屋ごとのチェックリスト",
+  "チェックインとチェックアウトを比較",
+  "同じ部屋、同じ角度で並べて確認",
+  "写真を証拠に変える",
+  "敷金や損害の請求用にPDFレポートを書き出し"
+ ],
+ "kn": [
+  "ಸಾಮಾನು ಬಿಚ್ಚುವ ಮೊದಲು ಪ್ರತಿ ಕೋಣೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ",
+  "ಸಮಯ, ಸ್ಥಳ ಮತ್ತು ಸೀಲ್‌ನೊಂದಿಗೆ ನಿಮ್ಮ iPhone ನಲ್ಲಿ",
+  "ಹೋಸ್ಟ್‌ಗಳೇ: ಅತಿಥಿಗಳು ಬರುವ ಮೊದಲು ಕೋಣೆಯನ್ನು ದಾಖಲಿಸಿ",
+  "ಹೋಸ್ಟ್ ಮತ್ತು ಅತಿಥಿಗಳಿಗೆ ಕೋಣೆವಾರು ಚೆಕ್‌ಲಿಸ್ಟ್",
+  "ಚೆಕ್-ಇನ್ ಮತ್ತು ಚೆಕ್-ಔಟ್ ಹೋಲಿಸಿ",
+  "ಅದೇ ಕೋಣೆ, ಅದೇ ಕೋನ, ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ",
+  "ನಿಮ್ಮ ಫೋಟೋಗಳನ್ನು ಸಾಕ್ಷ್ಯವಾಗಿಸಿ",
+  "ಠೇವಣಿ ಅಥವಾ ಹಾನಿ ಕ್ಲೈಮ್‌ಗಾಗಿ PDF ವರದಿ ರಫ್ತು ಮಾಡಿ"
+ ],
+ "ko": [
+  "짐을 풀기 전에 모든 방을 촬영하세요",
+  "시간·위치 기록, iPhone에서 바로 봉인",
+  "호스트: 게스트 도착 전에 객실을 기록하세요",
+  "호스트와 게스트를 위한 방별 체크리스트",
+  "체크인과 체크아웃을 비교하세요",
+  "같은 방, 같은 각도, 나란히",
+  "사진을 증거로 바꾸세요",
+  "보증금·손해 청구용 PDF 보고서 내보내기"
+ ],
+ "ml": [
+  "സാധനങ്ങൾ അഴിക്കും മുമ്പ് ഓരോ മുറിയുടെയും ഫോട്ടോ എടുക്കുക",
+  "സമയം, സ്ഥലം, സീൽ എന്നിവയോടെ നിങ്ങളുടെ iPhone-ൽ",
+  "ഹോസ്റ്റുകൾ: അതിഥികൾ എത്തുംമുമ്പ് മുറി രേഖപ്പെടുത്തുക",
+  "ഹോസ്റ്റുകൾക്കും അതിഥികൾക്കും മുറി തിരിച്ചുള്ള ചെക്ക്‌ലിസ്റ്റ്",
+  "ചെക്ക്-ഇനും ചെക്ക്-ഔട്ടും താരതമ്യം ചെയ്യുക",
+  "ഒരേ മുറി, ഒരേ ആംഗിൾ, അടുത്തടുത്ത്",
+  "നിങ്ങളുടെ ഫോട്ടോകൾ തെളിവാക്കി മാറ്റുക",
+  "ഡെപ്പോസിറ്റ് അല്ലെങ്കിൽ നാശനഷ്ട ക്ലെയിമിനായി PDF റിപ്പോർട്ട് എക്സ്പോർട്ട് ചെയ്യുക"
+ ],
+ "mr": [
+  "सामान उघडण्यापूर्वी प्रत्येक खोलीचा फोटो काढा",
+  "वेळ, ठिकाण आणि सीलसह तुमच्या iPhone वर",
+  "होस्ट: पाहुणे येण्यापूर्वी खोलीची नोंद करा",
+  "होस्ट आणि पाहुण्यांसाठी खोलीनिहाय चेकलिस्ट",
+  "चेक-इन आणि चेक-आउटची तुलना करा",
+  "तीच खोली, तोच कोन, शेजारी शेजारी",
+  "तुमचे फोटो पुरावा बनवा",
+  "डिपॉझिट किंवा नुकसानीच्या दाव्यासाठी PDF अहवाल निर्यात करा"
+ ],
+ "ms": [
+  "Ambil gambar setiap bilik sebelum anda memunggah beg",
+  "Bertanda masa, lokasi dan dimeterai pada iPhone anda",
+  "Tuan rumah: dokumenkan bilik sebelum tetamu tiba",
+  "Senarai semak setiap bilik untuk tuan rumah dan tetamu",
+  "Bandingkan daftar masuk dan daftar keluar",
+  "Bilik yang sama, sudut yang sama, bersebelahan",
+  "Jadikan foto anda bukti",
+  "Eksport laporan PDF untuk sebarang tuntutan deposit atau kerosakan"
+ ],
+ "nl": [
+  "Fotografeer elke kamer voordat je uitpakt",
+  "Met tijdstempel, locatie en zegel op je iPhone",
+  "Gastheren: leg de kamer vast voordat gasten aankomen",
+  "Checklists per kamer voor gastheren en gasten",
+  "Vergelijk inchecken en uitchecken",
+  "Dezelfde kamer, dezelfde hoek, naast elkaar",
+  "Maak van je foto's bewijs",
+  "Exporteer een pdf-rapport voor elke claim op borg of schade"
+ ],
+ "no": [
+  "Ta bilde av hvert rom før du pakker ut",
+  "Tidsstemplet, stedfestet og forseglet på din iPhone",
+  "Verter: dokumenter rommet før gjestene kommer",
+  "Guidede sjekklister per rom for verter og gjester",
+  "Sammenlign innsjekking og utsjekking",
+  "Samme rom, samme vinkel, side ved side",
+  "Gjør bildene dine til bevis",
+  "Eksporter en PDF-rapport for krav om depositum eller skader"
+ ],
+ "or": [
+  "ଜିନିଷ ଖୋଲିବା ପୂର୍ବରୁ ପ୍ରତ୍ୟେକ କୋଠରୀର ଫଟୋ ନିଅନ୍ତୁ",
+  "ସମୟ, ସ୍ଥାନ ଓ ସିଲ୍ ସହ ଆପଣଙ୍କ iPhone ରେ",
+  "ହୋଷ୍ଟ: ଅତିଥି ଆସିବା ପୂର୍ବରୁ କୋଠରୀ ଲିପିବଦ୍ଧ କରନ୍ତୁ",
+  "ହୋଷ୍ଟ ଓ ଅତିଥିଙ୍କ ପାଇଁ କୋଠରୀ ଅନୁସାରେ ଚେକଲିଷ୍ଟ",
+  "ଚେକ୍-ଇନ୍ ଓ ଚେକ୍-ଆଉଟ୍ ତୁଳନା କରନ୍ତୁ",
+  "ସେହି କୋଠରୀ, ସେହି କୋଣ, ପାଖାପାଖି",
+  "ଆପଣଙ୍କ ଫଟୋକୁ ପ୍ରମାଣରେ ପରିଣତ କରନ୍ତୁ",
+  "ଜମା କିମ୍ବା କ୍ଷତି ଦାବି ପାଇଁ PDF ରିପୋର୍ଟ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ"
+ ],
+ "pa": [
+  "ਸਾਮਾਨ ਖੋਲ੍ਹਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਕਮਰੇ ਦੀ ਫ਼ੋਟੋ ਖਿੱਚੋ",
+  "ਸਮੇਂ, ਥਾਂ ਅਤੇ ਸੀਲ ਨਾਲ ਤੁਹਾਡੇ iPhone 'ਤੇ",
+  "ਹੋਸਟ: ਮਹਿਮਾਨਾਂ ਦੇ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਕਮਰਾ ਦਰਜ ਕਰੋ",
+  "ਹੋਸਟ ਅਤੇ ਮਹਿਮਾਨਾਂ ਲਈ ਕਮਰੇ ਅਨੁਸਾਰ ਚੈਕਲਿਸਟ",
+  "ਚੈੱਕ-ਇਨ ਅਤੇ ਚੈੱਕ-ਆਊਟ ਦੀ ਤੁਲਨਾ ਕਰੋ",
+  "ਉਹੀ ਕਮਰਾ, ਉਹੀ ਕੋਣ, ਨਾਲ-ਨਾਲ",
+  "ਆਪਣੀਆਂ ਫ਼ੋਟੋਆਂ ਨੂੰ ਸਬੂਤ ਬਣਾਓ",
+  "ਡਿਪਾਜ਼ਿਟ ਜਾਂ ਨੁਕਸਾਨ ਦੇ ਦਾਅਵੇ ਲਈ PDF ਰਿਪੋਰਟ ਐਕਸਪੋਰਟ ਕਰੋ"
+ ],
+ "pl": [
+  "Sfotografuj każdy pokój, zanim się rozpakujesz",
+  "Z czasem, lokalizacją i pieczęcią na Twoim iPhonie",
+  "Gospodarze: udokumentuj pokój przed przyjazdem gości",
+  "Listy kontrolne dla pokoi dla gospodarzy i gości",
+  "Porównaj zameldowanie i wymeldowanie",
+  "Ten sam pokój, ten sam kąt, obok siebie",
+  "Zamień zdjęcia w dowód",
+  "Wyeksportuj raport PDF do roszczenia o kaucję lub szkody"
+ ],
+ "pt": [
+  "Fotografe cada cômodo antes de desfazer as malas",
+  "Com data, local e selo no seu iPhone",
+  "Anfitriões: registre o quarto antes de os hóspedes chegarem",
+  "Checklists por cômodo para anfitriões e hóspedes",
+  "Compare o check-in e o check-out",
+  "Mesmo cômodo, mesmo ângulo, lado a lado",
+  "Transforme suas fotos em prova",
+  "Exporte um relatório em PDF para qualquer reclamação de caução ou danos"
+ ],
+ "ro": [
+  "Fotografiază fiecare cameră înainte să despachetezi",
+  "Cu dată, locație și sigiliu pe iPhone-ul tău",
+  "Gazde: documentează camera înainte de sosirea oaspeților",
+  "Liste de verificare pe camere pentru gazde și oaspeți",
+  "Compară check-in-ul și check-out-ul",
+  "Aceeași cameră, același unghi, una lângă alta",
+  "Transformă-ți fotografiile în dovadă",
+  "Exportă un raport PDF pentru orice revendicare de garanție sau daune"
+ ],
+ "ru": [
+  "Сфотографируйте каждую комнату до того, как распакуете вещи",
+  "С отметкой времени, места и печатью на вашем iPhone",
+  "Хозяевам: зафиксируйте комнату до приезда гостей",
+  "Чек-листы по комнатам для хозяев и гостей",
+  "Сравните заселение и выезд",
+  "Та же комната, тот же ракурс, рядом",
+  "Превратите фото в доказательство",
+  "Экспортируйте PDF-отчёт для любого спора о залоге или ущербе"
+ ],
+ "sk": [
+  "Odfoťte každú miestnosť skôr, ako sa vybalíte",
+  "S časom, polohou a pečaťou priamo v iPhone",
+  "Hostitelia: zdokumentujte izbu pred príchodom hostí",
+  "Kontrolné zoznamy po miestnostiach pre hostiteľov a hostí",
+  "Porovnajte príchod a odchod",
+  "Rovnaká miestnosť, rovnaký uhol, vedľa seba",
+  "Zmeňte svoje fotky na dôkaz",
+  "Exportujte PDF správu pre akýkoľvek nárok na kauciu alebo škody"
+ ],
+ "sl": [
+  "Fotografirajte vsako sobo, preden se razpakirate",
+  "S časom, lokacijo in pečatom na vašem iPhonu",
+  "Gostitelji: dokumentirajte sobo pred prihodom gostov",
+  "Kontrolni seznami po sobah za gostitelje in goste",
+  "Primerjajte prijavo in odjavo",
+  "Ista soba, isti kot, drug ob drugem",
+  "Fotografije spremenite v dokaz",
+  "Izvozite PDF poročilo za vsak zahtevek za varščino ali škodo"
+ ],
+ "sv": [
+  "Fotografera varje rum innan du packar upp",
+  "Tidsstämplat, platsmärkt och förseglat på din iPhone",
+  "Värdar: dokumentera rummet innan gästerna kommer",
+  "Guidade checklistor per rum för värdar och gäster",
+  "Jämför incheckning och utcheckning",
+  "Samma rum, samma vinkel, sida vid sida",
+  "Gör dina foton till bevis",
+  "Exportera en PDF-rapport för krav på deposition eller skador"
+ ],
+ "ta": [
+  "பொருட்களைப் பிரிக்கும் முன் ஒவ்வொரு அறையையும் படம் எடுங்கள்",
+  "நேரம், இடம், முத்திரையுடன் உங்கள் iPhone-இல்",
+  "ஹோஸ்ட்கள்: விருந்தினர் வருவதற்கு முன் அறையைப் பதிவு செய்யுங்கள்",
+  "ஹோஸ்ட், விருந்தினருக்கான அறைவாரியான சரிபார்ப்புப் பட்டியல்",
+  "செக்-இன், செக்-அவுட்டை ஒப்பிடுங்கள்",
+  "அதே அறை, அதே கோணம், அருகருகே",
+  "உங்கள் புகைப்படங்களை ஆதாரமாக்குங்கள்",
+  "வைப்புத்தொகை அல்லது சேத உரிமைக்கு PDF அறிக்கையை ஏற்றுமதி செய்யுங்கள்"
+ ],
+ "te": [
+  "సామాను విప్పే ముందు ప్రతి గది ఫోటో తీయండి",
+  "సమయం, ప్రదేశం, సీల్‌తో మీ iPhoneలోనే",
+  "హోస్ట్‌లు: అతిథులు రాకముందే గదిని నమోదు చేయండి",
+  "హోస్ట్‌లు, అతిథుల కోసం గదుల వారీ చెక్‌లిస్ట్‌లు",
+  "చెక్-ఇన్, చెక్-అవుట్ పోల్చండి",
+  "అదే గది, అదే కోణం, పక్కపక్కనే",
+  "మీ ఫోటోలను సాక్ష్యంగా మార్చండి",
+  "డిపాజిట్ లేదా నష్టం క్లెయిమ్ కోసం PDF నివేదికను ఎగుమతి చేయండి"
+ ],
+ "th": [
+  "ถ่ายภาพทุกห้องก่อนแกะกระเป๋า",
+  "ประทับเวลา ตำแหน่ง และผนึกไว้บน iPhone ของคุณ",
+  "เจ้าของที่พัก: บันทึกห้องก่อนแขกมาถึง",
+  "เช็กลิสต์รายห้องสำหรับเจ้าของที่พักและแขก",
+  "เปรียบเทียบเช็กอินกับเช็กเอาต์",
+  "ห้องเดิม มุมเดิม เทียบกันข้างๆ",
+  "เปลี่ยนภาพถ่ายของคุณให้เป็นหลักฐาน",
+  "ส่งออกรายงาน PDF สำหรับเรียกคืนเงินประกันหรือค่าเสียหาย"
+ ],
+ "tr": [
+  "Valizlerinizi açmadan önce her odanın fotoğrafını çekin",
+  "iPhone'unuzda zaman, konum damgalı ve mühürlü",
+  "Ev sahipleri: misafirler gelmeden odayı belgeleyin",
+  "Ev sahipleri ve misafirler için oda oda kontrol listeleri",
+  "Giriş ve çıkışı karşılaştırın",
+  "Aynı oda, aynı açı, yan yana",
+  "Fotoğraflarınızı kanıta dönüştürün",
+  "Depozito veya hasar talepleri için PDF rapor dışa aktarın"
+ ],
+ "uk": [
+  "Сфотографуйте кожну кімнату, перш ніж розпакувати речі",
+  "З позначкою часу, місця та печаткою на вашому iPhone",
+  "Господарям: зафіксуйте кімнату до приїзду гостей",
+  "Чек-листи по кімнатах для господарів і гостей",
+  "Порівняйте заселення та виселення",
+  "Та сама кімната, той самий ракурс, поруч",
+  "Перетворіть фото на доказ",
+  "Експортуйте PDF-звіт для будь-якої вимоги щодо застави чи збитків"
+ ],
+ "ur": [
+  "سامان کھولنے سے پہلے ہر کمرے کی تصویر لیں",
+  "وقت، مقام اور مہر کے ساتھ آپ کے iPhone پر",
+  "میزبان: مہمانوں کے آنے سے پہلے کمرے کا ریکارڈ بنائیں",
+  "میزبانوں اور مہمانوں کے لیے کمرہ وار چیک لسٹ",
+  "چیک اِن اور چیک آؤٹ کا موازنہ کریں",
+  "وہی کمرہ، وہی زاویہ، ساتھ ساتھ",
+  "اپنی تصاویر کو ثبوت بنائیں",
+  "ڈپازٹ یا نقصان کے دعوے کے لیے PDF رپورٹ برآمد کریں"
+ ],
+ "vi": [
+  "Chụp ảnh từng phòng trước khi mở hành lý",
+  "Có dấu thời gian, vị trí và niêm phong ngay trên iPhone",
+  "Chủ nhà: ghi lại phòng trước khi khách đến",
+  "Danh sách kiểm tra từng phòng cho chủ nhà và khách",
+  "So sánh lúc nhận phòng và trả phòng",
+  "Cùng một phòng, cùng góc chụp, đặt cạnh nhau",
+  "Biến ảnh của bạn thành bằng chứng",
+  "Xuất báo cáo PDF cho mọi yêu cầu về tiền cọc hoặc hư hỏng"
+ ],
+ "zh-Hans": [
+  "拆行李前，先拍下每个房间",
+  "带时间、位置，并在 iPhone 上封存",
+  "房东：客人到达前先记录房间",
+  "面向房东和房客的分房间清单",
+  "对比入住与退房",
+  "同一房间、同一角度，并排查看",
+  "让照片成为证据",
+  "导出 PDF 报告，用于押金或损坏索赔"
+ ],
+ "zh-Hant": [
+  "拆行李前，先拍下每個房間",
+  "附時間、位置，並在 iPhone 上封存",
+  "房東：客人抵達前先記錄房間",
+  "適用房東與房客的分房間清單",
+  "比對入住與退房",
+  "同一房間、同一角度，並排檢視",
+  "讓照片成為證據",
+  "匯出 PDF 報告，用於押金或損壞求償"
+ ]
+}
