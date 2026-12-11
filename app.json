@@ -3,9 +3,16 @@
     "name": "BeforeCam",
     "slug": "beforecam",
     "version": "1.0.0",
-    "platforms": ["ios"],
+    "platforms": [
+      "ios"
+    ],
     "ios": {
       "bundleIdentifier": "com.beforecam.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0876eb8e-0a01-477f-a37b-3ed94b859cee"
+      }
     }
   }
 }

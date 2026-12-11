@@ -16,7 +16,7 @@ app_review_information(
   first_name: "",           # fill in before submitting
   last_name: "",
   phone_number: "",
-  email_address: "",
+  email_address: "hundalg968@gmail.com",
   demo_user: "",
   demo_password: "",
   notes: File.read(File.expand_path("review_notes.txt", __dir__))

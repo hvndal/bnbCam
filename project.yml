@@ -13,7 +13,7 @@ settings:
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
-    DEVELOPMENT_TEAM: ""   # set your Apple Developer Team ID
+    DEVELOPMENT_TEAM: "UM7HFC7Z5H"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
 targets:
@@ -41,7 +41,7 @@ targets:
         UIRequiresFullScreen: true
         LSApplicationQueriesSchemes: [googlegmail]
         # Privacy policy address shown on the plans screen. Apple requires one for subscriptions.
-        BCPrivacyURL: ""
+        BCPrivacyURL: "https://hvndal.github.io/beforecam-site/privacy/"
         # Base (English) text. Translations live in BeforeCam/Resources/InfoPlist.xcstrings.
         NSCameraUsageDescription: BeforeCam uses the camera to take sealed photos and videos of your stay.
         NSMicrophoneUsageDescription: BeforeCam records sound with walkthrough videos.
