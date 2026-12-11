@@ -52,6 +52,10 @@ struct NewStaySheet: View {
                 }
             }
             .onAppear { selectedRooms = RoomTemplateSettings.decode(templateRaw) }
+            .onChange(of: checkIn) { _, newValue in
+                // Keep check-out on or after check-in when the first date is moved later.
+                if checkOut < newValue { checkOut = newValue }
+            }
         }
         .presentationDetents([.large])
     }

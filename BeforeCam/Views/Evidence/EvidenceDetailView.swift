@@ -33,6 +33,10 @@ struct EvidenceDetailView: View {
                 }
                 if let check { checkResult(check) }
             }
+            .sensoryFeedback(trigger: check) { _, result in
+                guard let result else { return nil }
+                return result == .valid ? .success : .error
+            }
 
             Section("evidence.details") {
                 row("meta.captured", value: Formatters.stamp(capture.capturedAt, timeZoneID: capture.timeZoneID))
@@ -49,7 +53,7 @@ struct EvidenceDetailView: View {
                 if let heading = capture.heading {
                     row("meta.heading", value: Formatters.heading(heading))
                 }
-                row("meta.device", value: "\(capture.deviceModel) · iOS \(capture.systemVersion)")
+                row("meta.device", value: "\(capture.deviceModel) · \(capture.systemVersion)")
                 if !capture.imported {
                     row("evidence.sequence", value: "#\(capture.sequence)")
                 }

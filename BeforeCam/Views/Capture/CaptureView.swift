@@ -260,6 +260,9 @@ struct CaptureView: View {
         .opacity(busy ? 0.6 : 1)
         .accessibilityLabel(Text(camera.mode == .photo ? "capture.photo" : "capture.video"))
         .sensoryFeedback(.impact, trigger: lastCapture?.id)
+        .sensoryFeedback(.impact(weight: .medium), trigger: camera.isRecording)
+        .sensoryFeedback(.selection, trigger: room?.id)
+        .sensoryFeedback(trigger: errorMessage) { _, message in message == nil ? nil : .error }
     }
 
     // MARK: - Actions

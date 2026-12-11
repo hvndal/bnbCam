@@ -45,7 +45,7 @@ enum CaptureRecorder {
                             in modelContext: ModelContext, store: EvidenceStore = .shared) throws -> Capture {
         let capture = Capture(phase: phase, kind: .photo)
         capture.imported = true
-        capture.fileName = "\(capture.id.uuidString)-imported.img"
+        capture.fileName = "\(capture.id.uuidString)-imported.\(imageExtension(for: data))"
         try store.write(data, fileName: capture.fileName)
         capture.byteCount = data.count
         capture.fileHash = Sealer.sha256(data)
@@ -58,6 +58,15 @@ enum CaptureRecorder {
         capture.room = room
         try modelContext.save()
         return capture
+    }
+
+    /// Picks a real file extension from the first bytes, so an imported original opens after export.
+    static func imageExtension(for data: Data) -> String {
+        let head = [UInt8](data.prefix(12))
+        if head.count >= 3, head[0] == 0xFF, head[1] == 0xD8, head[2] == 0xFF { return "jpg" }
+        if head.count >= 4, head[0] == 0x89, head[1] == 0x50, head[2] == 0x4E, head[3] == 0x47 { return "png" }
+        if head.count >= 12, head[4] == 0x66, head[5] == 0x74, head[6] == 0x79, head[7] == 0x70 { return "heic" }
+        return "jpg"
     }
 
     private static func seal(_ capture: Capture, stay: Stay, room: Room, context: Context,

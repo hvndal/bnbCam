@@ -76,6 +76,8 @@ struct ExportView: View {
         .navigationTitle("export.title")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { options.burnInStamp = burnInTime }
+        .sensoryFeedback(.success, trigger: output?.pdf)
+        .sensoryFeedback(trigger: errorMessage) { _, message in message == nil ? nil : .error }
         .alert("capture.error.title", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("action.ok", role: .cancel) {}
         } message: {
