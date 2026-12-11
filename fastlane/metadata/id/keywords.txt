@@ -1,1 +1,1 @@
-deposit,sewa,kos,apartemen,kerusakan,penyewa,pemilik,hotel,villa,serah terima,inspeksi,klaim
+apartemen,penyewa,pemilik,hotel,vila,serah,terima,inspeksi,klaim,kontrakan,masuk,keluar,laporan

@@ -1,1 +1,1 @@
-rental,deposit,damage,inspection,tenant,landlord,hotel,host,guest,bnb,bed,breakfast,photo,ingoing
+rental,deposit,damage,inspection,tenant,landlord,hotel,host,guest,bnb,bed,breakfast,ingoing,exit

@@ -1,1 +1,1 @@
-Odfoťte každú miestnosť pri príchode aj odchode. Každá fotka dostane čas, polohu a pečať v iPhone, pripravená na akýkoľvek spor.
+Zapečaťte fotky a videá z príchodu aj odchodu hash reťazcom SHA-256, časom a GPS na iPhone. Porovnajte izby a exportujte PDF+ZIP. Lokálne bez účtu.

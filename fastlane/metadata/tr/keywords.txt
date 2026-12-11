@@ -1,1 +1,1 @@
-depozito,kira,kiralık,hasar,kiracı,ev sahibi,otel,daire,teslim,tutanak,apart,yazlık
+kiralık,kiracı,ev,sahibi,otel,daire,teslim,tutanak,apart,yazlık,giriş,çıkış,belge,rapor,oda,mülk

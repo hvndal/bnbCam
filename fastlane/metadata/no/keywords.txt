@@ -1,1 +1,1 @@
-depositum,leilighet,leiebolig,skade,leietaker,utleier,hotell,hytte,overtakelse,befaring,innflytting
+leilighet,leiebolig,leietaker,utleier,hotell,hytte,overtakelse,befaring,innflytting,utflytting,rom

@@ -1,1 +1,1 @@
-Fotografía cada habitación al llegar y al salir. Cada foto queda fechada, ubicada y sellada en tu iPhone, lista para cualquier reclamación.
+Sella fotos y vídeos de cada estancia con SHA-256, hora y ubicación en tu iPhone. Compara entrada y salida y exporta informe PDF+ZIP sin cuentas ni servidores.

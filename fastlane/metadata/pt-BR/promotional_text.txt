@@ -1,1 +1,1 @@
-Fotografe cada cômodo no check-in e no check-out. Cada foto recebe data, local e selo no seu iPhone, pronta para qualquer disputa.
+Sele fotos e vídeos de entrada e saída com cadeia SHA-256, hora e GPS no iPhone. Compare cada cômodo e exporte PDF+ZIP. 100% local, sem conta nem servidor.

@@ -1,1 +1,1 @@
-übergabeprotokoll,mieter,vermieter,mietwohnung,ferienwohnung,hotel,mängel,foto,gast,gastgeber,miete
+übergabeprotokoll,mieter,vermieter,wohnung,ferienwohnung,hotel,mängel,gast,gastgeber,auszug,einzug

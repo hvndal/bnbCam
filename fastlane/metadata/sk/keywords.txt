@@ -1,1 +1,1 @@
-kaucia,prenájom,byt,škoda,nájomca,prenajímateľ,hotel,apartmán,preberací protokol,chata
+byt,nájomca,prenajímateľ,hotel,apartmán,chata,preberanie,protokol,inšpekcia,stav,odchod,príchod

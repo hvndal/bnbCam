@@ -1,1 +1,1 @@
-renta,garantía,arrendador,inquilino,casero,departamento,hotel,inspección,fotos,evidencia,reporte
+renta,garantía,arrendador,inquilino,casero,departamento,hotel,inspección,evidencia,reporte,salida

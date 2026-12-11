@@ -1,1 +1,1 @@
-Fotózz le minden helyiséget érkezéskor és távozáskor. Minden kép időt, helyet és pecsétet kap az iPhone-odon, bármilyen vitához.
+Pecsételd le az érkezési és távozási fotókat SHA-256 lánccal, idővel és GPS-szel iPhone-on. Hasonlítsd össze a szobákat és exportálj PDF+ZIP-et fiók nélkül.

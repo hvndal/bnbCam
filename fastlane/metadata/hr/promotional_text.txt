@@ -1,1 +1,1 @@
-Fotografirajte svaku prostoriju pri dolasku i odlasku. Svaka fotografija dobiva vrijeme, lokaciju i pečat na iPhoneu, spremna za svaki spor.
+Zapečatite fotografije i videa dolaska i odlaska SHA-256 lancem, vremenom i GPS-om na iPhoneu. Usporedite sobe i izvezite PDF+ZIP. Lokalno bez računa.

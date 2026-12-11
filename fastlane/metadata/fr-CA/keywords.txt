@@ -1,1 +1,1 @@
-inspection,dépôt,logement,dommages,locataire,propriétaire,hôtel,chalet,constat,litige,appartement
+dommages,locataire,propriétaire,hôtel,chalet,constat,litige,appartement,entrée,sortie,bail,garant

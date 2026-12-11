@@ -1,1 +1,1 @@
-kaucja,wynajem,mieszkanie,szkoda,najemca,wynajmujący,hotel,apartament,protokół,zdawczo,odbiór
+wynajem,mieszkanie,najemca,wynajmujący,hotel,apartament,protokół,zdawczy,odbiór,lokal,zwrot,czas

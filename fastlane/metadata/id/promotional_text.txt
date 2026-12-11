@@ -1,1 +1,1 @@
-Foto setiap ruangan saat check-in dan check-out. Setiap foto mendapat waktu, lokasi, dan segel di iPhone, siap untuk sengketa deposit apa pun.
+Segel foto & video check-in dan check-out dengan rantai SHA-256, waktu & GPS di iPhone. Bandingkan tiap kamar lalu ekspor PDF+ZIP tanpa akun atau server.

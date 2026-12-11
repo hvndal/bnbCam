@@ -1,1 +1,1 @@
-fiança,lloguer,pis,danys,llogater,propietari,hotel,inventari,reclamació,apartament,turístic
+pis,llogater,propietari,hotel,inventari,reclamació,apartament,turístic,entrada,sortida,foto,pdf

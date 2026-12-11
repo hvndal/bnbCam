@@ -1,1 +1,1 @@
-vuokravakuus,vuokra-asunto,vahinko,vuokralainen,vuokranantaja,hotelli,mökki,tarkastus,muutto
+vuokravakuus,vuokra,vuokralainen,vuokranantaja,hotelli,mökki,tarkastus,muutto,asunto,kuitti,aika

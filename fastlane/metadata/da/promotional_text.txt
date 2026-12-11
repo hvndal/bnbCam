@@ -1,1 +1,1 @@
-Fotografér hvert rum ved ankomst og afrejse. Hvert billede får tid, sted og et segl på din iPhone, klar til enhver depositumstvist.
+Forsegl rumfotos og video ved ankomst og afrejse med SHA-256-kæde, tid og GPS på iPhone. Sammenlign før/efter og eksportér PDF+ZIP. Kun lokalt, uden konto.

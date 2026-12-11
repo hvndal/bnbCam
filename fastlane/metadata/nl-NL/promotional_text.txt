@@ -1,1 +1,1 @@
-Fotografeer elke kamer bij in- en uitchecken. Elke foto krijgt tijd, locatie en een zegel op je iPhone, klaar voor elk borggeschil.
+Verzegel kamerfoto’s & video’s bij in- en uitchecken met SHA-256, tijd & GPS op je iPhone. Vergelijk ruimtes & exporteer PDF+ZIP. Lokaal, zonder account.

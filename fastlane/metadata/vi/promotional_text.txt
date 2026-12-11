@@ -1,1 +1,1 @@
-Chụp mọi phòng khi nhận và trả phòng. Mỗi ảnh có thời gian, vị trí và dấu niêm phong trên iPhone, sẵn sàng cho mọi tranh chấp tiền cọc.
+Niêm phong ảnh và video nhận trả phòng bằng chuỗi SHA-256, thời gian và vị trí trên iPhone. Đối chiếu từng phòng và xuất PDF+ZIP không cần tài khoản.

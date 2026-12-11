@@ -1,1 +1,1 @@
-garanție,chirie,închiriere,daune,chiriaș,proprietar,hotel,apartament,predare,regim hotelier
+închiriere,chiriaș,proprietar,hotel,apartament,predare,primire,cazare,inspecție,dispută,raport

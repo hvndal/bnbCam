@@ -1,1 +1,1 @@
-Photograph every room when you arrive and leave. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.
+Seal every room photo & walkthrough video with SHA-256 timestamp, GPS & hash chain on iPhone. Compare check-in vs check-out & export PDF+ZIP. Local-only, zero account.

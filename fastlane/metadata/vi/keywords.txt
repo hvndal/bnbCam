@@ -1,1 +1,1 @@
-tiền cọc,thuê nhà,căn hộ,phòng trọ,hư hỏng,người thuê,chủ nhà,khách sạn,homestay,bàn giao
+căn,hộ,trọ,hỏng,khách,chủ,nhà,sạn,homestay,bàn,giao,check,in,out,biên,bản,báo,cáo,cũ,mới,tranh,chấp

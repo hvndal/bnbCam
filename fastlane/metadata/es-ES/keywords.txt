@@ -1,1 +1,1 @@
-alquiler,inquilino,casero,propietario,piso,hotel,vacacional,inspección,fotos,evidencia,inventario
+alquiler,inquilino,casero,propietario,piso,hotel,vacacional,inspección,evidencia,inventario,salida

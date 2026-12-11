@@ -1,1 +1,1 @@
-borg,huur,huurwoning,schade,huurder,verhuurder,hotel,vakantiehuis,oplevering,inspectie,appartement
+huur,huurwoning,huurder,verhuurder,hotel,vakantiehuis,inspectie,appartement,inchecken,uitchecken

@@ -1,1 +1,1 @@
-Fotografera varje rum vid in- och utcheckning. Varje bild får tid, plats och försegling på din iPhone, redo för varje depositionstvist.
+Försegla rumsfoton och video vid in- och utcheckning med SHA-256, tid och GPS på iPhone. Jämför rum för rum och exportera PDF+ZIP. Lokalt utan konto.

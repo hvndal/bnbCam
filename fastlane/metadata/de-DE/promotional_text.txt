@@ -1,1 +1,1 @@
-Fotografiere jeden Raum beim Check-in und Check-out. Jedes Foto bekommt Zeit, Ort und ein Siegel auf deinem iPhone, bereit für jeden Kautionsstreit.
+Versiegle Raumfotos & Videos bei Ein- und Auszug mit SHA-256-Kette, Zeit & GPS auf dem iPhone. Vorher-Nachher-Vergleich & PDF+ZIP-Export. Lokal ohne Konto.

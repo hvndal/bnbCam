@@ -1,1 +1,1 @@
-deposit,sewa,rumah sewa,kondo,kerosakan,penyewa,tuan rumah,hotel,homestay,serahan,pemeriksaan
+kondo,penyewa,tuan,rumah,hotel,homestay,serahan,pemeriksaan,bilik,masuk,keluar,laporan,tuntutan

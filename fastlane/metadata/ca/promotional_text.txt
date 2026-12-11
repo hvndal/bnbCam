@@ -1,1 +1,1 @@
-Fotografia cada estança a l’entrada i a la sortida. Cada foto queda datada, ubicada i segellada a l’iPhone, a punt per a qualsevol reclamació.
+Segella fotos i vídeos d’entrada i sortida amb cadena SHA-256, hora i GPS a l’iPhone. Compara estances i exporta PDF+ZIP. Només local i sense compte.

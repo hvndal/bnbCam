@@ -1,1 +1,1 @@
-Fotografa ogni stanza al check-in e al check-out. Ogni scatto viene datato, geolocalizzato e sigillato sul tuo iPhone, pronto per ogni contestazione.
+Sigilla foto e video di check-in e check-out con SHA-256, data e GPS su iPhone. Confronta ogni stanza ed esporta report PDF+ZIP. Solo locale, nessun account.

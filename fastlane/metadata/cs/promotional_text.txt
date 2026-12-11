@@ -1,1 +1,1 @@
-Vyfoťte každou místnost při příjezdu i odjezdu. Každá fotka dostane čas, polohu a pečeť v iPhonu, připravená pro jakýkoli spor.
+Zapečeťte fotky a videa z příjezdu i odjezdu hash řetězcem SHA-256, časem a GPS na iPhonu. Porovnejte pokoje a exportujte PDF+ZIP. Lokálně bez účtu.

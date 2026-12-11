@@ -1,1 +1,1 @@
-deposition,hyresrätt,andrahand,skada,hyresgäst,hyresvärd,hotell,stuga,besiktning,flytt,lägenhet
+hyresrätt,andrahand,hyresgäst,hyresvärd,hotell,stuga,besiktning,flytt,lägenhet,incheckning,ut,rum
