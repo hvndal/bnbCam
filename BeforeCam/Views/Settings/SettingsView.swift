@@ -5,6 +5,8 @@ struct SettingsView: View {
     @AppStorage("burnInTime") private var burnInTime = true
     @AppStorage(RoomTemplateSettings.storageKey) private var roomTemplatesRaw = RoomTemplateSettings.defaultRaw
     @AppStorage("onboarded") private var onboarded = true
+    @EnvironmentObject private var store: SubscriptionStore
+    @State private var showingPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -24,6 +26,19 @@ struct SettingsView: View {
                     .foregroundStyle(.primary)
                 } footer: {
                     Text("settings.language.footer")
+                }
+
+                Section("settings.subscription") {
+                    Button { showingPaywall = true } label: {
+                        LabeledContent("paywall.current") {
+                            Text(verbatim: store.plan?.title ?? "–")
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    if store.plan != nil, let manage = AppLinks.manageSubscriptions {
+                        Button("settings.manage") { openURL(manage) }
+                    }
+                    Button("paywall.restore") { Task { await store.restore() } }
                 }
 
                 Section {
@@ -62,6 +77,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("tab.settings")
+            .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
         }
     }
 

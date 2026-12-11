@@ -36,6 +36,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
         LSApplicationQueriesSchemes: [googlegmail]
+        # Privacy policy address shown on the plans screen. Apple requires one for subscriptions.
+        BCPrivacyURL: ""
         # Base (English) text. Translations live in BeforeCam/Resources/InfoPlist.xcstrings.
         NSCameraUsageDescription: BeforeCam uses the camera to take sealed photos and videos of your stay.
         NSMicrophoneUsageDescription: BeforeCam records sound with walkthrough videos.

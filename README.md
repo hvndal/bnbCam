@@ -18,6 +18,22 @@ Edit `project.yml`, not the generated `.xcodeproj` (git-ignored). The bundle id 
 
 Without a Mac: the **iOS build** workflow (`.github/workflows/ios.yml`) checks the string catalogs, then builds and runs the unit tests on a macOS runner for every pull request and push to main. The simulator has no camera, so the capture screen shows an "unavailable" state there; test capture on a real iPhone through TestFlight.
 
+## Plans and subscriptions
+
+BeforeCam is paid through three monthly auto-renewable subscriptions (StoreKit 2). The app download itself stays free in App Store Connect; the plans are in-app purchases.
+
+| Plan | Product ID | Covers |
+| --- | --- | --- |
+| One property | `com.beforecam.app.sub.single.monthly` | 1 property |
+| Up to 5 properties | `com.beforecam.app.sub.plus.monthly` | 5 properties |
+| Unlimited | `com.beforecam.app.sub.portfolio.monthly` | no limit |
+
+- Create the three products in App Store Connect under one subscription group, with exactly these IDs, and set the prices there. The app shows whatever price the App Store returns. Until they exist, a TestFlight build cannot create a stay.
+- A property is a stay name. It counts against the plan only while it has a current or upcoming stay, so past stays never block anything.
+- Without a plan, nothing new can be added, but existing photos, seal checks and exports keep working.
+- Set `BCPrivacyURL` in `project.yml` to the privacy policy address. Apple requires that link on the plans screen. Terms of Use points to Apple's standard licence.
+- Code: `BeforeCam/Models/Plan.swift` (plans and limits), `BeforeCam/Services/SubscriptionStore.swift`, `BeforeCam/Views/Paywall/PaywallView.swift`. Debug builds with no products behave as the unlimited plan.
+
 ## TestFlight (from a Windows PC, no Mac)
 
 Apple signing and archiving only run on macOS, so the upload runs on a GitHub macOS runner. From your PC you only start it.

@@ -3,7 +3,9 @@ import SwiftUI
 
 struct StaysListView: View {
     @Query(sort: \Stay.checkIn, order: .reverse) private var stays: [Stay]
+    @EnvironmentObject private var store: SubscriptionStore
     @State private var showingNewStay = false
+    @State private var showingPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -13,7 +15,7 @@ struct StaysListView: View {
                         banner
                     }
                     if stays.isEmpty {
-                        EmptyStaysView { showingNewStay = true }
+                        EmptyStaysView { startNewStay() }
                     }
                     section("stays.section.now", stays.filter { $0.bucket() == .now })
                     section("stays.section.upcoming", stays.filter { $0.bucket() == .upcoming }.sorted { $0.checkIn < $1.checkIn })
@@ -26,14 +28,20 @@ struct StaysListView: View {
             .navigationTitle("tab.stays")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingNewStay = true } label: {
+                    Button { startNewStay() } label: {
                         Label("stays.new", systemImage: "plus")
                     }
                 }
             }
-            .sheet(isPresented: $showingNewStay) { NewStaySheet() }
+            .sheet(isPresented: $showingNewStay) { NewStaySheet().environmentObject(store) }
+            .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
             .navigationDestination(for: Stay.self) { StayDetailView(stay: $0) }
         }
+    }
+
+    /// Without a plan there is nothing to add a stay to, so the plans come first.
+    private func startNewStay() {
+        if store.plan == nil { showingPaywall = true } else { showingNewStay = true }
     }
 
     @ViewBuilder

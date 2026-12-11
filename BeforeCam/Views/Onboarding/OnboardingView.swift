@@ -12,7 +12,12 @@ struct OnboardingView: View {
             BC.Color.bgPrimary.ignoresSafeArea()
             TabView(selection: $page) {
                 welcome.tag(0)
-                privacy.tag(1)
+                step(1, symbol: "house.fill", title: "stays.new", detail: "stays.empty.body").tag(1)
+                step(2, symbol: "camera.fill", title: "sealing.step1.title", detail: "sealing.step1.body").tag(2)
+                step(3, symbol: "link", title: "sealing.step2.title", detail: "sealing.step2.body").tag(3)
+                step(4, symbol: "checkmark.seal.fill", title: "sealing.step3.title", detail: "sealing.step3.body").tag(4)
+                privacy.tag(5)
+                PaywallView(onDone: onFinish).tag(6)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -46,6 +51,39 @@ struct OnboardingView: View {
         .padding(.horizontal, BC.Space.xl)
     }
 
+    /// One slow, single-idea page of the walkthrough.
+    private func step(_ number: Int, symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
+        VStack(spacing: BC.Space.lg) {
+            Spacer(minLength: 0)
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: symbol)
+                    .font(.system(size: 52, weight: .semibold))
+                    .foregroundStyle(BC.Color.brand)
+                    .frame(width: 128, height: 128)
+                    .background(BC.Color.brandSoft, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+                Text(verbatim: "\(number)")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(BC.Color.brand, in: Circle())
+                    .offset(x: 10, y: -10)
+            }
+            .accessibilityHidden(true)
+            Text(title)
+                .font(.title.bold())
+                .multilineTextAlignment(.center)
+            Text(detail)
+                .font(.body)
+                .foregroundStyle(BC.Color.labelSecondary)
+                .multilineTextAlignment(.center)
+            Spacer(minLength: 0)
+            Button("onboarding.continue") { withAnimation { page = number + 1 } }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.bottom, 48)
+        }
+        .padding(.horizontal, BC.Space.xl)
+    }
+
     private var privacy: some View {
         VStack(spacing: BC.Space.lg) {
             Spacer(minLength: 0)
@@ -71,11 +109,11 @@ struct OnboardingView: View {
                 PermissionRow(symbol: "photo.on.rectangle", title: "permission.photos.title", detail: "permission.photos.detail", tag: "permission.optional", tone: .neutral)
             }
             Spacer(minLength: 0)
-            Button("onboarding.start") {
+            Button("onboarding.continue") {
                 Task {
                     _ = await AVCaptureDevice.requestAccess(for: .video)
                     location.requestPermission()
-                    onFinish()
+                    withAnimation { page = 6 }
                 }
             }
             .buttonStyle(PrimaryButtonStyle())

@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct BeforeCamApp: App {
     @AppStorage("onboarded") private var onboarded = false
+    @StateObject private var store = SubscriptionStore()
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +16,7 @@ struct BeforeCamApp: App {
                 }
             }
             .tint(BC.Color.brand)
+            .environmentObject(store)
         }
         .modelContainer(for: [Stay.self, Room.self, Capture.self])
     }

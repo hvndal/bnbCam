@@ -4,6 +4,9 @@ import SwiftUI
 struct NewStaySheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var store: SubscriptionStore
+    @Query private var stays: [Stay]
+    @State private var showingPaywall = false
     @AppStorage(RoomTemplateSettings.storageKey) private var templateRaw = RoomTemplateSettings.defaultRaw
 
     @State private var name = ""
@@ -58,9 +61,15 @@ struct NewStaySheet: View {
             }
         }
         .presentationDetents([.large])
+        .sheet(isPresented: $showingPaywall) { PaywallView(reachedLimit: store.plan != nil).environmentObject(store) }
     }
 
     private func create() {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard PlanRules.canAddStay(named: trimmed, activePlaces: PlanRules.activePlaces(in: stays), plan: store.plan) else {
+            showingPaywall = true
+            return
+        }
         let stay = Stay(name: name.trimmingCharacters(in: .whitespaces), type: type, role: role, checkIn: checkIn, checkOut: checkOut)
         modelContext.insert(stay)
         for (index, template) in RoomTemplate.allCases.filter(selectedRooms.contains).enumerated() {
