@@ -1,1 +1,1 @@
-fianza,alquiler,piso,daños,inquilino,casero,hotel,inventario,reclamación,apartamento,vacacional
+alquiler,inquilino,casero,propietario,piso,hotel,vacacional,inspección,fotos,evidencia,inventario

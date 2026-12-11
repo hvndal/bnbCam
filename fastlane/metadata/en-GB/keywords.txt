@@ -1,1 +1,1 @@
-flat,letting,inventory,deposit,damage,landlord,tenant,holiday,let,hotel,host,guest,checkout,evidence
+rental,inspection,inventory,landlord,tenant,letting,hotel,holiday,photo,evidence,checkout,checkin

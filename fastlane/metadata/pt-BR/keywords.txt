@@ -1,1 +1,1 @@
-caução,vistoria,aluguel,danos,inquilino,proprietário,hotel,temporada,imóvel,apartamento,laudo
+aluguel,imóvel,inquilino,locatário,proprietário,danos,laudo,fotos,hotel,temporada,hospedagem,hóspede

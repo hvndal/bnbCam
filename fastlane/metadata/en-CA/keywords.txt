@@ -1,1 +1,1 @@
-rental,apartment,deposit,damage,inspection,landlord,tenant,cottage,hotel,host,guest,move,evidence
+inspection,move,condition,report,landlord,tenant,hotel,host,guest,photo,evidence,checklist,lease

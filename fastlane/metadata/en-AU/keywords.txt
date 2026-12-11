@@ -1,1 +1,1 @@
-bond,rental,condition,report,inspection,deposit,damage,landlord,tenant,holiday,hotel,host,guest
+rental,deposit,damage,inspection,ingoing,outgoing,tenant,landlord,hotel,host,guest,photo,evidence

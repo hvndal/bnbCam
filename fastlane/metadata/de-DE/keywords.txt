@@ -1,1 +1,1 @@
-übergabeprotokoll,kaution,mietwohnung,schaden,mieter,vermieter,hotel,ferienwohnung,wohnungsübergabe
+übergabeprotokoll,mieter,vermieter,mietwohnung,ferienwohnung,hotel,mängel,foto,gast,gastgeber,miete
