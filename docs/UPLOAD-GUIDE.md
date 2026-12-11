@@ -41,9 +41,9 @@ In App Store Connect › your app › Monetization › Subscriptions, create **o
 
 | Plan | Product ID | Covers | Price |
 |---|---|---|---|
-| One property | `com.beforecam.app.sub.single.monthly` | 1 property | 2 USD/month (confirmed by the owner) |
-| Up to 5 properties | `com.beforecam.app.sub.plus.monthly` | 5 properties | **ask the owner**: this price and the 5-property cap are a proposal |
-| Unlimited | `com.beforecam.app.sub.portfolio.monthly` | no limit | **ask the owner**: same |
+| One property | `com.beforecam.app.sub.single.monthly` | 1 property | 2 USD/month |
+| Up to 5 properties | `com.beforecam.app.sub.plus.monthly` | 5 properties | suggested 5 USD/month (owner approved the plan structure and cap on 2026-12-11) |
+| Unlimited | `com.beforecam.app.sub.portfolio.monthly` | no limit | suggested 12 USD/month (no exact figure has been set; adjust freely, the app reads the price from the App Store) |
 
 For each one add a display name, a description and a review screenshot of the plans screen (take it from a TestFlight build). Upload the first subscription together with the first app version: Apple reviews them together.
 
@@ -89,9 +89,7 @@ The simulator has no camera. Check:
 
 **Text (already written, 50 locales):** `fastlane/metadata/<locale>/` holds `name`, `subtitle`, `keywords`, `description` and `promotional_text`. Limits: name and subtitle 30, keywords 100, promotional text 170, description 4000 characters.
 
-Before uploading, fix these two things:
-- **Descriptions do not mention the subscription yet.** Add a short line (for example: "Free to download. Plans from 2 USD per month for one property.") to the English description, and the same in the other locales. Apple expects the description to be accurate about paid features.
-- Fill in the review contact fields in `fastlane/Deliverfile` (`first_name`, `last_name`, `phone_number`, `email_address`). Demo login is not needed because the app has no sign-in.
+Before uploading, fill in the review contact fields in `fastlane/Deliverfile` (`first_name`, `last_name`, `phone_number`, `email_address`). Demo login is not needed because the app has no sign-in. The descriptions already say that the app is free to download with monthly plans; no prices are written in the text because they differ per country and are set in App Store Connect.
 
 Upload the text from any computer:
 
@@ -126,7 +124,6 @@ Press **Add for Review** only when every row below is true:
 - [ ] Privacy and support URLs filled in, `BCPrivacyURL` set
 - [ ] Three subscriptions created and attached, prices confirmed by the owner
 - [ ] Tested on a real iPhone via TestFlight (step 6)
-- [ ] Description mentions the plans
 - [ ] Screenshots uploaded for every locale you ship
 - [ ] Review contact details filled in
 
