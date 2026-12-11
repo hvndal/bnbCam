@@ -4,8 +4,11 @@ import SwiftUI
 struct StaysListView: View {
     @Query(sort: \Stay.checkIn, order: .reverse) private var stays: [Stay]
     @EnvironmentObject private var store: SubscriptionStore
+    @EnvironmentObject private var languageManager: LanguageManager
     @State private var showingNewStay = false
     @State private var showingPaywall = false
+    @State private var showingPreviewCamera = false
+    @State private var revealed = false
 
     var body: some View {
         NavigationStack {
@@ -13,41 +16,61 @@ struct StaysListView: View {
                 VStack(alignment: .leading, spacing: BC.Space.md) {
                     if let banner = latestSealBanner {
                         banner
+                            .softReveal(revealed, delay: 0.04, offsetY: 12)
                     }
                     if stays.isEmpty {
-                        EmptyStaysView { startNewStay() }
+                        EmptyStaysView(
+                            onNew: { startNewStay() },
+                            onCamera: {
+                                Haptics.tap()
+                                showingPreviewCamera = true
+                            }
+                        )
+                        .softReveal(revealed, delay: 0.06, offsetY: 16)
                     }
-                    section("stays.section.now", stays.filter { $0.bucket() == .now })
-                    section("stays.section.upcoming", stays.filter { $0.bucket() == .upcoming }.sorted { $0.checkIn < $1.checkIn })
-                    section("stays.section.past", stays.filter { $0.bucket() == .past })
+                    section(L("stays.section.now"), stays.filter { $0.bucket() == .now })
+                    section(L("stays.section.upcoming"), stays.filter { $0.bucket() == .upcoming }.sorted { $0.checkIn < $1.checkIn })
+                    section(L("stays.section.past"), stays.filter { $0.bucket() == .past })
                 }
                 .padding(.horizontal, BC.Space.md)
-                .padding(.bottom, BC.Space.xxl)
+                .padding(.top, BC.Space.xs)
+                .padding(.bottom, 124)
             }
             .background(BC.Color.bgPrimary)
-            .navigationTitle("tab.stays")
+            .navigationTitle(L("tab.stays"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { startNewStay() } label: {
-                        Label("stays.new", systemImage: "plus")
+                        Image(systemName: "plus")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 34, height: 34)
+                            .background(BC.Color.brandGradient, in: Circle())
                     }
+                    .accessibilityLabel(Text(verbatim: L("stays.new")))
                 }
             }
             .sheet(isPresented: $showingNewStay) { NewStaySheet().environmentObject(store) }
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
+            .fullScreenCover(isPresented: $showingPreviewCamera) {
+                CaptureView(stay: stays.first, phase: .checkIn, startRoom: nil)
+                    .environmentObject(store)
+            }
             .navigationDestination(for: Stay.self) { StayDetailView(stay: $0) }
+            .onAppear { revealed = true }
         }
     }
 
     /// Without a plan there is nothing to add a stay to, so the plans come first.
     private func startNewStay() {
+        Haptics.tap()
         if store.plan == nil { showingPaywall = true } else { showingNewStay = true }
     }
 
     @ViewBuilder
-    private func section(_ title: LocalizedStringKey, _ items: [Stay]) -> some View {
+    private func section(_ title: String, _ items: [Stay]) -> some View {
         if !items.isEmpty {
-            Text(title)
+            Text(verbatim: title)
                 .font(.title3.bold())
                 .padding(.top, BC.Space.xs)
             ForEach(items) { stay in
@@ -68,17 +91,24 @@ struct StaysListView: View {
                         .font(.title2)
                         .foregroundStyle(BC.Color.sealed)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(L("seal.sealed")) · \(L("checklist.checkin")) · \(Formatters.dateTime.string(from: last.capturedAt))")
+                        Text(verbatim: "\(L("seal.sealed")) · \(L("checklist.checkin")) · \(Formatters.dateTime.string(from: last.capturedAt))")
                             .font(.subheadline.weight(.semibold))
-                        Text("\(L("checklist.checkout")) · \(Formatters.date.string(from: stay.checkOut))")
+                            .foregroundStyle(BC.Color.labelPrimary)
+                        Text(verbatim: "\(L("checklist.checkout")) · \(Formatters.date.string(from: stay.checkOut))")
                             .font(.caption)
                             .foregroundStyle(BC.Color.labelSecondary)
                     }
                     Spacer()
-                    Image(systemName: "chevron.forward").foregroundStyle(BC.Color.labelTertiary)
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(BC.Color.sealed)
                 }
                 .padding(BC.Space.md)
                 .background(BC.Color.sealedSoft, in: RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
+                        .stroke(BC.Color.sealed.opacity(0.28), lineWidth: 1)
+                )
             }
             .buttonStyle(.plain)
         )
@@ -92,34 +122,37 @@ struct StayCard: View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 cover
-                    .frame(height: 150)
+                    .frame(height: 158)
                     .frame(maxWidth: .infinity)
                     .clipped()
-                Label(stay.type.label, systemImage: stay.type.symbol)
+                Label(L(stay.type.labelKey), systemImage: stay.type.symbol)
                     .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 11)
                     .padding(.vertical, 6)
                     .glassCard(radius: 14)
                     .padding(BC.Space.sm)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(stay.name).font(.headline)
+                Text(verbatim: stay.name)
+                    .font(.headline)
+                    .foregroundStyle(BC.Color.labelPrimary)
                 Label(Formatters.dateRange(stay.checkIn, stay.checkOut), systemImage: "calendar")
                     .font(.footnote)
                     .foregroundStyle(BC.Color.labelSecondary)
                 HStack(spacing: 6) {
                     if stay.capturedRoomCount(for: .checkIn) > 0 {
-                        StatusPill(text: "seal.sealed", systemImage: "checkmark.shield", tone: .sealed)
+                        StatusPill(verbatim: L("seal.sealed"), systemImage: "checkmark.shield.fill", tone: .sealed)
                     }
-                    StatusPill(text: stay.role.label, systemImage: "person", tone: .neutral)
+                    StatusPill(verbatim: L(stay.role.labelKey), systemImage: "person", tone: .neutral)
                     StatusPill(verbatim: String(stay.captures.count), systemImage: "photo", tone: .neutral)
                 }
+                .padding(.top, 2)
             }
             .padding(BC.Space.md)
         }
         .surfaceCard(radius: BC.Radius.lg)
         .clipShape(RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
-        .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
+        .shadow(color: .black.opacity(0.06), radius: 14, y: 5)
     }
 
     @ViewBuilder
@@ -129,10 +162,14 @@ struct StayCard: View {
             Image(uiImage: image).resizable().scaledToFill()
         } else {
             ZStack {
-                LinearGradient(colors: [BC.Color.brandSoft, BC.Color.bgGrouped], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(
+                    colors: [BC.Color.brandSoft, BC.Color.bgGrouped],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
                 Image(systemName: stay.type.symbol)
-                    .font(.system(size: 44))
-                    .foregroundStyle(BC.Color.brand.opacity(0.6))
+                    .font(.system(size: 46))
+                    .foregroundStyle(BC.Color.brand.opacity(0.65))
             }
         }
     }
@@ -140,22 +177,38 @@ struct StayCard: View {
 
 private struct EmptyStaysView: View {
     var onNew: () -> Void
+    var onCamera: () -> Void
+
     var body: some View {
         VStack(spacing: BC.Space.md) {
-            Image("IllustrationCapture")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 220)
-                .accessibilityHidden(true)
-            Text("stays.empty.title").font(.title3.bold())
-            Text("stays.empty.body")
+            IllustrationStage(imageName: "IllustrationCapture", size: 210)
+                .padding(.top, BC.Space.sm)
+
+            Text(verbatim: L("stays.empty.title"))
+                .font(.title2.bold())
+                .foregroundStyle(BC.Color.labelPrimary)
+
+            Text(verbatim: L("stays.empty.body"))
                 .font(.subheadline)
                 .foregroundStyle(BC.Color.labelSecondary)
                 .multilineTextAlignment(.center)
-            Button(action: onNew) { Label("stays.new", systemImage: "plus") }
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(spacing: BC.Space.sm) {
+                Button(action: onNew) {
+                    Label(L("stays.new"), systemImage: "plus")
+                }
                 .buttonStyle(PrimaryButtonStyle())
+
+                Button(action: onCamera) {
+                    Label(L("capture.photo"), systemImage: "camera.viewfinder")
+                }
+                .buttonStyle(SecondaryPillButtonStyle())
+            }
+            .padding(.top, BC.Space.xs)
         }
-        .padding(BC.Space.xl)
+        .padding(.horizontal, BC.Space.lg)
+        .padding(.vertical, BC.Space.xl)
         .frame(maxWidth: .infinity)
     }
 }

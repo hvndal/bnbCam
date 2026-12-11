@@ -4,22 +4,62 @@ import ImageIO
 import SwiftUI
 import UIKit
 
-/// Wraps AVCaptureSession for still photos and short walkthrough videos.
-/// The simulator has no camera: `isAvailable` is false there and the UI says so.
+/// Wraps AVCaptureSession for still photos and short walkthrough videos with
+/// ultra-wide / wide / tele zoom, flash/torch, front/back switching, and tap-to-focus.
 final class CameraController: NSObject, ObservableObject {
     enum Mode { case photo, video }
+
+    enum FlashMode: CaseIterable {
+        case off, auto, on
+
+        var next: FlashMode {
+            switch self {
+            case .off: return .auto
+            case .auto: return .on
+            case .on: return .off
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .off: return "bolt.slash.fill"
+            case .auto: return "bolt.badge.automatic.fill"
+            case .on: return "bolt.fill"
+            }
+        }
+
+        var avPhotoMode: AVCaptureDevice.FlashMode {
+            switch self {
+            case .off: return .off
+            case .auto: return .auto
+            case .on: return .on
+            }
+        }
+    }
 
     @Published private(set) var isAvailable = false
     @Published private(set) var isAuthorized = false
     @Published private(set) var isRecording = false
+    @Published private(set) var isFrontCamera = false
+    @Published private(set) var supportsUltraWide = false
+    @Published private(set) var displayZoom: CGFloat = 1.0
+    @Published var flashMode: FlashMode = .auto {
+        didSet { syncTorchIfNeeded() }
+    }
     @Published var mode: Mode = .photo {
-        didSet { applyPreset() }
+        didSet {
+            applyPreset()
+            syncTorchIfNeeded()
+        }
     }
 
     let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "beforecam.camera")
     private let photoOutput = AVCapturePhotoOutput()
     private let movieOutput = AVCaptureMovieFileOutput()
+    private var videoInput: AVCaptureDeviceInput?
+    private var activeDevice: AVCaptureDevice?
+    private var wideBaseZoom: CGFloat = 1.0
     private var configured = false
     private var photoContinuation: CheckedContinuation<Data, Error>?
     private var movieContinuation: CheckedContinuation<URL, Error>?
@@ -32,8 +72,90 @@ final class CameraController: NSObject, ObservableObject {
         guard granted else { return }
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            if !self.configured { self.configure() }
+            if !self.configured { self.configure(position: .back) }
             if self.configured, !self.session.isRunning { self.session.startRunning() }
+        }
+    }
+
+    func stop() {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.setTorch(on: false)
+            if self.session.isRunning {
+                self.session.stopRunning()
+            }
+        }
+    }
+
+    func toggleCamera() {
+        sessionQueue.async { [weak self] in
+            guard let self, self.configured, !self.movieOutput.isRecording else { return }
+            let targetPosition: AVCaptureDevice.Position = self.isFrontCamera ? .back : .front
+            guard let device = self.bestCamera(for: targetPosition),
+                  let newInput = try? AVCaptureDeviceInput(device: device) else { return }
+
+            self.setTorch(on: false)
+            self.session.beginConfiguration()
+            if let currentInput = self.videoInput {
+                self.session.removeInput(currentInput)
+            }
+            if self.session.canAddInput(newInput) {
+                self.session.addInput(newInput)
+                self.videoInput = newInput
+                self.activeDevice = device
+                self.configureZoomBaseline(for: device, position: targetPosition)
+                self.applyPortraitRotation()
+            } else if let previous = self.videoInput, self.session.canAddInput(previous) {
+                self.session.addInput(previous)
+            }
+            self.session.commitConfiguration()
+
+            let isFront = (targetPosition == .front)
+            DispatchQueue.main.async {
+                self.isFrontCamera = isFront
+                self.displayZoom = 1.0
+            }
+            self.syncTorchIfNeeded()
+        }
+    }
+
+    func setZoom(_ factor: CGFloat) {
+        sessionQueue.async { [weak self] in
+            guard let self, let device = self.activeDevice else { return }
+            let rawTarget = max(
+                device.minAvailableVideoZoomFactor,
+                min(device.maxAvailableVideoZoomFactor, self.wideBaseZoom * factor)
+            )
+            do {
+                try device.lockForConfiguration()
+                device.ramp(toVideoZoomFactor: rawTarget, withRate: 12.0)
+                device.unlockForConfiguration()
+                DispatchQueue.main.async {
+                    self.displayZoom = factor
+                }
+            } catch {}
+        }
+    }
+
+    func focus(at devicePoint: CGPoint) {
+        sessionQueue.async { [weak self] in
+            guard let self, let device = self.activeDevice else { return }
+            do {
+                try device.lockForConfiguration()
+                if device.isFocusPointOfInterestSupported {
+                    device.focusPointOfInterest = devicePoint
+                    if device.isFocusModeSupported(.autoFocus) {
+                        device.focusMode = .autoFocus
+                    }
+                }
+                if device.isExposurePointOfInterestSupported {
+                    device.exposurePointOfInterest = devicePoint
+                    if device.isExposureModeSupported(.autoExpose) {
+                        device.exposureMode = .autoExpose
+                    }
+                }
+                device.unlockForConfiguration()
+            } catch {}
         }
     }
 
@@ -48,11 +170,25 @@ final class CameraController: NSObject, ObservableObject {
         }
     }
 
-    func stop() {
+    private func syncTorchIfNeeded() {
         sessionQueue.async { [weak self] in
-            guard let self, self.session.isRunning else { return }
-            self.session.stopRunning()
+            guard let self else { return }
+            let shouldTorch = (self.mode == .video && self.flashMode == .on && !self.isFrontCamera)
+            self.setTorch(on: shouldTorch)
         }
+    }
+
+    private func setTorch(on: Bool) {
+        guard let device = activeDevice, device.hasTorch else { return }
+        do {
+            try device.lockForConfiguration()
+            if on && device.isTorchModeSupported(.on) {
+                try device.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel)
+            } else if device.isTorchModeSupported(.off) {
+                device.torchMode = .off
+            }
+            device.unlockForConfiguration()
+        } catch {}
     }
 
     private static func requestAccess(for type: AVMediaType) async -> Bool {
@@ -63,18 +199,64 @@ final class CameraController: NSObject, ObservableObject {
         }
     }
 
-    private func configure() {
+    private func bestCamera(for position: AVCaptureDevice.Position) -> AVCaptureDevice? {
+        if position == .back {
+            let preferred: [AVCaptureDevice.DeviceType] = [
+                .builtInTripleCamera,
+                .builtInDualWideCamera,
+                .builtInWideAngleCamera
+            ]
+            for type in preferred {
+                if let dev = AVCaptureDevice.default(type, for: .video, position: .back) {
+                    return dev
+                }
+            }
+        }
+        return AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position)
+    }
+
+    private func configureZoomBaseline(for device: AVCaptureDevice, position: AVCaptureDevice.Position) {
+        let isVirtualUltraWide = (position == .back) && (
+            device.deviceType == .builtInTripleCamera || device.deviceType == .builtInDualWideCamera
+        )
+        if isVirtualUltraWide, let firstSwitch = device.virtualDeviceSwitchOverVideoZoomFactors.first {
+            let base = CGFloat(truncating: firstSwitch)
+            wideBaseZoom = base
+            do {
+                try device.lockForConfiguration()
+                device.videoZoomFactor = min(max(base, device.minAvailableVideoZoomFactor), device.maxAvailableVideoZoomFactor)
+                device.unlockForConfiguration()
+            } catch {}
+            DispatchQueue.main.async { self.supportsUltraWide = true }
+        } else {
+            wideBaseZoom = 1.0
+            DispatchQueue.main.async { self.supportsUltraWide = false }
+        }
+    }
+
+    private func applyPortraitRotation() {
+        for output in [photoOutput as AVCaptureOutput, movieOutput as AVCaptureOutput] {
+            if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
+        }
+    }
+
+    private func configure(position: AVCaptureDevice.Position) {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         session.sessionPreset = .photo
 
-        guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+        guard let camera = bestCamera(for: position),
               let input = try? AVCaptureDeviceInput(device: camera),
               session.canAddInput(input) else {
             DispatchQueue.main.async { self.isAvailable = false }
             return
         }
         session.addInput(input)
+        videoInput = input
+        activeDevice = camera
+        configureZoomBaseline(for: camera, position: position)
 
         if let mic = AVCaptureDevice.default(for: .audio),
            let audioInput = try? AVCaptureDeviceInput(device: mic),
@@ -90,11 +272,7 @@ final class CameraController: NSObject, ObservableObject {
             session.addOutput(movieOutput)
         }
         // The app is portrait-only. Without this, files come out in the sensor's landscape orientation.
-        for output in [photoOutput as AVCaptureOutput, movieOutput as AVCaptureOutput] {
-            if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
-                connection.videoRotationAngle = 90
-            }
-        }
+        applyPortraitRotation()
         configured = true
         DispatchQueue.main.async { self.isAvailable = true }
     }
@@ -116,6 +294,10 @@ final class CameraController: NSObject, ObservableObject {
                     settings = AVCapturePhotoSettings()
                 }
                 settings.photoQualityPrioritization = .quality
+                let desiredFlash = self.flashMode.avPhotoMode
+                if self.photoOutput.supportedFlashModes.contains(desiredFlash) {
+                    settings.flashMode = desiredFlash
+                }
                 self.photoOutput.capturePhoto(with: settings, delegate: self)
             }
         }
@@ -124,6 +306,7 @@ final class CameraController: NSObject, ObservableObject {
     func startRecording() {
         sessionQueue.async { [weak self] in
             guard let self, self.configured, !self.movieOutput.isRecording else { return }
+            self.syncTorchIfNeeded()
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mov")
             self.movieOutput.startRecording(to: url, recordingDelegate: self)
             DispatchQueue.main.async { self.isRecording = true }
@@ -210,13 +393,31 @@ private final class LocationMetadataCustomizer: NSObject, AVCapturePhotoFileData
     }
 }
 
-/// Live camera preview.
+/// Live camera preview with tap-to-focus support.
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    var onTap: ((CGPoint, CGPoint) -> Void)? = nil
 
     final class PreviewView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
         var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+    }
+
+    final class Coordinator: NSObject {
+        var onTap: ((CGPoint, CGPoint) -> Void)?
+
+        @objc func handleTap(_ recognizer: UITapGestureRecognizer) {
+            guard let view = recognizer.view as? PreviewView else { return }
+            let location = recognizer.location(in: view)
+            let devicePoint = view.previewLayer.captureDevicePointConverted(fromLayerPoint: location)
+            onTap?(location, devicePoint)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        let coordinator = Coordinator()
+        coordinator.onTap = onTap
+        return coordinator
     }
 
     func makeUIView(context: Context) -> PreviewView {
@@ -224,8 +425,15 @@ struct CameraPreview: UIViewRepresentable {
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
         view.backgroundColor = .black
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
+        view.addGestureRecognizer(tap)
         return view
     }
 
-    func updateUIView(_ uiView: PreviewView, context: Context) {}
+    func updateUIView(_ uiView: PreviewView, context: Context) {
+        context.coordinator.onTap = onTap
+        if let connection = uiView.previewLayer.connection, connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
+        }
+    }
 }

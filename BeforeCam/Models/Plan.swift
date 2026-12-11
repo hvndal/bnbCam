@@ -41,7 +41,7 @@ enum Plan: String, CaseIterable, Identifiable, Comparable {
     var title: String {
         switch self {
         case .single: L("plan.single")
-        case .duo, .trio: String(format: L("plan.plus"), locale: Locale.current, propertyLimit ?? 0)
+        case .duo, .trio: String(format: L("plan.plus"), locale: activeAppLocale, propertyLimit ?? 0)
         case .portfolio: L("plan.portfolio")
         }
     }

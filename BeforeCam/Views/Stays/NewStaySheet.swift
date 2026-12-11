@@ -78,6 +78,7 @@ struct NewStaySheet: View {
             room.stay = stay
         }
         try? modelContext.save()
+        Haptics.success()
         dismiss()
     }
 }

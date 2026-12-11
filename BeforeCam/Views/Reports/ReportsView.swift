@@ -4,16 +4,30 @@ import SwiftUI
 struct ReportsView: View {
     @State private var items: [ReportLibrary.Item] = []
     @State private var pendingDelete: ReportLibrary.Item?
+    @State private var revealed = false
 
     var body: some View {
         NavigationStack {
             Group {
                 if items.isEmpty {
-                    ContentUnavailableView {
-                        Label("reports.empty.title", systemImage: "doc.richtext")
-                    } description: {
-                        Text("reports.empty.body")
+                    ScrollView {
+                        VStack(spacing: BC.Space.md) {
+                            IllustrationStage(imageName: "IllustrationReport", size: 210)
+                                .padding(.top, BC.Space.xxl)
+                            Text(verbatim: L("reports.empty.title"))
+                                .font(.title2.bold())
+                                .foregroundStyle(BC.Color.labelPrimary)
+                            Text(verbatim: L("reports.empty.body"))
+                                .font(.subheadline)
+                                .foregroundStyle(BC.Color.labelSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, BC.Space.xl)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 120)
+                        .softReveal(revealed, delay: 0.06)
                     }
+                    .background(BC.Color.bgPrimary)
                 } else {
                     List {
                         Section {
@@ -21,23 +35,28 @@ struct ReportsView: View {
                                 ReportRow(item: item)
                                     .swipeActions {
                                         Button(role: .destructive) { pendingDelete = item } label: {
-                                            Label("action.delete", systemImage: "trash")
+                                            Label(L("action.delete"), systemImage: "trash")
                                         }
                                     }
                             }
                         } footer: {
-                            Text("export.savedInFiles")
+                            Text(verbatim: L("export.savedInFiles"))
+                                .padding(.bottom, 84)
                         }
                     }
                 }
             }
-            .navigationTitle("tab.reports")
-            .onAppear(perform: reload)
+            .navigationTitle(L("tab.reports"))
+            .onAppear {
+                reload()
+                revealed = true
+            }
             .refreshable { reload() }
-            .confirmationDialog("reports.delete", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
-                Button("action.delete", role: .destructive) {
+            .confirmationDialog(L("reports.delete"), isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
+                Button(L("action.delete"), role: .destructive) {
                     if let item = pendingDelete { ReportLibrary.delete(item) }
                     pendingDelete = nil
+                    Haptics.warning()
                     reload()
                 }
             }

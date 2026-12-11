@@ -4,16 +4,30 @@ import SwiftUI
 /// Every capture across all stays, newest first, grouped by day.
 struct EvidenceTimelineView: View {
     @Query(sort: \Capture.capturedAt, order: .reverse) private var captures: [Capture]
+    @State private var revealed = false
 
     var body: some View {
         NavigationStack {
             Group {
                 if captures.isEmpty {
-                    ContentUnavailableView {
-                        Label("timeline.empty.title", systemImage: "clock")
-                    } description: {
-                        Text("timeline.empty.body")
+                    ScrollView {
+                        VStack(spacing: BC.Space.md) {
+                            IllustrationStage(imageName: "IllustrationCameraLens", size: 210)
+                                .padding(.top, BC.Space.xxl)
+                            Text(verbatim: L("timeline.empty.title"))
+                                .font(.title2.bold())
+                                .foregroundStyle(BC.Color.labelPrimary)
+                            Text(verbatim: L("timeline.empty.body"))
+                                .font(.subheadline)
+                                .foregroundStyle(BC.Color.labelSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, BC.Space.xl)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 120)
+                        .softReveal(revealed, delay: 0.06)
                     }
+                    .background(BC.Color.bgPrimary)
                 } else {
                     List {
                         ForEach(days, id: \.self) { day in
@@ -30,7 +44,8 @@ struct EvidenceTimelineView: View {
                     }
                 }
             }
-            .navigationTitle("tab.timeline")
+            .navigationTitle(L("tab.timeline"))
+            .onAppear { revealed = true }
         }
     }
 
@@ -56,7 +71,7 @@ private struct TimelineRow: View {
                     .lineLimit(1)
                 HStack(spacing: 6) {
                     Circle().fill(capture.phase.tint).frame(width: 7, height: 7)
-                    Text(capture.phase.label)
+                    Text(verbatim: L(capture.phase.labelKey))
                     Text(verbatim: capture.capturedAt.formatted(date: .omitted, time: .shortened))
                 }
                 .font(.caption)

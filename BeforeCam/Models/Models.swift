@@ -160,7 +160,7 @@ final class Room {
     /// Display name in the current language.
     var displayName: String {
         if let customName { return customName }
-        if let templateKey { return String(localized: String.LocalizationValue(templateKey)) }
+        if let templateKey { return L(templateKey) }
         return ""
     }
 

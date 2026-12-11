@@ -6,6 +6,7 @@ struct StayDetailView: View {
     @Bindable var stay: Stay
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var store: SubscriptionStore
 
     @State private var phase: Phase = .checkIn
     @State private var captureTarget: CaptureTarget?
@@ -31,61 +32,70 @@ struct StayDetailView: View {
             }
 
             Section {
-                Picker("checklist.checkin", selection: $phase) {
-                    Text("checklist.checkin").tag(Phase.checkIn)
-                    Text("checklist.checkout").tag(Phase.checkOut)
+                Picker(L("checklist.checkin"), selection: $phase) {
+                    Text(verbatim: L("checklist.checkin")).tag(Phase.checkIn)
+                    Text(verbatim: L("checklist.checkout")).tag(Phase.checkOut)
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+                .onChange(of: phase) { _, _ in Haptics.selection() }
 
-                ProgressView(value: Double(stay.capturedRoomCount(for: phase)), total: Double(max(stay.rooms.count, 1))) {
-                    Text(progressText(captured: stay.capturedRoomCount(for: phase), total: stay.rooms.count))
-                        .font(.subheadline.weight(.semibold))
-                }
-                .tint(phase.tint)
+                progressCard
             }
 
             Section {
                 ForEach(stay.orderedRooms) { room in
                     RoomRow(stay: stay, room: room, phase: phase) {
+                        Haptics.tap()
                         captureTarget = CaptureTarget(phase: phase, room: room)
                     }
                     .contextMenu {
                         Button {
                             importRoom = room
                             showingImport = true
-                        } label: { Label("action.importPhotos", systemImage: "photo.badge.plus") }
+                        } label: { Label(L("action.importPhotos"), systemImage: "photo.badge.plus") }
                     }
                 }
                 .onDelete(perform: deleteRooms)
-                Button { showingAddRoom = true } label: { Label("room.add", systemImage: "plus") }
+                Button {
+                    Haptics.selection()
+                    showingAddRoom = true
+                } label: {
+                    Label(L("room.add"), systemImage: "plus")
+                }
             }
 
             Section {
-                Button { captureTarget = CaptureTarget(phase: .incident, room: stay.orderedRooms.first) } label: {
-                    Label("timeline.incident", systemImage: "exclamationmark.triangle")
+                Button {
+                    Haptics.tap()
+                    captureTarget = CaptureTarget(phase: .incident, room: stay.orderedRooms.first)
+                } label: {
+                    Label(L("timeline.incident"), systemImage: "exclamationmark.triangle")
                 }
                 .disabled(stay.rooms.isEmpty)
                 NavigationLink { CompareView(stay: stay) } label: {
-                    Label("compare.title", systemImage: "rectangle.split.2x1")
+                    Label(L("compare.title"), systemImage: "rectangle.split.2x1")
                 }
                 NavigationLink { ExportView(stay: stay) } label: {
-                    Label("export.title", systemImage: "square.and.arrow.up")
+                    Label(L("export.title"), systemImage: "square.and.arrow.up")
                 }
             }
 
             Section {
-                Button(role: .destructive) { confirmDelete = true } label: { Label("stay.delete", systemImage: "trash") }
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label(L("stay.delete"), systemImage: "trash")
+                }
             }
         }
         .navigationTitle(stay.name)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             Button {
+                Haptics.tap()
                 captureTarget = CaptureTarget(phase: phase, room: nextRoom)
             } label: {
-                Label(phase == .checkIn ? "checklist.checkin" : "checklist.checkout", systemImage: "camera.fill")
+                Label(phase == .checkIn ? L("checklist.checkin") : L("checklist.checkout"), systemImage: "camera.fill")
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.horizontal, BC.Space.md)
@@ -99,16 +109,17 @@ struct StayDetailView: View {
         }
         .fullScreenCover(item: $captureTarget) { target in
             CaptureView(stay: stay, phase: target.phase, startRoom: target.room)
+                .environmentObject(store)
         }
-        .alert("room.add", isPresented: $showingAddRoom) {
-            TextField("stay.field.name", text: $newRoomName)
-            Button("action.cancel", role: .cancel) { newRoomName = "" }
-            Button("action.add") { addRoom() }
+        .alert(L("room.add"), isPresented: $showingAddRoom) {
+            TextField(L("stay.field.name"), text: $newRoomName)
+            Button(L("action.cancel"), role: .cancel) { newRoomName = "" }
+            Button(L("action.add")) { addRoom() }
         }
-        .confirmationDialog("stay.delete", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("stay.delete", role: .destructive, action: deleteStay)
+        .confirmationDialog(L("stay.delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L("stay.delete"), role: .destructive, action: deleteStay)
         } message: {
-            Text("stay.delete.message")
+            Text(verbatim: L("stay.delete.message"))
         }
         .photosPicker(isPresented: $showingImport, selection: $importItems, maxSelectionCount: 20, matching: .images)
         .onChange(of: importItems) { _, items in
@@ -120,22 +131,55 @@ struct StayDetailView: View {
     private var header: some View {
         HStack(spacing: BC.Space.sm) {
             Image(systemName: stay.type.symbol)
-                .font(.title2)
-                .foregroundStyle(BC.Color.brand)
-                .frame(width: 48, height: 48)
-                .background(BC.Color.brandSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(BC.Color.brandGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(stay.name).font(.title3.bold())
-                Text("\(L(stay.type.labelKey)) · \(L(stay.role.labelKey))")
+                Text(verbatim: stay.name).font(.title3.bold())
+                Text(verbatim: "\(L(stay.type.labelKey)) · \(L(stay.role.labelKey))")
                     .font(.subheadline)
                     .foregroundStyle(BC.Color.labelSecondary)
-                Text(Formatters.dateRange(stay.checkIn, stay.checkOut))
+                Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
                     .font(.caption)
                     .foregroundStyle(BC.Color.labelTertiary)
             }
             Spacer()
         }
         .padding(.vertical, BC.Space.xs)
+    }
+
+    /// Circular progress ring card inspired by Figma 05 Check-in checklist.
+    private var progressCard: some View {
+        let captured = stay.capturedRoomCount(for: phase)
+        let total = max(stay.rooms.count, 1)
+        let fraction = Double(captured) / Double(total)
+        return HStack(spacing: BC.Space.md) {
+            ZStack {
+                Circle()
+                    .stroke(BC.Color.bgGrouped, lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: fraction)
+                    .stroke(phase.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(BC.Motion.gentleSpring, value: fraction)
+                Text(verbatim: "\(captured)/\(stay.rooms.count)")
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(BC.Color.labelPrimary)
+            }
+            .frame(width: 46, height: 46)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: progressText(captured: captured, total: stay.rooms.count))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BC.Color.labelPrimary)
+                Text(verbatim: L("capture.hint.corners"))
+                    .font(.caption)
+                    .foregroundStyle(BC.Color.labelSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 4)
     }
 
     private var nextRoom: Room? {
@@ -150,6 +194,7 @@ struct StayDetailView: View {
         modelContext.insert(room)
         room.stay = stay
         try? modelContext.save()
+        Haptics.success()
     }
 
     private func deleteRooms(at offsets: IndexSet) {
@@ -168,6 +213,7 @@ struct StayDetailView: View {
         for capture in stay.captures { EvidenceStore.shared.delete(fileName: capture.fileName) }
         modelContext.delete(stay)
         try? modelContext.save()
+        Haptics.warning()
         dismiss()
     }
 
@@ -178,6 +224,7 @@ struct StayDetailView: View {
             _ = try? CaptureRecorder.importPhoto(data, takenAt: takenAt, stay: stay, room: room, phase: phase, in: modelContext)
         }
         importItems = []
+        Haptics.success()
     }
 }
 
@@ -191,17 +238,17 @@ private struct RoomRow: View {
         let captures = stay.captures(in: room, phase: phase)
         HStack(spacing: BC.Space.sm) {
             Image(systemName: room.symbol)
-                .frame(width: 36, height: 36)
+                .frame(width: 38, height: 38)
                 .foregroundStyle(captures.isEmpty ? BC.Color.labelSecondary : BC.Color.sealed)
                 .background(captures.isEmpty ? BC.Color.bgGrouped : BC.Color.sealedSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(room.displayName).font(.body.weight(.medium))
+                Text(verbatim: room.displayName).font(.body.weight(.medium))
                 if captures.isEmpty {
-                    Text("room.notCaptured").font(.caption).foregroundStyle(BC.Color.labelTertiary)
+                    Text(verbatim: L("room.notCaptured")).font(.caption).foregroundStyle(BC.Color.labelTertiary)
                 } else if captures.allSatisfy(\.imported) {
-                    StatusPill(text: "seal.imported", systemImage: "exclamationmark.triangle", tone: .warning)
+                    StatusPill(verbatim: L("seal.imported"), systemImage: "exclamationmark.triangle", tone: .warning)
                 } else {
-                    StatusPill(text: "seal.sealed", systemImage: "checkmark.shield", tone: .sealed)
+                    StatusPill(verbatim: L("seal.sealed"), systemImage: "checkmark.shield.fill", tone: .sealed)
                 }
             }
             Spacer()
@@ -214,15 +261,16 @@ private struct RoomRow: View {
                 }
             }
             Button(action: onCapture) {
-                Image(systemName: "camera")
+                Image(systemName: "camera.fill")
+                    .font(.subheadline)
                     .frame(width: 36, height: 36)
                     .background(BC.Color.brandSoft, in: Circle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(BC.Color.brand)
-            .accessibilityLabel(Text("capture.photo"))
+            .accessibilityLabel(Text(verbatim: L("capture.photo")))
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
     }
 }
 
