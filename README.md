@@ -4,6 +4,8 @@ Sealed check-in and check-out photos for any stay: hotels, rentals, inns and lon
 
 Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built with Xcode 26 (SwiftUI, SwiftData, AVFoundation, CryptoKit). 52 languages in the app, 50 App Store locales.
 
+**Uploading to the App Store?** Follow [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md), a step-by-step guide for a junior.
+
 ## Build
 
 You need macOS with Xcode 26 to compile iOS apps. If you have no Mac, GitHub builds it for you.

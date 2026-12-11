@@ -43,7 +43,7 @@ App Store Connect requires a **Privacy Policy URL** and a **Support URL**. The p
 - **Encryption / export compliance**: `ITSAppUsesNonExemptEncryption` is `NO`. The app only uses Apple's CryptoKit SHA-256 for hashing, which is exempt.
 - **Age rating**: answer "None" to every content question, giving 4+.
 - **Category**: Productivity (primary), Utilities (secondary).
-- **Price**: Free (no in-app purchases in v1).
+- **Price**: Free to download, with three monthly auto-renewable subscriptions (see the README, "Plans and subscriptions").
 - **Content rights**: the app does not show third-party content.
 - **Sign-in required**: No.
 
