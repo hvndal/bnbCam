@@ -1,9 +1,34 @@
 {
-  "scene1-guest-checkin-a": ["Snap every room before you unpack", "Time-stamped, located and sealed on your iPhone"],
-  "scene1-guest-checkin-b": ["Snap every room before you unpack", "Time-stamped, located and sealed on your iPhone"],
-  "scene2-host-bedroom-a": ["Hosts: record the room before guests arrive", "Guided room checklists for hosts and guests"],
-  "scene2-host-bedroom-b": ["Hosts: record the room before guests arrive", "Guided room checklists for hosts and guests"],
-  "scene3-checkout-compare-a": ["Compare check-in and check-out", "Same room, same angle, side by side"],
-  "scene3-checkout-compare-b": ["Compare check-in and check-out", "Same room, same angle, side by side"],
-  "scene4-relief-claim": ["Turn your photos into proof", "Export a PDF report for any deposit or damage claim"]
+ "scene1-guest-checkin-a": [
+  "Snap every room before you unpack",
+  "Time-stamped, located and sealed on your iPhone"
+ ],
+ "scene1-guest-checkin-b": [
+  "Snap every room before you unpack",
+  "Time-stamped, located and sealed on your iPhone"
+ ],
+ "scene2-host-bedroom-a": [
+  "Hosts: record the room before guests arrive",
+  "Guided room checklists for hosts and guests"
+ ],
+ "scene2-host-bedroom-b": [
+  "Hosts: record the room before guests arrive",
+  "Guided room checklists for hosts and guests"
+ ],
+ "scene3-checkout-compare-native-a": [
+  "Compare check-in and check-out",
+  "Same room, same angle, side by side"
+ ],
+ "scene3-checkout-compare-native-b": [
+  "Compare check-in and check-out",
+  "Same room, same angle, side by side"
+ ],
+ "scene4-relief-claim-native-a": [
+  "Turn your photos into proof",
+  "Export a PDF report for any deposit or damage claim"
+ ],
+ "scene4-relief-claim-native-b": [
+  "Turn your photos into proof",
+  "Export a PDF report for any deposit or damage claim"
+ ]
 }

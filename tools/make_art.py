@@ -4,8 +4,9 @@ import json, os
 from PIL import Image, ImageDraw, ImageFont
 R="marketing/product-page-art/"
 X={"scene1-guest-checkin-a":85,"scene1-guest-checkin-b":95,"scene2-host-bedroom-a":275,
-   "scene2-host-bedroom-b":15,"scene3-checkout-compare-a":120,"scene3-checkout-compare-b":40,
-   "scene4-relief-claim":230}
+   "scene2-host-bedroom-b":15}
+NATIVE=["scene3-checkout-compare-native-a","scene3-checkout-compare-native-b",
+        "scene4-relief-claim-native-a","scene4-relief-claim-native-b"]  # generated natively at 4:5
 caps=json.load(open(R+"captions.en.json"))
 F="/usr/share/fonts/opentype/inter/"
 W,H=1080,1350
@@ -16,9 +17,14 @@ def wrap(d,t,f,w):
         if d.textlength(c,font=f)<=w: line=c
         else: out.append(line); line=word
     return out+[line]
-for n,x in X.items():
-    im=Image.open(f"{R}original-16x9/{n}.png").convert("RGB")
-    im=im.crop((x,0,x+round(im.height*4/5),im.height)).resize((W,H),Image.LANCZOS)
+for n in list(X)+NATIVE:
+    if n in X:
+        im=Image.open(f"{R}original-16x9/{n}.png").convert("RGB"); x=X[n]
+        im=im.crop((x,0,x+round(im.height*4/5),im.height))
+    else:
+        im=Image.open(f"{R}native-4x5-1824x2288/{n}.png").convert("RGB")
+        im=im.crop((0,0,im.width,round(im.width*5/4)))
+    im=im.resize((W,H),Image.LANCZOS)
     im.save(f"{R}art-4x5-1080x1350/{n}.png")
     # bottom scrim
     ov=Image.new("RGBA",(W,H),(0,0,0,0)); od=ImageDraw.Draw(ov)
