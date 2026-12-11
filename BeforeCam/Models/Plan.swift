@@ -1,25 +1,19 @@
 import Foundation
 
-/// The paid plans. Each one is a monthly auto-renewable subscription in the same group,
-/// so people can move up or down between them in the App Store.
+/// How many properties a plan covers. Each plan can be bought monthly, yearly or once (lifetime).
+/// Monthly and yearly are auto-renewable subscriptions in one subscription group, so people can move
+/// up or down in the App Store. Lifetime is a one-time (non-consumable) purchase.
 enum Plan: String, CaseIterable, Identifiable, Comparable {
-    case single, plus, portfolio
+    case single, duo, trio, portfolio
 
     var id: String { rawValue }
-
-    /// Product IDs as they must be created in App Store Connect.
-    var productID: String { "com.beforecam.app.sub.\(rawValue).monthly" }
-
-    init?(productID: String) {
-        guard let match = Plan.allCases.first(where: { $0.productID == productID }) else { return nil }
-        self = match
-    }
 
     /// How many properties can have a current or upcoming stay at once. nil means no limit.
     var propertyLimit: Int? {
         switch self {
         case .single: 1
-        case .plus: 5
+        case .duo: 2
+        case .trio: 3
         case .portfolio: nil
         }
     }
@@ -27,8 +21,9 @@ enum Plan: String, CaseIterable, Identifiable, Comparable {
     private var rank: Int {
         switch self {
         case .single: 0
-        case .plus: 1
-        case .portfolio: 2
+        case .duo: 1
+        case .trio: 2
+        case .portfolio: 3
         }
     }
 
@@ -37,7 +32,8 @@ enum Plan: String, CaseIterable, Identifiable, Comparable {
     var symbol: String {
         switch self {
         case .single: "house"
-        case .plus: "building.2"
+        case .duo: "house.and.flag"
+        case .trio: "building.2"
         case .portfolio: "building.columns"
         }
     }
@@ -45,9 +41,50 @@ enum Plan: String, CaseIterable, Identifiable, Comparable {
     var title: String {
         switch self {
         case .single: L("plan.single")
-        case .plus: String(format: L("plan.plus"), locale: Locale.current, propertyLimit ?? 0)
+        case .duo, .trio: String(format: L("plan.plus"), locale: Locale.current, propertyLimit ?? 0)
         case .portfolio: L("plan.portfolio")
         }
+    }
+}
+
+/// How a plan is paid for.
+enum Billing: String, CaseIterable, Identifiable {
+    case monthly, yearly, lifetime
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .monthly: L("billing.monthly")
+        case .yearly: L("billing.yearly")
+        case .lifetime: L("billing.lifetime")
+        }
+    }
+}
+
+/// One product in App Store Connect: a plan bought a certain way.
+struct Offer: Hashable {
+    let plan: Plan
+    let billing: Billing
+
+    /// Product IDs exactly as they must be created in App Store Connect:
+    /// com.beforecam.app.sub.<plan>.monthly, com.beforecam.app.sub.<plan>.yearly, com.beforecam.app.lifetime.<plan>
+    var productID: String {
+        billing == .lifetime
+            ? "com.beforecam.app.lifetime.\(plan.rawValue)"
+            : "com.beforecam.app.sub.\(plan.rawValue).\(billing.rawValue)"
+    }
+
+    static let all: [Offer] = Plan.allCases.flatMap { plan in Billing.allCases.map { Offer(plan: plan, billing: $0) } }
+
+    init(plan: Plan, billing: Billing) {
+        self.plan = plan
+        self.billing = billing
+    }
+
+    init?(productID: String) {
+        guard let match = Offer.all.first(where: { $0.productID == productID }) else { return nil }
+        self = match
     }
 }
 

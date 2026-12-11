@@ -12,6 +12,7 @@ struct PaywallView: View {
     var onDone: (() -> Void)?
 
     @State private var selected: Plan = .single
+    @State private var billing: Billing = .lifetime
     @State private var purchasing = false
     @State private var errorMessage: String?
     @State private var purchasedCount = 0
@@ -34,6 +35,13 @@ struct PaywallView: View {
                         .multilineTextAlignment(.center)
                 }
 
+                Picker("paywall.title", selection: $billing) {
+                    ForEach(Billing.allCases) { option in
+                        Text(verbatim: option.title).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+
                 VStack(spacing: BC.Space.xs) {
                     ForEach(Plan.allCases) { plan in
                         planRow(plan)
@@ -50,11 +58,11 @@ struct PaywallView: View {
                 Button(action: subscribe) {
                     HStack {
                         if purchasing || store.loading { ProgressView().tint(.white) }
-                        Text("paywall.subscribe")
+                        Text(billing == .lifetime ? LocalizedStringKey("paywall.buy") : LocalizedStringKey("paywall.subscribe"))
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(purchasing || store.loading || selected == store.plan)
+                .disabled(purchasing || store.loading || (selected == store.plan && billing == store.activeBilling))
 
                 Button("paywall.notNow", action: finish)
                     .font(.subheadline.weight(.semibold))
@@ -63,7 +71,11 @@ struct PaywallView: View {
                 VStack(spacing: BC.Space.xs) {
                     Text("paywall.propertyNote")
                     Text("paywall.keepAccess")
-                    Text("paywall.renewal")
+                    switch billing {
+                    case .monthly: Text("paywall.renewal")
+                    case .yearly: Text("paywall.renewalYear")
+                    case .lifetime: Text("paywall.lifetimeNote")
+                    }
                 }
                 .font(.footnote)
                 .foregroundStyle(BC.Color.labelSecondary)
@@ -111,10 +123,17 @@ struct PaywallView: View {
                     Text(verbatim: plan.title)
                         .font(.headline)
                         .foregroundStyle(BC.Color.labelPrimary)
-                    if let price = store.priceText(for: plan) {
+                    if let price = store.priceText(for: Offer(plan: plan, billing: billing)) {
                         Text(verbatim: price)
                             .font(.subheadline)
                             .foregroundStyle(BC.Color.labelSecondary)
+                    }
+                    if billing == .lifetime {
+                        StatusPill(text: "paywall.bestValue", systemImage: "star.fill", tone: .sealed)
+                    } else if billing == .yearly, let saving = store.yearlySavings(for: plan) {
+                        Text(String(format: L("paywall.save"), locale: Locale.current, saving))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(BC.Color.brand)
                     }
                     if plan == store.plan {
                         StatusPill(text: "paywall.current", systemImage: "checkmark", tone: .sealed)
@@ -146,7 +165,7 @@ struct PaywallView: View {
         Task {
             defer { purchasing = false }
             do {
-                if try await store.purchase(selected) {
+                if try await store.purchase(Offer(plan: selected, billing: billing)) {
                     purchasedCount += 1
                     finish()
                 }

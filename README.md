@@ -22,19 +22,26 @@ Without a Mac: the **iOS build** workflow (`.github/workflows/ios.yml`) checks t
 
 ## Plans and subscriptions
 
-BeforeCam is paid through three monthly auto-renewable subscriptions (StoreKit 2). The app download itself stays free in App Store Connect; the plans are in-app purchases.
+BeforeCam is paid through four plans, each sold monthly, yearly or once (lifetime). Monthly and yearly are auto-renewable subscriptions (StoreKit 2); lifetime is a one-time non-consumable purchase. The app download itself stays free in App Store Connect; the plans are in-app purchases. The paywall opens on Lifetime with a "Best value" badge.
 
-| Plan | Product ID | Covers |
-| --- | --- | --- |
-| One property | `com.beforecam.app.sub.single.monthly` | 1 property |
-| Up to 5 properties | `com.beforecam.app.sub.plus.monthly` | 5 properties |
-| Unlimited | `com.beforecam.app.sub.portfolio.monthly` | no limit |
+| Plan | Covers | Monthly | Yearly | Lifetime |
+| --- | --- | --- | --- | --- |
+| One property | 1 property | $1.99 | $19.99 | $39.99 |
+| Two properties | 2 properties | $3.99 | $39.99 | $79.99 |
+| Three properties | 3 properties | $9.99 | $99.99 | $199.99 |
+| Unlimited (portfolio) | no limit | $19.99 | $199.99 | $399.99 |
 
-- Create the three products in App Store Connect under one subscription group, with exactly these IDs, and set the prices there. The app shows whatever price the App Store returns. Until they exist, a TestFlight build cannot create a stay.
+Monthly prices are the owner's. Yearly (about two months free) and lifetime (about two years of yearly) are proposed and can be changed freely in App Store Connect; the app reads every price from the App Store.
+
+Product IDs, exactly as they must be created in App Store Connect (`<plan>` is `single`, `duo`, `trio` or `portfolio`):
+
+- `com.beforecam.app.sub.<plan>.monthly` and `com.beforecam.app.sub.<plan>.yearly`: auto-renewable, all eight in **one subscription group**, ranked from the portfolio plan down to the one-property plan so Apple treats moving up as an upgrade and moving down as a downgrade. Rank yearly above monthly within a plan.
+- `com.beforecam.app.lifetime.<plan>`: four non-consumable in-app purchases.
+- Create all twelve products with exactly these IDs. Until they exist, a TestFlight build cannot create a stay.
 - A property is a stay name. It counts against the plan only while it has a current or upcoming stay, so past stays never block anything.
 - Without a plan, nothing new can be added, but existing photos, seal checks and exports keep working.
 - Set `BCPrivacyURL` in `project.yml` to the privacy policy address. Apple requires that link on the plans screen. Terms of Use points to Apple's standard licence.
-- Code: `BeforeCam/Models/Plan.swift` (plans and limits), `BeforeCam/Services/SubscriptionStore.swift`, `BeforeCam/Views/Paywall/PaywallView.swift`. Debug builds with no products behave as the unlimited plan.
+- Code: `BeforeCam/Models/Plan.swift` (plans and limits), `BeforeCam/Services/SubscriptionStore.swift`, `BeforeCam/Views/Paywall/PaywallView.swift`. Debug builds with no products behave as the unlimited lifetime plan.
 
 ## TestFlight (from a Windows PC, no Mac)
 

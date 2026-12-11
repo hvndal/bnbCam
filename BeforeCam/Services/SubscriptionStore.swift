@@ -6,8 +6,10 @@ import StoreKit
 /// Nothing is stored by the app: the App Store is the source of truth on every launch.
 @MainActor
 final class SubscriptionStore: ObservableObject {
-    @Published private(set) var products: [Plan: Product] = [:]
+    @Published private(set) var products: [Offer: Product] = [:]
     @Published private(set) var plan: Plan?
+    /// How the active plan was bought (a lifetime purchase wins over a subscription of the same size).
+    @Published private(set) var activeBilling: Billing?
     @Published private(set) var loading = false
     @Published private(set) var loadFailed = false
 
@@ -35,10 +37,10 @@ final class SubscriptionStore: ObservableObject {
         loading = true
         defer { loading = false }
         do {
-            let found = try await Product.products(for: Plan.allCases.map(\.productID))
-            var map: [Plan: Product] = [:]
+            let found = try await Product.products(for: Offer.all.map(\.productID))
+            var map: [Offer: Product] = [:]
             for product in found {
-                if let plan = Plan(productID: product.id) { map[plan] = product }
+                if let offer = Offer(productID: product.id) { map[offer] = product }
             }
             products = map
             loadFailed = map.isEmpty
@@ -47,28 +49,29 @@ final class SubscriptionStore: ObservableObject {
         }
         #if DEBUG
         // Debug builds without products (simulator, no App Store Connect setup yet) stay usable.
-        if products.isEmpty, plan == nil { plan = .portfolio }
+        if products.isEmpty, plan == nil { plan = .portfolio; activeBilling = .lifetime }
         #endif
     }
 
     func refreshEntitlement() async {
-        var best: Plan?
+        var best: Offer?
         for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   transaction.revocationDate == nil,
-                  let owned = Plan(productID: transaction.productID) else { continue }
+                  let owned = Offer(productID: transaction.productID) else { continue }
             if let current = best {
-                if owned > current { best = owned }
+                if owned.plan > current.plan || (owned.plan == current.plan && owned.billing == .lifetime) { best = owned }
             } else {
                 best = owned
             }
         }
-        plan = best
+        plan = best?.plan
+        activeBilling = best?.billing
     }
 
     /// Returns true when the purchase went through and a plan is now active.
-    func purchase(_ plan: Plan) async throws -> Bool {
-        guard let product = products[plan] else { return false }
+    func purchase(_ offer: Offer) async throws -> Bool {
+        guard let product = products[offer] else { return false }
         let result = try await product.purchase()
         switch result {
         case .success(let verification):
@@ -89,9 +92,22 @@ final class SubscriptionStore: ObservableObject {
         await refreshEntitlement()
     }
 
-    func priceText(for plan: Plan) -> String? {
-        guard let product = products[plan] else { return nil }
-        return String(format: L("paywall.perMonth"), locale: Locale.current, product.displayPrice)
+    func priceText(for offer: Offer) -> String? {
+        guard let product = products[offer] else { return nil }
+        switch offer.billing {
+        case .monthly: return String(format: L("paywall.perMonth"), locale: Locale.current, product.displayPrice)
+        case .yearly: return String(format: L("paywall.perYear"), locale: Locale.current, product.displayPrice)
+        case .lifetime: return product.displayPrice
+        }
+    }
+
+    /// Whole-number percentage the yearly price saves compared with twelve monthly payments.
+    func yearlySavings(for plan: Plan) -> Int? {
+        guard let monthly = products[Offer(plan: plan, billing: .monthly)]?.price,
+              let yearly = products[Offer(plan: plan, billing: .yearly)]?.price,
+              monthly > 0 else { return nil }
+        let percent = (1 - NSDecimalNumber(decimal: yearly / (monthly * 12)).doubleValue) * 100
+        return percent >= 1 ? Int(percent.rounded()) : nil
     }
 }
 

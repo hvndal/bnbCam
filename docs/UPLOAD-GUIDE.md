@@ -2,7 +2,7 @@
 
 This is the one document to follow from "nothing set up" to "submitted for review". It links to the other docs instead of repeating them. Do the steps in order and tick them off. Nothing here needs a Mac.
 
-**About the app:** BeforeCam is a native SwiftUI iPhone app (iOS 18+, built with Xcode 26) that takes sealed check-in and check-out photos of any stay. It is **paid through three monthly subscriptions**; the download itself is free. It has no server, no account and no analytics.
+**About the app:** BeforeCam is a native SwiftUI iPhone app (iOS 18+, built with Xcode 26) that takes sealed check-in and check-out photos of any stay. It is **paid through four plans, each sold monthly, yearly or as a lifetime purchase** (twelve in-app purchases); the download itself is free. It has no server, no account and no analytics.
 
 > Expo Go cannot run this app. It is native Swift, not React Native. The only ways to run it are Xcode on a Mac, or the GitHub macOS build described below.
 
@@ -33,19 +33,33 @@ Do not merge PR 4 first; it would drag the others in unreviewed. After merging, 
 2. Note your 10-character **Team ID** (Membership details). Put it in `project.yml` under `DEVELOPMENT_TEAM` and in `fastlane/Appfile` (`team_id`, `apple_id`).
 3. App Store Connect › Apps › **+** › New App: platform iOS, name **BeforeCam**, primary language English (U.S.), bundle id above, SKU `beforecam-ios`.
 
-## 3. Create the three subscriptions
+## 3. Create the in-app purchases (4 plans x monthly, yearly, lifetime)
 
-The app shows prices from the App Store, and a TestFlight build **cannot create a stay until these exist**.
+The app shows prices from the App Store, and a TestFlight build **cannot create a stay until these exist**. There are twelve products: eight auto-renewable subscriptions and four non-consumable one-time purchases. `<plan>` below is `single`, `duo`, `trio` or `portfolio`.
 
-In App Store Connect › your app › Monetization › Subscriptions, create **one subscription group** (for example "BeforeCam plans") with exactly these product IDs, all 1 month duration:
+**A. Subscriptions.** App Store Connect › your app › Monetization › Subscriptions. Create **one subscription group** (for example "BeforeCam plans") and add eight subscriptions to it:
 
-| Plan | Product ID | Covers | Price |
+| Plan | Covers | Monthly ID `com.beforecam.app.sub.<plan>.monthly` | Yearly ID `com.beforecam.app.sub.<plan>.yearly` |
 |---|---|---|---|
-| One property | `com.beforecam.app.sub.single.monthly` | 1 property | 2 USD/month |
-| Up to 5 properties | `com.beforecam.app.sub.plus.monthly` | 5 properties | suggested 5 USD/month (owner approved the plan structure and cap on 2026-12-11) |
-| Unlimited | `com.beforecam.app.sub.portfolio.monthly` | no limit | suggested 12 USD/month (no exact figure has been set; adjust freely, the app reads the price from the App Store) |
+| single | 1 property | `...sub.single.monthly` at 1.99 USD, duration 1 month | `...sub.single.yearly` at 19.99 USD, duration 1 year |
+| duo | 2 properties | `...sub.duo.monthly` at 3.99 USD | `...sub.duo.yearly` at 39.99 USD |
+| trio | 3 properties | `...sub.trio.monthly` at 9.99 USD | `...sub.trio.yearly` at 99.99 USD |
+| portfolio | unlimited | `...sub.portfolio.monthly` at 19.99 USD | `...sub.portfolio.yearly` at 199.99 USD |
 
-For each one add a display name, a description and a review screenshot of the plans screen (take it from a TestFlight build). Upload the first subscription together with the first app version: Apple reviews them together.
+Set the **subscription ranking (level)** inside the group, highest level first: portfolio yearly, portfolio monthly, trio yearly, trio monthly, duo yearly, duo monthly, single yearly, single monthly. This makes moving up an upgrade and moving down a downgrade in Apple's rules.
+
+**B. Lifetime.** App Store Connect › your app › Monetization › In-App Purchases › **+**, type **Non-Consumable**, reference name for example "Lifetime, one property":
+
+| Plan | Product ID | Price |
+|---|---|---|
+| single | `com.beforecam.app.lifetime.single` | 39.99 USD |
+| duo | `com.beforecam.app.lifetime.duo` | 79.99 USD |
+| trio | `com.beforecam.app.lifetime.trio` | 199.99 USD |
+| portfolio | `com.beforecam.app.lifetime.portfolio` | 399.99 USD |
+
+**Prices.** The owner set the monthly prices on 2026-12-11. The yearly prices (about two months free) and lifetime prices (about two years of yearly) are proposals; change any of them freely, the app reads every price from the App Store and works out the "Save X%" badge itself. Lifetime at about 20 months of monthly use is the intended "best value" choice, so keep it well below ten times the yearly price.
+
+For each product add a display name, a description and a review screenshot of the plans screen (take it from a TestFlight build). Upload the first products together with the first app version: Apple reviews them together. Add a short note for review that the lifetime products are one-time purchases that never renew.
 
 ## 4. Publish the privacy policy and support pages
 
@@ -83,7 +97,7 @@ The simulator has no camera. Check:
 - Location and microphone prompts appear and read well (try two languages)
 - Open a photo and tap Verify
 - Export: build the PDF and ZIP report and share it to Files and Mail or Gmail
-- Plans screen: all three plans show a price, and a sandbox purchase works. Use a sandbox tester (App Store Connect › Users and Access › Sandbox)
+- Plans screen: every plan shows a price for monthly, yearly and lifetime, and a sandbox purchase works for each. Use a sandbox tester (App Store Connect › Users and Access › Sandbox)
 
 ## 7. Upload the product page text and screenshots
 
@@ -113,18 +127,18 @@ Use the answers in `docs/APP-STORE-SUBMISSION.md` section 5:
 - **Export compliance:** no non-exempt encryption (only SHA-256 hashing)
 - **Age rating:** answer None to everything, giving 4+
 - **Category:** Productivity, secondary Utilities
-- **Price:** the app is Free to download, with the three subscriptions as in-app purchases
+- **Price:** the app is Free to download, with the twelve plan products (monthly, yearly and lifetime) as in-app purchases
 - **Sign-in required:** No
 - **Review notes:** already in `fastlane/review_notes.txt`
 
-On the version page, pick the build you tested in step 6, attach the three subscriptions, and set release to **manual**.
+On the version page, pick the build you tested in step 6, attach all twelve products, and set release to **manual**.
 
 ## 9. Submit
 
 Press **Add for Review** only when every row below is true:
 
 - [ ] Privacy and support URLs filled in, `BCPrivacyURL` set
-- [ ] Three subscriptions created and attached, prices confirmed by the owner
+- [ ] Eight subscriptions (one group, levels set) and four lifetime purchases created and attached, prices confirmed by the owner
 - [ ] Tested on a real iPhone via TestFlight (step 6)
 - [ ] Screenshots uploaded (en-US is enough; export the rest from Figma if you want them localized)
 - [ ] Review contact details filled in
