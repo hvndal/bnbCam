@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-05. This page is older than the plans, onboarding and Expo work. For the current state and every step, read README.md, "Start here".
 
 ## What this is
 

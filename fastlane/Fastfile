@@ -26,17 +26,10 @@ platform :ios do
     deliver(skip_binary_upload: true, skip_screenshots: true)
   end
 
-  desc "Build, sign and upload to TestFlight. Needs macOS (the GitHub workflow testflight.yml does this for you)."
+  desc "Build, sign and upload to TestFlight. Needs macOS. Runs the same script as the Expo workflow (.eas/workflows/testflight.yml)."
   lane :beta do
-    key = asc_key
-    UI.user_error!("Set ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_FILE or ASC_KEY_P8") unless key
-    team = ENV["APPLE_TEAM_ID"] || UI.user_error!("Set APPLE_TEAM_ID")
-    sh("cd .. && xcodegen generate")
-    build_app(
-      project: "BeforeCam.xcodeproj", scheme: "BeforeCam", export_method: "app-store",
-      xcargs: "-allowProvisioningUpdates DEVELOPMENT_TEAM=#{team} CODE_SIGN_STYLE=Automatic",
-      export_options: { signingStyle: "automatic", teamID: team }
-    )
-    upload_to_testflight(api_key: key, skip_waiting_for_build_processing: true)
+    # tools/ci/testflight.sh takes the key as a file path, as text or as base64, and sets a new build number each run.
+    ENV["ASC_KEY_P8"] ||= ENV["ASC_KEY_FILE"]
+    sh("cd .. && bash tools/ci/generate-project.sh && bash tools/ci/testflight.sh")
   end
 end

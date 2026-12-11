@@ -1,0 +1,37 @@
+# Expo Workflows: signed App Store build on an Expo-hosted Mac, uploaded to TestFlight.
+# Uses Apple's automatic cloud signing through an App Store Connect API key, so there are no
+# certificates or profiles to manage. The build number is the UTC date and time.
+#
+# Manual only: there is no `on:` trigger, so it never starts on a push. Start it from the Expo connector, from
+# expo.dev > project > Workflows, or with:
+#   npx eas-cli@latest workflow:run .eas/workflows/testflight.yml
+#
+# One-time setup (README.md, "Build and TestFlight with Expo"): in the Expo project's
+# Environment variables, add these four to the "production" environment as Secret:
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID
+name: TestFlight
+
+concurrency:
+  group: testflight
+
+jobs:
+  testflight:
+    name: Archive, sign and upload to TestFlight
+    runs_on: macos-medium
+    image: macos-tahoe-26.5-xcode-26.6
+    environment: production
+    steps:
+      - uses: eas/checkout
+      - name: Generate the Xcode project
+        run: bash tools/ci/generate-project.sh
+      - name: Archive, sign and upload
+        run: bash tools/ci/testflight.sh
+      - name: Attach the logs
+        if: ${{ always() }}
+        uses: eas/upload_artifact
+        with:
+          type: other
+          name: testflight-logs
+          ignore_error: true
+          path: |
+            build/logs/*

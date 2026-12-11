@@ -4,7 +4,7 @@ This is the one document to follow from "nothing set up" to "submitted for revie
 
 **About the app:** BeforeCam is a native SwiftUI iPhone app (iOS 18+, built with Xcode 26) that takes sealed check-in and check-out photos of any stay. It is **paid through four plans, each sold monthly, yearly or as a lifetime purchase** (twelve in-app purchases); the download itself is free. It has no server, no account and no analytics.
 
-> Expo Go cannot run this app. It is native Swift, not React Native. The only ways to run it are Xcode on a Mac, or the GitHub macOS build described below.
+> Expo Go cannot run this app. It is native Swift, not React Native. It is built on a hosted Mac instead: Expo Workflows (the main route, see README.md, "Build and TestFlight with Expo") or the GitHub macOS build. Xcode on your own Mac also works.
 
 ## 0. What you need before you start
 
@@ -13,7 +13,7 @@ This is the one document to follow from "nothing set up" to "submitted for revie
 | Apple Developer Program membership (99 USD/year) | Owner | Needed for everything below |
 | Paid Apps agreement signed, bank and tax info filled in | Owner | Already signed per the owner; confirm in App Store Connect › Business. Subscriptions cannot go on sale without it |
 | GitHub access to `hvndal/bnbCam` | You | Repo is private |
-| GitHub Actions working | Owner | **Currently blocked by a billing notice** on the GitHub account. macOS runners cost money on private repos. Fix under GitHub › Settings › Billing before step 5 |
+| A hosted Mac to build on | Owner | Either an **Expo account** with an Expo project for this app (README.md, "Build and TestFlight with Expo"), or GitHub Actions. GitHub Actions is **currently blocked by a billing notice** on the GitHub account, because macOS runners cost money on private repos (fix under GitHub › Settings › Billing) |
 | A Windows/Linux/Mac computer with `git`, `gh` (GitHub CLI) and Ruby | You | Ruby is only needed for the fastlane text upload in step 7 |
 
 ## 1. Merge order (important)
@@ -23,9 +23,9 @@ The pull requests are stacked: each one is built on the one before. Merge them *
 1. PR 1: the full v1 app, fastlane metadata and docs
 2. PR 2: subscriptions, onboarding, TestFlight workflow and README
 3. PR 3: localized product page art (`marketing/product-page-art/`)
-4. PR 4: improved App Store subtitles and keywords for 13 locales
+4. PR 4: four plans sold monthly, yearly or lifetime, improved App Store subtitles and keywords for 13 locales, this guide, the screen gallery and the Expo workflows
 
-Do not merge PR 4 first; it would drag the others in unreviewed. After merging, work from `main`.
+Do not merge PR 4 first; it would drag the others in unreviewed. After merging, work from `main`. Until then, build from the PR 4 branch `claude/project-thread-643w26`, which contains PRs 1, 2 and 4.
 
 ## 2. Set up Apple identifiers
 
@@ -72,22 +72,23 @@ App Store Connect will not let you submit without these two URLs, and both are *
 
 ## 5. Build and send to TestFlight (no Mac)
 
-Signing and archiving only run on macOS, so a GitHub macOS runner does it.
+Signing and archiving only run on macOS, so a hosted Mac does it. **The app has never been compiled**, so run the build check first and fix what it reports.
 
-1. App Store Connect › Users and Access › Integrations › App Store Connect API › create a key with role **Admin** or **App Manager**. Download the `.p8` file **once**; you cannot download it again.
-2. GitHub repo › Settings › Secrets and variables › Actions › add four secrets:
+1. App Store Connect › Users and Access › Integrations › App Store Connect API › create a key with the **Admin** role. Download the `.p8` file **once**; you cannot download it again. Note the Key ID and the Issuer ID.
+2. You now have the four values every route needs:
 
-| Secret | Value |
+| Name | Value |
 |---|---|
 | `ASC_KEY_ID` | Key ID of the API key |
 | `ASC_ISSUER_ID` | Issuer ID shown above the keys list |
 | `ASC_KEY_P8` | Full text of the `.p8` file |
 | `APPLE_TEAM_ID` | Your 10-character Team ID |
 
-3. Start the build: `gh workflow run testflight.yml`, then `gh run watch` (or Actions tab › **TestFlight** › Run workflow). The run number becomes the build number.
-4. After Apple finishes processing (5 to 30 minutes) the build appears under TestFlight. Add yourself as an internal tester and install it with the TestFlight app on a real iPhone.
+3. **Main route, Expo.** Follow README.md, "Build and TestFlight with Expo": create the Expo project, connect the GitHub repo, add the four values to the project's **production** environment variables as Secret, run the **Build check** workflow until it passes, then run the **TestFlight** workflow. The build number is the date and time, so every run is a new build.
+4. **Other route, GitHub Actions** (once the billing notice is cleared). Add the four values under GitHub repo › Settings › Secrets and variables › Actions, then run `gh workflow run testflight.yml` and `gh run watch` (or Actions tab › **TestFlight** › Run workflow). The run number becomes the build number.
+5. After Apple finishes processing (5 to 30 minutes) the build appears under TestFlight. Add yourself as an internal tester and install it with the TestFlight app on a real iPhone.
 
-The first run has never been tried against the owner's Apple account, so expect a fix or two (usually a missing app record or an API key with the wrong role). The run's `testflight-logs` artifact has the archive and export logs. If the run fails to start at all with a billing message, see step 0.
+Neither route has been tried against the owner's Apple account yet, so expect a fix or two (usually a missing app record or an API key with the wrong role). README.md, "If a run fails", lists the common messages and what to do. Each run keeps its logs: under Artifacts on the Expo run page, or as the `testflight-logs` artifact on GitHub.
 
 ## 6. Test on a real iPhone
 
@@ -147,13 +148,15 @@ Review usually takes one to two days. If Apple rejects it, the message appears i
 
 ## Keywords and subtitles (PR 4)
 
-Subtitles and keywords for 13 locales were rewritten for App Store search (en-US/GB/AU/CA, es-ES/MX, de-DE, fr-FR, it, pt-BR, ja, ko, zh-Hans). When you edit them, keep each subtitle at 30 characters or fewer, each keyword field at 100 or fewer, comma-separated with no spaces, and never repeat a word between the name, subtitle and keywords. Do not add Airbnb, Booking or Vrbo to the keywords; the generic words "bnb" and "bed and breakfast" are fine. `app-store-metadata.csv` (in the project files) mirrors these text files.
+Subtitles and keywords for 13 locales were rewritten for App Store search (en-US/GB/AU/CA, es-ES/MX, de-DE, fr-FR, it, pt-BR, ja, ko, zh-Hans). When you edit them, keep each subtitle at 30 characters or fewer, each keyword field at 100 or fewer, comma-separated with no spaces, and never repeat a word between the name, subtitle and keywords. Do not add Airbnb, Booking or Vrbo to the keywords; the generic words "bnb" and "bed and breakfast" are fine. `docs/app-store-metadata.csv` is the same text as one spreadsheet; the text files are the source of truth.
 
 ## Where to look for more
 
 | Topic | File |
 |---|---|
-| What the app does, layout, build | `README.md` |
+| Start here, every build route, what the app does | `README.md` |
+| What the screens look like | `docs/SCREENS.md` |
+| Expo build and TestFlight workflows | `.eas/workflows/`, `tools/ci/` |
 | Checklist and Apple answers | `docs/APP-STORE-SUBMISSION.md` |
 | Plans and subscription code | `BeforeCam/Models/Plan.swift`, `BeforeCam/Services/SubscriptionStore.swift` |
 | Product page art | `docs/PRODUCT-PAGE-ASSETS.md`, `marketing/product-page-art/` |

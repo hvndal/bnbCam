@@ -26,6 +26,10 @@ targets:
       path: BeforeCam/Info.plist
       properties:
         CFBundleDisplayName: BeforeCam
+        # XcodeGen writes "1.0" and "1" here unless told otherwise, and App Store Connect
+        # refuses a second upload with the same build number. Read both from the build settings.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleAllowMixedLocalizations: true
         ITSAppUsesNonExemptEncryption: false
