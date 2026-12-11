@@ -172,7 +172,8 @@ enum ReportBuilder {
                     let imageWidth = min(width, imageHeight * image.size.width / max(image.size.height, 1))
                     let rect = CGRect(x: margin, y: y, width: imageWidth, height: imageHeight)
                     image.draw(in: rect)
-                    if options.burnInStamp { drawStamp(for: capture, in: rect) }
+                    let alreadyStamped = (capture.kind == .photo) && ForensicImagePackager.inspect(fileURL: capture.fileURL).hasVisualStamp
+                    if options.burnInStamp && !alreadyStamped { drawStamp(for: capture, in: rect) }
                     if capture.kind == .video {
                         let badge = UIImage(systemName: "play.circle.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
                         badge?.draw(in: CGRect(x: rect.midX - 24, y: rect.midY - 24, width: 48, height: 48))
@@ -285,6 +286,18 @@ enum Manifest {
             if let lon = capture.longitude { item["longitude"] = lon }
             if let accuracy = capture.horizontalAccuracy { item["accuracy_m"] = accuracy }
             if let heading = capture.heading { item["heading_deg"] = heading }
+            if capture.kind == .photo {
+                let inspected = ForensicImagePackager.inspect(fileURL: capture.fileURL)
+                if let proof = inspected.proof {
+                    item["raw_sensor_sha256"] = proof.rawSensorSHA256
+                    item["hardware_backed_key"] = proof.hardwareBackedKey
+                    item["hardware_signature_verified"] = inspected.signatureValid
+                    item["hardware_signature_der_b64"] = proof.signatureDER
+                    item["hardware_pubkey_x963_b64"] = proof.publicKeyX963
+                    if let addr = proof.address { item["address"] = addr }
+                    if !proof.optics.conciseLine.isEmpty { item["optics"] = proof.optics.conciseLine }
+                }
+            }
             return item
         }
         let root: [String: Any] = [

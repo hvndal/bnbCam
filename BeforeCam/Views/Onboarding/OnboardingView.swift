@@ -51,15 +51,10 @@ struct OnboardingView: View {
             }
         }
         .sheet(isPresented: $showingLanguageSheet) {
-            NavigationStack {
-                LanguagePickerView(presentation: .settings)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button(L("action.close")) { showingLanguageSheet = false }
-                        }
-                    }
-            }
-            .environmentObject(languageManager)
+            LanguageDropdownSheet()
+                .environmentObject(languageManager)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .onAppear {
             refreshPermissions()

@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct BeforeCamApp: App {
-    @AppStorage("onboarded_v2") private var onboarded = false
+    @AppStorage("onboarded_v3") private var onboarded = false
     @StateObject private var store = SubscriptionStore()
     @StateObject private var languageManager = LanguageManager.shared
     @State private var splashDone = false

@@ -4,27 +4,33 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("burnInTime") private var burnInTime = true
     @AppStorage(RoomTemplateSettings.storageKey) private var roomTemplatesRaw = RoomTemplateSettings.defaultRaw
-    @AppStorage("onboarded_v2") private var onboarded = true
+    @AppStorage("onboarded_v3") private var onboarded = true
     @EnvironmentObject private var store: SubscriptionStore
     @EnvironmentObject private var languageManager: LanguageManager
     @State private var showingPaywall = false
+    @State private var showingLanguageDropdown = false
     @State private var restoring = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    NavigationLink {
-                        LanguagePickerView(presentation: .settings)
+                    Button {
+                        Haptics.selection()
+                        showingLanguageDropdown = true
                     } label: {
                         LabeledContent(L("settings.language")) {
                             HStack(spacing: 6) {
                                 Text(verbatim: languageManager.currentLanguage.flag)
                                 Text(verbatim: languageManager.currentLanguage.nativeName)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(BC.Color.brand)
                             }
                             .foregroundStyle(.secondary)
                         }
                     }
+                    .foregroundStyle(.primary)
                 } footer: {
                     Text(verbatim: L("settings.language.footer"))
                 }
@@ -111,6 +117,12 @@ struct SettingsView: View {
             }
             .navigationTitle(L("tab.settings"))
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
+            .sheet(isPresented: $showingLanguageDropdown) {
+                LanguageDropdownSheet()
+                    .environmentObject(languageManager)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
         }
     }
 

@@ -19,7 +19,7 @@ final class LanguageManager: ObservableObject {
     static let shared = LanguageManager()
 
     private static let storageKey = "appLanguageCode"
-    private static let chosenKey = "hasSelectedLanguage"
+    private static let chosenKey = "hasSelectedLanguage_v3"
 
     @Published var selectedCode: String {
         didSet {
@@ -85,15 +85,31 @@ final class LanguageManager: ObservableObject {
         self.hasSelectedLanguage = UserDefaults.standard.bool(forKey: Self.chosenKey)
     }
 
+    /// True when the app is following the iPhone's system language by default.
+    var isUsingSystemDefault: Bool {
+        selectedCode.isEmpty || selectedCode == Self.detectSystemLanguageCode()
+    }
+
+    var systemLanguage: AppLanguage {
+        let code = Self.detectSystemLanguageCode()
+        return Self.all.first { $0.code == code } ?? Self.all[0]
+    }
+
     func select(_ code: String) {
+        if code == Self.detectSystemLanguageCode() && selectedCode.isEmpty {
+            Haptics.selection()
+            return
+        }
         selectedCode = code
         Haptics.selection()
     }
 
+    func resetToSystemDefault() {
+        selectedCode = ""
+        Haptics.selection()
+    }
+
     func confirmInitialSelection() {
-        if selectedCode.isEmpty {
-            selectedCode = effectiveCode
-        }
         hasSelectedLanguage = true
         Haptics.stepAdvance()
     }

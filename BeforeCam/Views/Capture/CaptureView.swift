@@ -376,7 +376,14 @@ struct CaptureView: View {
                             .font(.system(size: 11, weight: .semibold, design: .monospaced))
                             .foregroundStyle(.white)
 
-                        if let loc = location.location, loc.horizontalAccuracy >= 0 {
+                        if let addr = location.address, !addr.isEmpty {
+                        Text(verbatim: addr)
+                            .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.95))
+                            .lineLimit(1)
+                    }
+
+                    if let loc = location.location, loc.horizontalAccuracy >= 0 {
                             Text(verbatim: Formatters.coordinateDMS(loc.coordinate.latitude, loc.coordinate.longitude)
                                  + String(format: " · ±%.0f m", locale: Locale(identifier: "en_US_POSIX"), loc.horizontalAccuracy))
                                 .font(.system(size: 10.5, weight: .medium, design: .monospaced))
@@ -664,7 +671,12 @@ struct CaptureView: View {
             return
         }
 
-        let context = CaptureRecorder.Context(location: location.location, heading: location.heading)
+        let context = CaptureRecorder.Context(
+            location: location.location,
+            heading: location.heading,
+            address: location.address,
+            burnInStamp: burnInTime
+        )
         switch camera.mode {
         case .photo:
             Haptics.shutter()

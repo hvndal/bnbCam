@@ -1,3 +1,5 @@
+import CoreLocation
+import UIKit
 import XCTest
 @testable import BeforeCam
 
@@ -90,5 +92,64 @@ final class SealerTests: XCTestCase {
         try data.write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
         XCTAssertEqual(try Sealer.sha256(fileAt: url), Sealer.sha256(data))
+    }
+
+    func testForensicImagePackagerEmbedsRealMetadataAndVerifiableSignature() throws {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600))
+        let img = renderer.image { ctx in
+            UIColor.systemBlue.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+        }
+        let rawJPEG = try XCTUnwrap(img.jpegData(compressionQuality: 0.9))
+        let loc = CLLocation(
+            coordinate: CLLocationCoordinate2D(latitude: 51.04473, longitude: -114.07188),
+            altitude: 1048.0,
+            horizontalAccuracy: 4.5,
+            verticalAccuracy: 3.0,
+            timestamp: Date(timeIntervalSince1970: 1_765_480_000)
+        )
+
+        let packaged = ForensicImagePackager.packagePhoto(
+            ForensicImagePackager.CaptureInput(
+                rawPhotoData: rawJPEG,
+                stayID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+                stayName: "Calgary Loft",
+                captureID: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
+                sequence: 1,
+                phaseRaw: "checkIn",
+                phaseDisplay: "Check-in",
+                roomDisplay: "Living room",
+                capturedAt: Date(timeIntervalSince1970: 1_765_480_000),
+                systemUptime: 9876.543,
+                timeZoneID: "America/Edmonton",
+                location: loc,
+                address: "123 Main St, Calgary, AB, CA",
+                headingDegrees: 214.0,
+                deviceModelID: "iPhone17,1",
+                deviceMarketingName: "iPhone 16 Pro",
+                systemVersion: "iOS 26.2",
+                appVersion: "BeforeCam 1.0.0 (1)",
+                previousSeal: Sealer.genesis,
+                burnInStamp: true
+            )
+        )
+
+        let inspected = ForensicImagePackager.inspect(data: packaged.data)
+        let proof = try XCTUnwrap(inspected.proof)
+        XCTAssertTrue(inspected.signatureValid)
+        XCTAssertTrue(inspected.hasVisualStamp)
+        XCTAssertEqual(proof.rawSensorSHA256, Sealer.sha256(rawJPEG))
+        XCTAssertEqual(proof.address, "123 Main St, Calgary, AB, CA")
+        XCTAssertEqual(proof.deviceMarketingName, "iPhone 16 Pro")
+        XCTAssertEqual(proof.sequence, 1)
+
+        // Forging even one byte of the signing payload must fail ECDSA verification
+        var forgedPayload = proof.canonicalSigningPayload
+        forgedPayload.append(0x20)
+        XCTAssertFalse(SecureEnclaveSigner.verify(
+            payload: forgedPayload,
+            publicKeyX963Base64: proof.publicKeyX963,
+            signatureDERBase64: proof.signatureDER
+        ))
     }
 }

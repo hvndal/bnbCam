@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Dedicated live 52-language picker shown right after the launch reveal and from Settings.
-/// Every tap switches the entire app's copy immediately with tactile selection feedback.
+/// Clean, uncluttered language selection step defaulted automatically to the iPhone's system language,
+/// using a single Liquid Glass dropdown trigger that opens a compact searchable 52-language picker.
 struct LanguagePickerView: View {
     enum Presentation {
         case onboarding(onContinue: () -> Void)
@@ -12,57 +12,112 @@ struct LanguagePickerView: View {
 
     @EnvironmentObject private var languageManager: LanguageManager
     @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
+    @State private var showingDropdown = false
     @State private var revealed = false
 
-    private var filteredLanguages: [AppLanguage] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !trimmed.isEmpty else { return LanguageManager.all }
-        return LanguageManager.all.filter {
-            $0.nativeName.lowercased().contains(trimmed)
-            || $0.englishName.lowercased().contains(trimmed)
-            || $0.code.lowercased().contains(trimmed)
+    var body: some View {
+        Group {
+            if case .settings = presentation {
+                LanguageDropdownSheet()
+            } else {
+                onboardingBody
+            }
         }
     }
 
-    var body: some View {
+    private var onboardingBody: some View {
         ZStack {
             AmbientCanvas(accent: BC.Color.brand, secondaryAccent: BC.Color.sealed)
 
-            VStack(spacing: 0) {
-                header
-                    .padding(.horizontal, BC.Space.xl)
-                    .padding(.top, isSettings ? BC.Space.md : BC.Space.xl)
-                    .padding(.bottom, BC.Space.md)
+            VStack(spacing: BC.Space.xl) {
+                Spacer()
 
-                searchBar
-                    .padding(.horizontal, BC.Space.xl)
-                    .padding(.bottom, BC.Space.sm)
-                    .softReveal(revealed, delay: 0.24, offsetY: 12)
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: BC.Space.md) {
-                        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            quickPicksGrid
-                                .softReveal(revealed, delay: 0.32, offsetY: 16)
-                        }
-
-                        VStack(spacing: 8) {
-                            ForEach(filteredLanguages) { lang in
-                                languageRow(lang)
-                            }
-                        }
-                        .softReveal(revealed, delay: 0.42, offsetY: 18)
+                // Compact globe emblem + localized welcome headline
+                VStack(spacing: BC.Space.md) {
+                    ZStack {
+                        Circle()
+                            .fill(BC.Color.brandSoft)
+                            .frame(width: 78, height: 78)
+                        Image(systemName: "globe")
+                            .font(.system(size: 34, weight: .semibold))
+                            .foregroundStyle(BC.Color.brand)
                     }
-                    .padding(.horizontal, BC.Space.xl)
-                    .padding(.top, BC.Space.xs)
-                    .padding(.bottom, isSettings ? BC.Space.xxl : 116)
+                    .softReveal(revealed, delay: 0.05, offsetY: 16, scale: 0.9)
+
+                    Text(verbatim: L("settings.language"))
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .foregroundStyle(BC.Color.labelPrimary)
+                        .multilineTextAlignment(.center)
+                        .contentTransition(.opacity)
+                        .animation(.easeInOut(duration: 0.22), value: languageManager.effectiveCode)
+                        .softReveal(revealed, delay: 0.16, offsetY: 14)
+
+                    Text(verbatim: L("onboarding.welcome.title"))
+                        .font(.body)
+                        .foregroundStyle(BC.Color.labelSecondary)
+                        .multilineTextAlignment(.center)
+                        .contentTransition(.opacity)
+                        .animation(.easeInOut(duration: 0.22), value: languageManager.effectiveCode)
+                        .softReveal(revealed, delay: 0.26, offsetY: 12)
                 }
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            if case .onboarding(let onContinue) = presentation {
-                VStack(spacing: 0) {
+
+                // Single sleek Liquid Glass dropdown card (defaults to iPhone's language)
+                VStack(spacing: BC.Space.xs) {
+                    Button {
+                        Haptics.selection()
+                        showingDropdown = true
+                    } label: {
+                        HStack(spacing: BC.Space.sm) {
+                            Text(verbatim: languageManager.currentLanguage.flag)
+                                .font(.title2)
+                                .frame(width: 44, height: 44)
+                                .background(BC.Color.brandSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(verbatim: languageManager.currentLanguage.nativeName)
+                                        .font(.headline)
+                                        .foregroundStyle(BC.Color.labelPrimary)
+                                    if languageManager.isUsingSystemDefault {
+                                        StatusPill(verbatim: "iPhone", tone: .brand)
+                                    }
+                                }
+                                Text(verbatim: languageManager.currentLanguage.englishName)
+                                    .font(.caption)
+                                    .foregroundStyle(BC.Color.labelSecondary)
+                            }
+
+                            Spacer(minLength: 0)
+
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(BC.Color.brand)
+                                .frame(width: 34, height: 34)
+                                .background(BC.Color.brandSoft.opacity(0.6), in: Circle())
+                        }
+                        .padding(14)
+                        .surfaceCard(radius: BC.Radius.lg)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                                .stroke(BC.Color.brand.opacity(0.35), lineWidth: 1.5)
+                        )
+                        .shadow(color: BC.Color.brand.opacity(0.10), radius: 16, y: 6)
+                    }
+                    .buttonStyle(.plain)
+
+                    Text(verbatim: L("settings.language.footer"))
+                        .font(.caption)
+                        .foregroundStyle(BC.Color.labelTertiary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, BC.Space.sm)
+                        .padding(.top, 4)
+                }
+                .softReveal(revealed, delay: 0.36, offsetY: 16)
+
+                Spacer()
+                Spacer()
+
+                if case .onboarding(let onContinue) = presentation {
                     Button {
                         withAnimation(BC.Motion.gentleSpring) {
                             languageManager.confirmInitialSelection()
@@ -76,183 +131,112 @@ struct LanguagePickerView: View {
                         }
                     }
                     .buttonStyle(PrimaryButtonStyle())
-                    .padding(.horizontal, BC.Space.xl)
-                    .padding(.top, BC.Space.sm)
-                    .padding(.bottom, BC.Space.md)
+                    .padding(.bottom, BC.Space.lg)
+                    .softReveal(revealed, delay: 0.48, offsetY: 16)
                 }
-                .background(
-                    LinearGradient(
-                        colors: [BC.Color.bgPrimary.opacity(0), BC.Color.bgPrimary.opacity(0.95), BC.Color.bgPrimary],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea()
-                )
-                .softReveal(revealed, delay: 0.50, offsetY: 20)
             }
+            .padding(.horizontal, BC.Space.xl)
         }
-        .navigationTitle(isSettings ? L("settings.language") : "")
-        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingDropdown) {
+            LanguageDropdownSheet()
+                .environmentObject(languageManager)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
         .onAppear {
-            if !revealed {
-                revealed = true
-            }
+            if !revealed { revealed = true }
+        }
+    }
+}
+
+/// Compact, searchable dropdown sheet listing the phone's default language plus all 52 bundled languages.
+struct LanguageDropdownSheet: View {
+    @EnvironmentObject private var languageManager: LanguageManager
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var filteredLanguages: [AppLanguage] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !trimmed.isEmpty else { return LanguageManager.all }
+        return LanguageManager.all.filter {
+            $0.nativeName.lowercased().contains(trimmed)
+            || $0.englishName.lowercased().contains(trimmed)
+            || $0.code.lowercased().contains(trimmed)
         }
     }
 
-    private var isSettings: Bool {
-        if case .settings = presentation { return true }
-        return false
-    }
-
-    private var header: some View {
-        VStack(spacing: BC.Space.sm) {
-            if !isSettings {
-                ZStack {
-                    Circle()
-                        .fill(BC.Color.brandSoft)
-                        .frame(width: 64, height: 64)
-                    Image(systemName: "globe")
-                        .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(BC.Color.brand)
-                }
-                .softReveal(revealed, delay: 0.04, offsetY: 14, scale: 0.88)
-            }
-
-            Text(verbatim: L("settings.language"))
-                .font(isSettings ? .title2.bold() : .largeTitle.bold())
-                .multilineTextAlignment(.center)
-                .foregroundStyle(BC.Color.labelPrimary)
-                .contentTransition(.opacity)
-                .animation(.easeInOut(duration: 0.24), value: languageManager.effectiveCode)
-                .softReveal(revealed, delay: 0.12, offsetY: 14)
-
-            // Live translated preview pill showing immediate response when user taps a language
-            HStack(spacing: 8) {
-                Text(verbatim: languageManager.currentLanguage.flag)
-                Text(verbatim: languageManager.currentLanguage.nativeName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BC.Color.labelPrimary)
-                Text(verbatim: "·")
-                    .foregroundStyle(BC.Color.labelTertiary)
-                Text(verbatim: "52")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(BC.Color.brand)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(BC.Color.brandSoft, in: Capsule())
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .surfaceCard(radius: 20)
-            .softReveal(revealed, delay: 0.18, offsetY: 12)
-        }
-    }
-
-    private var searchBar: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(BC.Color.labelTertiary)
-            TextField(L("settings.language"), text: $query)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                    Haptics.selection()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(BC.Color.labelTertiary)
-                }
-            }
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 44)
-        .surfaceCard(radius: 14)
-    }
-
-    private var quickPicksGrid: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(languageManager.quickPickLanguages) { lang in
-                    let isSelected = languageManager.effectiveCode == lang.code
-                    Button {
-                        withAnimation(BC.Motion.snappySpring) {
-                            languageManager.select(lang.code)
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(verbatim: lang.flag)
-                            Text(verbatim: lang.nativeName)
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
-                        }
-                        .padding(.horizontal, 13)
-                        .padding(.vertical, 9)
-                        .foregroundStyle(isSelected ? .white : BC.Color.labelPrimary)
-                        .background {
-                            if isSelected {
-                                Capsule().fill(BC.Color.brandGradient)
-                            } else {
-                                Capsule().fill(BC.Color.bgSecondary)
-                                    .overlay(Capsule().stroke(BC.Color.separator, lineWidth: 0.8))
+    var body: some View {
+        NavigationStack {
+            List {
+                if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Section {
+                        let sys = languageManager.systemLanguage
+                        Button {
+                            withAnimation(BC.Motion.snappySpring) {
+                                languageManager.resetToSystemDefault()
+                            }
+                            dismiss()
+                        } label: {
+                            HStack(spacing: BC.Space.sm) {
+                                Text(verbatim: sys.flag).font(.title3)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: 6) {
+                                        Text(verbatim: sys.nativeName)
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(BC.Color.labelPrimary)
+                                        StatusPill(verbatim: "iPhone", tone: .brand)
+                                    }
+                                    Text(verbatim: sys.englishName)
+                                        .font(.caption)
+                                        .foregroundStyle(BC.Color.labelSecondary)
+                                }
+                                Spacer()
+                                if languageManager.isUsingSystemDefault {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(BC.Color.brand)
+                                }
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                }
+
+                Section {
+                    ForEach(filteredLanguages) { lang in
+                        let isSelected = languageManager.effectiveCode == lang.code
+                        Button {
+                            withAnimation(BC.Motion.snappySpring) {
+                                languageManager.select(lang.code)
+                            }
+                            dismiss()
+                        } label: {
+                            HStack(spacing: BC.Space.sm) {
+                                Text(verbatim: lang.flag).font(.title3)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: lang.nativeName)
+                                        .font(.body.weight(isSelected ? .semibold : .regular))
+                                        .foregroundStyle(BC.Color.labelPrimary)
+                                    Text(verbatim: lang.englishName)
+                                        .font(.caption)
+                                        .foregroundStyle(BC.Color.labelSecondary)
+                                }
+                                Spacer()
+                                if isSelected {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(BC.Color.brand)
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            .padding(.vertical, 2)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
+            .navigationTitle(L("settings.language"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L("action.close")) { dismiss() }
+                }
+            }
         }
-    }
-
-    private func languageRow(_ lang: AppLanguage) -> some View {
-        let isSelected = languageManager.effectiveCode == lang.code
-        return Button {
-            withAnimation(BC.Motion.snappySpring) {
-                languageManager.select(lang.code)
-            }
-            if isSettings {
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(220))
-                    dismiss()
-                }
-            }
-        } label: {
-            HStack(spacing: BC.Space.sm) {
-                Text(verbatim: lang.flag)
-                    .font(.title2)
-                    .frame(width: 36, height: 36)
-                    .background(isSelected ? BC.Color.brandSoft : BC.Color.bgGrouped, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: lang.nativeName)
-                        .font(.body.weight(isSelected ? .semibold : .medium))
-                        .foregroundStyle(BC.Color.labelPrimary)
-                    Text(verbatim: lang.englishName)
-                        .font(.caption)
-                        .foregroundStyle(BC.Color.labelSecondary)
-                }
-
-                Spacer(minLength: 0)
-
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? BC.Color.brand : BC.Color.labelTertiary.opacity(0.6))
-                    .scaleEffect(isSelected ? 1.05 : 0.92)
-            }
-            .padding(.horizontal, BC.Space.md)
-            .padding(.vertical, 11)
-            .surfaceCard(radius: BC.Radius.md)
-            .overlay(
-                RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
-                    .stroke(isSelected ? BC.Color.brand : Color.clear, lineWidth: 1.8)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
-                    .fill(isSelected ? BC.Color.brandSoft.opacity(0.35) : Color.clear)
-            )
-        }
-        .buttonStyle(.plain)
     }
 }
