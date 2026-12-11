@@ -1,1 +1,1 @@
-inspection,move,condition,report,landlord,tenant,hotel,host,guest,photo,evidence,checklist,lease
+inspection,move,condition,report,landlord,tenant,hotel,host,guest,bnb,bed,breakfast,photo,checklist
