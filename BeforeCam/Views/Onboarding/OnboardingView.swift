@@ -17,10 +17,13 @@ struct OnboardingView: View {
     @StateObject private var location = LocationProvider()
     @AppStorage(UserRole.storageKey) private var roleRaw = ""
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = 0
     /// Direction of the last move, so Back mirrors the page turn.
     @State private var forward = true
     @State private var visible = false
+    /// How many of the three "How it works" steps have been revealed so far.
+    @State private var howStage = 0
     @State private var showingLanguageSheet = false
     @State private var cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     @State private var locationGranted = false
@@ -222,21 +225,24 @@ struct OnboardingView: View {
     // MARK: - 2. How it works
 
     private var howItWorks: some View {
-        VStack(spacing: BC.Space.lg) {
+        VStack(spacing: BC.Space.md) {
             StoreHeadline(title: L("onb.how.title"), subtitle: L("onb.how.subtitle"), onRoyal: false)
-                .padding(.top, BC.Space.xl)
+                .padding(.top, BC.Space.lg)
                 .softReveal(visible, delay: 0.05, offsetY: 12)
 
-            VStack(spacing: 0) {
-                howStep(1, symbol: "camera.viewfinder", title: L("onb.how.step1.title"), detail: L("onb.how.step1.body"), isLast: false)
-                    .softReveal(visible, delay: 0.14, offsetY: 16)
-                howStep(2, symbol: "checkmark.shield.fill", title: L("onb.how.step2.title"), detail: L("onb.how.step2.body"), isLast: false)
-                    .softReveal(visible, delay: 0.30, offsetY: 16)
-                howStep(3, symbol: "doc.richtext.fill", title: L("onb.how.step3.title"), detail: L("onb.how.step3.body"), isLast: true)
-                    .softReveal(visible, delay: 0.46, offsetY: 16)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    howStep(1, symbol: "camera.viewfinder", art: "HowCapture",
+                            title: L("onb.how.step1.title"), detail: L("onb.how.step1.body"), isLast: false)
+                    howStep(2, symbol: "checkmark.shield.fill", art: "HowSeal",
+                            title: L("onb.how.step2.title"), detail: L("onb.how.step2.body"), isLast: false) {
+                        stampFacts
+                    }
+                    howStep(3, symbol: "doc.richtext.fill", art: "HowReport",
+                            title: L("onb.how.step3.title"), detail: L("onb.how.step3.body"), isLast: true)
+                }
+                .padding(.top, 2)
             }
-
-            Spacer(minLength: 0)
 
             Button {
                 Haptics.stepAdvance()
@@ -246,38 +252,97 @@ struct OnboardingView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.bottom, BC.Space.lg)
-            .softReveal(visible, delay: 0.60, offsetY: 12)
+            .softReveal(visible, delay: 0.30, offsetY: 12)
         }
         .padding(.horizontal, BC.Space.xl)
+        .task { await playHowReveal() }
     }
 
-    /// One numbered step: a rust number on a rail that runs down to the next step, and a card beside it.
-    private func howStep(_ number: Int, symbol: String, title: String, detail: String, isLast: Bool) -> some View {
-        HStack(alignment: .top, spacing: BC.Space.sm) {
+    /// Steps arrive one at a time (1, then 2, then 3), each with a light tick, like a list being checked off.
+    /// Continue stays available throughout, so nobody has to wait. Reduce Motion shows everything at once.
+    private func playHowReveal() async {
+        guard howStage < 3 else { return }
+        if reduceMotion {
+            howStage = 3
+            return
+        }
+        for stage in 1...3 {
+            try? await Task.sleep(for: .milliseconds(stage == 1 ? 450 : 950))
+            if Task.isCancelled { return }
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) { howStage = stage }
+            Haptics.selection()
+        }
+    }
+
+    /// What gets stamped on a photo, in everyday words.
+    private var stampFacts: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            stampFact("clock.fill", L("onb.how.stamp.when"))
+            stampFact("mappin.and.ellipse", L("onb.how.stamp.where"))
+            stampFact("iphone", L("onb.how.stamp.device"))
+            stampFact("lock.fill", L("onb.how.stamp.seal"))
+        }
+        .padding(.top, 6)
+    }
+
+    private func stampFact(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(BC.Color.rust)
+                .frame(width: 18)
+            Text(verbatim: text)
+                .font(.footnote)
+                .foregroundStyle(BC.Color.labelPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func howStep(_ number: Int, symbol: String, art: String, title: String, detail: String,
+                         isLast: Bool) -> some View {
+        howStep(number, symbol: symbol, art: art, title: title, detail: detail, isLast: isLast) { EmptyView() }
+    }
+
+    /// One numbered step: a rust number on a rail that draws down to the next step, and a card beside it.
+    /// The card shows the step's picture when the asset exists, and falls back to an icon when it does not.
+    private func howStep<Extra: View>(_ number: Int, symbol: String, art: String, title: String, detail: String,
+                                      isLast: Bool, @ViewBuilder extra: () -> Extra) -> some View {
+        let shown = howStage >= number
+        let railDrawn = howStage > number
+        return HStack(alignment: .top, spacing: BC.Space.sm) {
             VStack(spacing: 0) {
                 Text(verbatim: "\(number)")
                     .font(BC.Typeface.display(17))
                     .foregroundStyle(BC.Color.cream)
                     .frame(width: 34, height: 34)
                     .background(BC.Color.rust, in: Circle())
+                    .scaleEffect(shown ? 1 : 0.6)
                 Rectangle()
                     .fill(isLast ? Color.clear : BC.Color.oatShadow.opacity(0.7))
                     .frame(width: 2)
                     .frame(maxHeight: .infinity)
+                    .scaleEffect(x: 1, y: railDrawn ? 1 : 0, anchor: .top)
             }
 
-            HStack(alignment: .top, spacing: BC.Space.sm) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: title)
-                        .font(BC.Typeface.display(19, weight: .semibold))
-                        .foregroundStyle(BC.Color.labelPrimary)
-                    Text(verbatim: detail)
-                        .font(.subheadline)
-                        .foregroundStyle(BC.Color.labelSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .top, spacing: BC.Space.sm) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: title)
+                            .font(BC.Typeface.display(19, weight: .semibold))
+                            .foregroundStyle(BC.Color.labelPrimary)
+                        Text(verbatim: detail)
+                            .font(.subheadline)
+                            .foregroundStyle(BC.Color.labelSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    if UIImage(named: art) != nil {
+                        PaintedTile(imageName: art, size: 64)
+                    } else {
+                        IconTile(symbol: symbol, size: 44)
+                    }
                 }
-                Spacer(minLength: 0)
-                IconTile(symbol: symbol, size: 44)
+                extra()
             }
             .padding(14)
             .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
@@ -288,6 +353,8 @@ struct OnboardingView: View {
             .padding(.bottom, isLast ? 0 : BC.Space.sm)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .opacity(shown ? 1 : 0)
+        .offset(y: shown ? 0 : 14)
         .accessibilityElement(children: .combine)
     }
 

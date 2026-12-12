@@ -51395,7 +51395,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Three simple steps, every stay."
+            "value": "Three simple steps. No tech knowledge needed."
           }
         }
       }
@@ -51428,7 +51428,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each photo is sealed"
+            "value": "Each photo gets a proof stamp"
           }
         }
       }
@@ -51439,7 +51439,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time, place and device are locked in on your iPhone, so a photo cannot be changed later."
+            "value": "Like a wax seal on a letter. BeforeCam saves these facts with every photo, automatically:"
           }
         }
       }
@@ -51461,7 +51461,51 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A PDF with every photo and its seal, ready for a damage claim or a deposit dispute."
+            "value": "One PDF with every photo and its stamp. Send it for a damage claim or a deposit dispute."
+          }
+        }
+      }
+    },
+    "onb.how.stamp.when": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When: the exact date and time"
+          }
+        }
+      }
+    },
+    "onb.how.stamp.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where: the place it was taken"
+          }
+        }
+      }
+    },
+    "onb.how.stamp.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which phone: this iPhone took it"
+          }
+        }
+      }
+    },
+    "onb.how.stamp.seal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untouched: if anyone edits the photo later, the seal breaks and it shows"
           }
         }
       }
