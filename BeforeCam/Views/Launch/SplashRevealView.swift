@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Short launch (about 0.9 s): the app-icon emblem settles on the App Store screenshot backdrop,
+/// Short launch (about 0.9 s): the painted app icon settles on the royal blue backdrop,
 /// the seal check draws while the on-device signing key is warmed up (the readiness check),
 /// one light haptic confirms it, and the app moves on. Fast enough that repeat users never wait.
 struct SplashRevealView: View {
@@ -28,20 +28,15 @@ struct SplashRevealView: View {
                 emblem
 
                 VStack(spacing: BC.Space.xs) {
-                    Text(verbatim: "BeforeCam")
-                        .font(.system(size: 34, weight: .bold))
-                        .tracking(-0.4)
-                        .foregroundStyle(.white)
-                        .opacity(wordmarkVisible ? 1 : 0)
-                        .offset(y: wordmarkVisible ? 0 : 8)
-
+                    // The name and "For rental proofs" are part of the painted icon above.
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark.shield.fill")
                         Text(verbatim: L("launch.ready"))
                     }
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(BC.Color.cream.opacity(0.9))
                     .opacity(ready ? 1 : 0)
+                    .offset(y: wordmarkVisible ? 0 : 8)
                     .accessibilityHidden(!ready)
                 }
 
@@ -54,39 +49,37 @@ struct SplashRevealView: View {
         .task { await runSequence() }
     }
 
-    /// The app icon, drawn live: glass tile, white viewfinder corners, white seal disc and blue check.
+    /// The painted app icon settles in, then a small seal disc lands on its corner and the check draws.
     private var emblem: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(BC.Color.brandGradient)
-                .frame(width: 104, height: 104)
+        ZStack(alignment: .bottomTrailing) {
+            Image("BrandMark")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 148, height: 148)
+                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(.white.opacity(0.35), lineWidth: 1.2)
+                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                        .stroke(BC.Color.oat.opacity(0.55), lineWidth: 1.2)
                 )
-                .shadow(color: .black.opacity(0.28), radius: 22, y: 12)
-                .scaleEffect(tileVisible ? 1 : 0.82)
+                .shadow(color: .black.opacity(0.30), radius: 22, y: 12)
+                .scaleEffect(tileVisible ? (cornersConverged ? 1 : 1.04) : 0.82)
                 .opacity(tileVisible ? 1 : 0)
-
-            ViewfinderBracketsShape(cornerLength: 17, cornerRadius: 8)
-                .stroke(.white, style: StrokeStyle(lineWidth: 5.5, lineCap: .round, lineJoin: .round))
-                .frame(width: 66, height: 66)
-                .scaleEffect(cornersConverged ? 1 : 1.3)
-                .opacity(cornersConverged ? 1 : 0)
 
             ZStack {
                 Circle()
-                    .fill(.white)
-                    .frame(width: 33, height: 33)
+                    .fill(BC.Color.cream)
+                    .frame(width: 38, height: 38)
+                    .overlay(Circle().stroke(BC.Color.royal, lineWidth: 3))
                     .scaleEffect(circleVisible ? 1 : 0.3)
                     .opacity(circleVisible ? 1 : 0)
                 SealCheckmarkShape()
                     .trim(from: 0, to: checkProgress)
-                    .stroke(BC.Color.brand, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .stroke(BC.Color.royal, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
                     .frame(width: 15, height: 12)
             }
+            .offset(x: 10, y: 10)
         }
-        .frame(height: 130)
+        .frame(height: 170)
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: "BeforeCam"))
     }

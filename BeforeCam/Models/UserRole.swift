@@ -38,6 +38,15 @@ enum UserRole: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Painted portrait in the asset catalog shown on the role picker.
+    var artName: String {
+        switch self {
+        case .owner: "RoleOwner"
+        case .manager: "RoleManager"
+        case .guest: "RoleGuest"
+        }
+    }
+
     /// Plan highlighted first on the paywall.
     var suggestedPlan: Plan {
         switch self {

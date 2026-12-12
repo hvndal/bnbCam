@@ -4,18 +4,18 @@ import UIKit
 /// Design tokens from the Figma "Color" and "Dimension" collections (Light / Dark modes).
 enum BC {
     enum Color {
-        static let bgPrimary = dynamic(light: 0xF4F5F8, dark: 0x000000)
-        static let bgSecondary = dynamic(light: 0xFFFFFF, dark: 0x111318)
-        static let bgGrouped = dynamic(light: 0xECEEF3, dark: 0x1A1D24)
+        static let bgPrimary = dynamic(light: 0xF8F2E4, dark: 0x090C1F)
+        static let bgSecondary = dynamic(light: 0xFFFDF8, dark: 0x13183A)
+        static let bgGrouped = dynamic(light: 0xEFE6D2, dark: 0x1B2148)
         static let glassFill = dynamic(light: 0xFFFFFF, lightAlpha: 0.55, dark: 0x2A2E37, darkAlpha: 0.45)
         static let glassFillStrong = dynamic(light: 0xFFFFFF, lightAlpha: 0.82, dark: 0x22262E, darkAlpha: 0.78)
         static let glassStroke = dynamic(light: 0xFFFFFF, lightAlpha: 0.70, dark: 0xFFFFFF, darkAlpha: 0.14)
-        static let labelPrimary = dynamic(light: 0x0B0D12, dark: 0xF5F6F8)
+        static let labelPrimary = dynamic(light: 0x101A4D, dark: 0xF8F2E4)
         static let labelSecondary = dynamic(light: 0x3C4150, lightAlpha: 0.78, dark: 0xEBEDF2, darkAlpha: 0.70)
         static let labelTertiary = dynamic(light: 0x3C4150, lightAlpha: 0.45, dark: 0xEBEDF2, darkAlpha: 0.40)
-        static let brand = dynamic(light: 0x2D5BFF, dark: 0x5B82FF)
-        static let brandDeep = dynamic(light: 0x1A43E0, dark: 0x3C64EB)
-        static let brandSoft = dynamic(light: 0x2D5BFF, lightAlpha: 0.12, dark: 0x5B82FF, darkAlpha: 0.22)
+        static let brand = dynamic(light: 0x1B2C85, dark: 0x93A3F2)
+        static let brandDeep = dynamic(light: 0x101A4D, dark: 0x6F82E6)
+        static let brandSoft = dynamic(light: 0x1B2C85, lightAlpha: 0.10, dark: 0x93A3F2, darkAlpha: 0.22)
         static let sealed = dynamic(light: 0x12A15A, dark: 0x30D17C)
         static let sealedSoft = dynamic(light: 0x12A15A, lightAlpha: 0.13, dark: 0x30D17C, darkAlpha: 0.20)
         static let warning = dynamic(light: 0xE08600, dark: 0xFFB340)
@@ -24,35 +24,27 @@ enum BC {
         static let dangerSoft = dynamic(light: 0xE5322D, lightAlpha: 0.12, dark: 0xFF5F57, darkAlpha: 0.20)
         static let separator = dynamic(light: 0x3C4150, lightAlpha: 0.14, dark: 0xFFFFFF, darkAlpha: 0.12)
 
+        // Brand palette (December 2026): royal blue and oat, flat colour, no gradients.
+        /// The royal blue behind her in the app icon. Same in light and dark.
+        static let royal = SwiftUI.Color(uiColor: UIColor(hex: 0x1B2C85))
+        static let ink = SwiftUI.Color(uiColor: UIColor(hex: 0x101A4D))
+        static let oat = SwiftUI.Color(uiColor: UIColor(hex: 0xE9DFC9))
+        static let cream = SwiftUI.Color(uiColor: UIColor(hex: 0xF8F2E4))
+        static let oatShadow = SwiftUI.Color(uiColor: UIColor(hex: 0xCDB98F))
+        static let rust = dynamic(light: 0xB5562B, dark: 0xE08A5E)
+
+        /// Kept as a LinearGradient so existing call sites compile, but it is now one flat royal blue.
         static var brandGradient: LinearGradient {
-            LinearGradient(
-                colors: [
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x4E7BFF)),
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x2D5BFF)),
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x1C45E5))
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            LinearGradient(colors: [royal, royal], startPoint: .top, endPoint: .bottom)
         }
 
-        /// The App Store screenshot backdrop (sampled from fastlane/screenshots/en-US/1_iphone69.jpg):
-        /// bright cobalt in the top-left corner falling to deep navy in the bottom-right.
+        /// Full-screen brand backdrop: flat royal blue, the colour behind her in the icon.
         static var storeGradient: LinearGradient {
-            LinearGradient(
-                colors: [
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x2A4DF3)),
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x203BC0)),
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x152680)),
-                    SwiftUI.Color(uiColor: UIColor(hex: 0x0D144A))
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            LinearGradient(colors: [royal, royal], startPoint: .top, endPoint: .bottom)
         }
 
-        /// Solid stand-in for the gradient's middle, used by the system launch screen so there is no flash.
-        static let storeMid = SwiftUI.Color(uiColor: UIColor(hex: 0x203BC0))
+        /// Same royal blue, used by the system launch screen so there is no flash.
+        static let storeMid = royal
 
         private static func dynamic(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) -> SwiftUI.Color {
             SwiftUI.Color(uiColor: UIColor { traits in
@@ -83,6 +75,16 @@ enum BC {
         static let slowReveal = Animation.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.78)
         static let gentleSpring = Animation.spring(response: 0.56, dampingFraction: 0.84)
         static let snappySpring = Animation.spring(response: 0.34, dampingFraction: 0.78)
+        /// Screen-to-screen move after Continue: slow enough to read as a page turning, never a snap.
+        static let page = Animation.spring(response: 0.62, dampingFraction: 0.86)
+    }
+
+    enum Typeface {
+        /// Serif display face for headlines (the system serif, New York). The logo itself uses Bogart,
+        /// which is an Adobe Fonts licence and cannot be bundled inside an app.
+        static func display(_ size: CGFloat, weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font {
+            .system(size: size, weight: weight, design: .serif)
+        }
     }
 }
 
@@ -173,11 +175,14 @@ struct PrimaryButtonStyle: ButtonStyle {
             )
             .overlay(
                 Capsule()
-                    .stroke(.white.opacity(0.22), lineWidth: 1)
+                    .stroke(.white.opacity(0.14), lineWidth: 1)
             )
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? (configuration.isPressed ? 0.92 : 1) : 0.48)
             .animation(BC.Motion.snappySpring, value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { Haptics.pressDown() }
+            }
     }
 }
 
@@ -371,7 +376,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
 // MARK: - Product page language (App Store screenshots brought inside the app)
 
-/// Full-bleed cobalt-to-navy backdrop exactly like the App Store screenshots.
+/// Full-bleed flat royal blue backdrop, the colour behind her in the app icon.
 struct StoreBackdrop: View {
     var body: some View {
         BC.Color.storeGradient.ignoresSafeArea()
@@ -383,17 +388,19 @@ struct StoreHeadline: View {
     let title: String
     var subtitle: String? = nil
     var alignment: TextAlignment = .center
+    /// true on the royal backdrop (cream text); false on cream screens (royal text).
+    var onRoyal: Bool = true
 
     var body: some View {
         VStack(spacing: BC.Space.xs) {
             Text(verbatim: title)
-                .font(.system(size: 30, weight: .bold))
-                .tracking(-0.4)
-                .foregroundStyle(.white)
+                .font(BC.Typeface.display(31))
+                .tracking(-0.3)
+                .foregroundStyle(onRoyal ? BC.Color.cream : BC.Color.brand)
             if let subtitle {
                 Text(verbatim: subtitle)
                     .font(.callout)
-                    .foregroundStyle(.white.opacity(0.82))
+                    .foregroundStyle(onRoyal ? BC.Color.cream.opacity(0.82) : BC.Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -408,13 +415,16 @@ struct OnBlueButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.semibold))
-            .foregroundStyle(BC.Color.brandDeep)
+            .foregroundStyle(BC.Color.royal)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Capsule().fill(.white))
+            .background(Capsule().fill(BC.Color.cream))
             .shadow(color: .black.opacity(configuration.isPressed ? 0.10 : 0.22), radius: configuration.isPressed ? 4 : 12, y: configuration.isPressed ? 2 : 6)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.5)
             .animation(BC.Motion.snappySpring, value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { Haptics.pressDown() }
+            }
     }
 }
 
@@ -467,5 +477,92 @@ struct IconTile: View {
             .foregroundStyle(BC.Color.brand)
             .frame(width: size, height: size)
             .background(BC.Color.brandSoft, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+    }
+}
+
+// MARK: - Screen-to-screen motion
+
+/// One screen leaving or arriving: it slides a short way, fades, and eases its scale and focus,
+/// so a tap on Continue reads as a page turning. With Reduce Motion it is a plain cross-fade.
+private struct PageTurnModifier: ViewModifier {
+    let offsetX: CGFloat
+    let scale: CGFloat
+    let blur: CGFloat
+    let opacity: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(reduceMotion ? 1 : scale)
+            .offset(x: reduceMotion ? 0 : offsetX)
+            .blur(radius: reduceMotion ? 0 : blur)
+            .opacity(opacity)
+    }
+}
+
+extension AnyTransition {
+    /// Forward: the old screen drifts left and back, the new one arrives from the right. Back is mirrored.
+    static func pageTurn(forward: Bool = true) -> AnyTransition {
+        let distance: CGFloat = forward ? 44 : -44
+        return .asymmetric(
+            insertion: .modifier(
+                active: PageTurnModifier(offsetX: distance, scale: 0.96, blur: 6, opacity: 0),
+                identity: PageTurnModifier(offsetX: 0, scale: 1, blur: 0, opacity: 1)
+            ),
+            removal: .modifier(
+                active: PageTurnModifier(offsetX: -distance, scale: 0.97, blur: 6, opacity: 0),
+                identity: PageTurnModifier(offsetX: 0, scale: 1, blur: 0, opacity: 1)
+            )
+        )
+    }
+
+    /// A whole new area of the app arriving (onboarding after launch, the app after onboarding):
+    /// it rises a little and settles while the previous one eases back and fades.
+    static var stageChange: AnyTransition {
+        .asymmetric(
+            insertion: .modifier(
+                active: StageChangeModifier(offsetY: 36, scale: 0.97, opacity: 0),
+                identity: StageChangeModifier(offsetY: 0, scale: 1, opacity: 1)
+            ),
+            removal: .modifier(
+                active: StageChangeModifier(offsetY: 0, scale: 1.03, opacity: 0),
+                identity: StageChangeModifier(offsetY: 0, scale: 1, opacity: 1)
+            )
+        )
+    }
+}
+
+private struct StageChangeModifier: ViewModifier {
+    let offsetY: CGFloat
+    let scale: CGFloat
+    let opacity: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(reduceMotion ? 1 : scale)
+            .offset(y: reduceMotion ? 0 : offsetY)
+            .opacity(opacity)
+    }
+}
+
+/// Square painted illustration (plan cottages, role portraits) with soft rounded corners.
+struct PaintedTile: View {
+    let imageName: String
+    var size: CGFloat = 72
+    /// Portraits keep the face: the crop is anchored to the top of the painting.
+    var anchorTop: Bool = false
+
+    var body: some View {
+        Image(imageName)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size, height: size, alignment: anchorTop ? .top : .center)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                    .stroke(BC.Color.oatShadow.opacity(0.45), lineWidth: 0.5)
+            )
+            .accessibilityHidden(true)
     }
 }

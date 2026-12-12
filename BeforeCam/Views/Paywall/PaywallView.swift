@@ -125,7 +125,7 @@ struct PaywallView: View {
             }
 
             Text(verbatim: L("paywall.title"))
-                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(BC.Typeface.display(30))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(BC.Color.labelPrimary)
 
@@ -200,19 +200,7 @@ struct PaywallView: View {
             Haptics.selection()
         } label: {
             HStack(spacing: BC.Space.sm) {
-                Image(systemName: plan.symbol)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(isSelected ? .white : BC.Color.brand)
-                    .frame(width: 44, height: 44)
-                    .background {
-                        if isSelected {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(BC.Color.brandGradient)
-                        } else {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(BC.Color.brandSoft)
-                        }
-                    }
+                PaintedTile(imageName: plan.artName, size: 68)
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
@@ -252,10 +240,11 @@ struct PaywallView: View {
                     .font(.title3)
                     .foregroundStyle(isSelected ? BC.Color.brand : BC.Color.labelTertiary.opacity(0.6))
             }
-            .padding(14)
-            .surfaceCard(radius: BC.Radius.md)
+            .padding(10)
+            .padding(.trailing, 4)
+            .surfaceCard(radius: BC.Radius.lg)
             .overlay(
-                RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
+                RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
                     .stroke(isSelected ? BC.Color.brand : Color.clear, lineWidth: 2)
             )
             .shadow(color: isSelected ? BC.Color.brand.opacity(0.14) : .clear, radius: 12, y: 4)

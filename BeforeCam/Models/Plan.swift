@@ -38,6 +38,16 @@ enum Plan: String, CaseIterable, Identifiable, Comparable {
         }
     }
 
+    /// Painted cottages in the asset catalog shown on the plan picker: one, two, three, a village.
+    var artName: String {
+        switch self {
+        case .single: "PlanSingle"
+        case .duo: "PlanDuo"
+        case .trio: "PlanTrio"
+        case .portfolio: "PlanPortfolio"
+        }
+    }
+
     var title: String {
         switch self {
         case .single: L("plan.single")

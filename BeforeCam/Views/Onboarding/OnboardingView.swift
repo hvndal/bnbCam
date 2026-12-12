@@ -2,7 +2,9 @@ import AVFoundation
 import CoreLocation
 import SwiftUI
 
-/// First-launch onboarding, three screens in the App Store product page style:
+/// First-launch onboarding, three screens in the royal blue and oat brand look.
+/// Each Continue turns the page with BC.Motion.page and a soft haptic; nothing snaps.
+/// The three screens:
 /// 1. Welcome / value  (hero screenshot backdrop + the ElevenLabs check-in illustration)
 /// 2. Quick setup      (one tap: 1–2 properties, multi-property manager, guest / tenant)
 /// 3. Permission priming (plain-English why, then the iOS prompts; mirrors screenshot 5)
@@ -15,6 +17,8 @@ struct OnboardingView: View {
     @AppStorage(UserRole.storageKey) private var roleRaw = ""
 
     @State private var step = 0
+    /// Direction of the last move, so Back mirrors the page turn.
+    @State private var forward = true
     @State private var visible = false
     @State private var showingLanguageSheet = false
     @State private var cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
@@ -26,11 +30,10 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            if step < 2 {
-                StoreBackdrop().transition(.opacity)
-            } else {
-                BC.Color.bgPrimary.ignoresSafeArea().transition(.opacity)
-            }
+            // Welcome sits on royal blue like the icon; the pickers and permissions are on cream.
+            BC.Color.bgPrimary.ignoresSafeArea()
+            StoreBackdrop()
+                .opacity(onBlue ? 1 : 0)
 
             VStack(spacing: 0) {
                 topBar
@@ -45,13 +48,10 @@ struct OnboardingView: View {
                     }
                 }
                 .id(step)
-                .transition(.asymmetric(
-                    insertion: .opacity.combined(with: .offset(x: 28)),
-                    removal: .opacity.combined(with: .offset(x: -28))
-                ))
+                .transition(.pageTurn(forward: forward))
             }
         }
-        .animation(.easeInOut(duration: 0.35), value: step)
+        .animation(BC.Motion.page, value: step)
         .sheet(isPresented: $showingLanguageSheet) {
             LanguageDropdownSheet()
                 .environmentObject(languageManager)
@@ -65,6 +65,11 @@ struct OnboardingView: View {
         .onChange(of: step) { _, _ in
             visible = false
             reveal()
+            // A soft landing once the new screen has settled.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(480))
+                Haptics.screenSettled()
+            }
         }
         .onChange(of: location.authorization) { _, status in
             let granted = status == .authorizedWhenInUse || status == .authorizedAlways
@@ -75,17 +80,27 @@ struct OnboardingView: View {
 
     // MARK: - Chrome
 
-    private var onBlue: Bool { step < 2 }
+    private var onBlue: Bool { step < 1 }
+
+    /// Every move between screens goes through here so direction, timing and feel stay the same.
+    private func go(to newStep: Int) {
+        guard newStep != step, (0..<stepCount).contains(newStep) else { return }
+        forward = newStep > step
+        // Next run-loop turn, so the leaving screen picks up the new direction before it animates out.
+        Task { @MainActor in
+            withAnimation(BC.Motion.page) { step = newStep }
+        }
+    }
 
     private var topBar: some View {
         HStack(spacing: BC.Space.sm) {
             Button {
                 Haptics.selection()
-                withAnimation { step -= 1 }
+                go(to: step - 1)
             } label: {
                 Image(systemName: "chevron.backward")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(onBlue ? .white : BC.Color.labelPrimary)
+                    .foregroundStyle(onBlue ? BC.Color.cream : BC.Color.labelPrimary)
                     .frame(width: 36, height: 36)
                     .background(onBlue ? Color.white.opacity(0.16) : BC.Color.bgSecondary, in: Circle())
             }
@@ -98,7 +113,7 @@ struct OnboardingView: View {
                 ForEach(0..<stepCount, id: \.self) { index in
                     Capsule()
                         .fill(index <= step
-                              ? (onBlue ? Color.white : BC.Color.brand)
+                              ? (onBlue ? BC.Color.cream : BC.Color.brand)
                               : (onBlue ? Color.white.opacity(0.28) : BC.Color.separator))
                         .frame(height: 4)
                 }
@@ -147,7 +162,7 @@ struct OnboardingView: View {
 
             Button {
                 Haptics.stepAdvance()
-                withAnimation { step = 1 }
+                go(to: 1)
             } label: {
                 Text(verbatim: L("onboarding.start"))
             }
@@ -181,7 +196,7 @@ struct OnboardingView: View {
             }
             .overlay(
                 RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
-                    .stroke(.white.opacity(0.35), lineWidth: 1)
+                    .stroke(BC.Color.oat, lineWidth: 2)
             )
             .shadow(color: .black.opacity(0.28), radius: 24, y: 14)
             .accessibilityElement()
@@ -206,7 +221,7 @@ struct OnboardingView: View {
 
     private var quickSetup: some View {
         VStack(spacing: BC.Space.lg) {
-            StoreHeadline(title: L("onb.setup.title"), subtitle: L("onb.setup.subtitle"))
+            StoreHeadline(title: L("onb.setup.title"), subtitle: L("onb.setup.subtitle"), onRoyal: false)
                 .padding(.top, BC.Space.xl)
                 .softReveal(visible, delay: 0.05, offsetY: 12)
 
@@ -221,7 +236,7 @@ struct OnboardingView: View {
 
             Text(verbatim: L("onb.setup.footnote"))
                 .font(.footnote)
-                .foregroundStyle(.white.opacity(0.72))
+                .foregroundStyle(BC.Color.labelSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, BC.Space.lg)
         }
@@ -235,16 +250,16 @@ struct OnboardingView: View {
             roleRaw = option.rawValue
             // One tap is the whole step: show the tick, then move on.
             Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(320))
+                try? await Task.sleep(for: .milliseconds(380))
                 Haptics.stepAdvance()
-                withAnimation { step = 2 }
+                go(to: 2)
             }
         } label: {
             HStack(spacing: BC.Space.sm) {
-                IconTile(symbol: option.symbol, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
+                PaintedTile(imageName: option.artName, size: 84, anchorTop: true)
+                VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: option.title)
-                        .font(.headline)
+                        .font(BC.Typeface.display(19, weight: .semibold))
                         .foregroundStyle(BC.Color.labelPrimary)
                     Text(verbatim: option.detail)
                         .font(.footnote)
@@ -256,13 +271,15 @@ struct OnboardingView: View {
                     .font(.title3)
                     .foregroundStyle(isSelected ? BC.Color.brand : BC.Color.labelTertiary)
             }
-            .padding(14)
-            .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
+            .padding(10)
+            .padding(.trailing, 4)
+            .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
-                    .stroke(isSelected ? BC.Color.brand : .clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                    .stroke(isSelected ? BC.Color.brand : BC.Color.oat, lineWidth: isSelected ? 2 : 1.5)
             )
-            .scaleEffect(isSelected ? 1.01 : 1)
+            .shadow(color: isSelected ? BC.Color.royal.opacity(0.18) : .clear, radius: 12, y: 5)
+            .scaleEffect(isSelected ? 1.02 : 1)
             .animation(BC.Motion.snappySpring, value: isSelected)
         }
         .buttonStyle(.plain)
@@ -285,7 +302,7 @@ struct OnboardingView: View {
 
             VStack(spacing: BC.Space.xs) {
                 Text(verbatim: L("onb.perm.title"))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(BC.Typeface.display(29))
                     .tracking(-0.3)
                     .foregroundStyle(BC.Color.labelPrimary)
                 Text(verbatim: L("onb.perm.body"))

@@ -19,25 +19,25 @@ struct BeforeCamApp: App {
             ZStack {
                 if !splashDone {
                     SplashRevealView(quickMode: onboarded) {
-                        withAnimation(.easeInOut(duration: 0.45)) {
+                        withAnimation(BC.Motion.page) {
                             splashDone = true
                         }
                     }
-                    .transition(.opacity)
+                    .transition(.stageChange)
                 } else if !onboarded {
                     // Three screens; the language follows the iPhone and can be changed from the globe on screen 1.
                     OnboardingView {
                         // Straight on to one real sealed photo (the free "aha"), not to a paywall.
                         pendingFirstProof = !FreeProof.isUsed
-                        withAnimation(BC.Motion.gentleSpring) {
+                        withAnimation(BC.Motion.page) {
                             onboarded = true
                         }
                     }
-                    .transition(.opacity)
+                    .transition(.stageChange)
                 } else {
                     RootView()
                         .id("root-\(languageManager.effectiveCode)")
-                        .transition(.opacity)
+                        .transition(.stageChange)
                 }
             }
             .onChange(of: onboarded) { _, isOnboarded in
@@ -141,8 +141,8 @@ struct RootView: View {
         .task {
             guard pendingFirstProof else { return }
             pendingFirstProof = false
-            // Let the tab view settle so the camera slides up over real content.
-            try? await Task.sleep(for: .milliseconds(350))
+            // Let the page turn finish and the tab view settle, so the camera slides up over real content.
+            try? await Task.sleep(for: .milliseconds(750))
             if FreeProof.allowsCapture(plan: store.plan) { showingFirstProof = true }
         }
     }

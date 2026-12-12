@@ -41,6 +41,18 @@ enum Haptics {
         lightImpact.prepare()
     }
 
+    /// Barely-there touch as a finger lands on a main button; the action's own haptic follows on release.
+    static func pressDown() {
+        softImpact.impactOccurred(intensity: 0.42)
+        softImpact.prepare()
+    }
+
+    /// Soft landing as a new screen settles into place.
+    static func screenSettled() {
+        lightImpact.impactOccurred(intensity: 0.38)
+        lightImpact.prepare()
+    }
+
     /// Gentle forward pulse when stepping through onboarding.
     static func stepAdvance() {
         softImpact.impactOccurred(intensity: 0.75)

@@ -26,6 +26,15 @@ Last updated: 2026-12-05. This page is older than the plans, onboarding and Expo
 - No photo-library permission (PhotosPicker); camera required, location optional.
 - Translations ship as final; the owner does not want native-review gating.
 
+## Brand (December 2026)
+
+- Logo: painted portrait (side profile, phone raised) on royal blue with an oat label reading "BeforeCam / FOR RENTAL PROOFS". It is the app icon (`AppIcon.appiconset`: light, dark with a dark label, tinted grayscale), `BrandMark`, and `marketing/app-icon-1024.png`.
+- Palette, flat colour and no gradients: royal `#1B2C85`, ink `#101A4D`, oat `#E9DFC9`, cream `#F8F2E4`, oat shadow `#CDB98F`, rust `#B5562B`. Tokens are in `BeforeCam/Design/Theme.swift` (`BC.Color`). `brandGradient` and `storeGradient` still exist for call sites but are one flat royal blue.
+- Headlines use the system serif (`BC.Typeface.display`). The logo wordmark is Bogart Bold from Adobe Fonts, which cannot be bundled inside an app.
+- Paintings in the asset catalog: `PlanSingle`, `PlanDuo`, `PlanTrio`, `PlanPortfolio` (plan picker) and `RoleOwner`, `RoleManager`, `RoleGuest` (role picker), plus `WelcomeArt`.
+- Motion: screens change with `AnyTransition.pageTurn` (onboarding steps) and `.stageChange` (launch, onboarding, app) on `BC.Motion.page`; main buttons give a soft press-down haptic and each new screen a light landing haptic. Reduce Motion gets a cross-fade.
+- Not yet updated to the new brand: the Figma file, the App Store screenshots, and the other files in `marketing/`.
+
 ## Next
 
 1. Get the CI build green and fix any compile errors it reports.
