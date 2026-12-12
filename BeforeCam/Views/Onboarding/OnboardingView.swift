@@ -29,7 +29,7 @@ struct OnboardingView: View {
     @State private var locationGranted = false
     @State private var requesting = false
 
-    private let stepCount = 4
+    private let stepCount = 5
     private var role: UserRole? { UserRole(rawValue: roleRaw) }
 
     var body: some View {
@@ -48,7 +48,8 @@ struct OnboardingView: View {
                     switch step {
                     case 0: welcome
                     case 1: howItWorks
-                    case 2: quickSetup
+                    case 2: whyItMatters
+                    case 3: quickSetup
                     default: permissions
                     }
                 }
@@ -358,7 +359,67 @@ struct OnboardingView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - 3. Quick setup (one tap)
+    // MARK: - 3. Why the proof stamp matters
+
+    /// Plain-words answers to the three questions people actually have:
+    /// what is metadata, why can't it be faked, and how does it save me money.
+    private var whyItMatters: some View {
+        VStack(spacing: BC.Space.md) {
+            StoreHeadline(title: L("onb.why.title"), subtitle: L("onb.why.subtitle"), onRoyal: false)
+                .padding(.top, BC.Space.lg)
+                .softReveal(visible, delay: 0.05, offsetY: 12)
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: BC.Space.sm) {
+                    whyCard(symbol: "info.circle.fill", title: L("onb.why.what.title"), detail: L("onb.why.what.body"))
+                        .softReveal(visible, delay: 0.14, offsetY: 16)
+                    whyCard(symbol: "lock.shield.fill", title: L("onb.why.fake.title"), detail: L("onb.why.fake.body"))
+                        .softReveal(visible, delay: 0.26, offsetY: 16)
+                    whyCard(symbol: "banknote.fill", title: L("onb.why.money.title"), detail: L("onb.why.money.body"),
+                            highlighted: true)
+                        .softReveal(visible, delay: 0.38, offsetY: 16)
+                }
+                .padding(.top, 2)
+            }
+
+            Button {
+                Haptics.stepAdvance()
+                go(to: 3)
+            } label: {
+                Text(verbatim: L("onboarding.continue"))
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.bottom, BC.Space.lg)
+            .softReveal(visible, delay: 0.50, offsetY: 12)
+        }
+        .padding(.horizontal, BC.Space.xl)
+    }
+
+    private func whyCard(symbol: String, title: String, detail: String, highlighted: Bool = false) -> some View {
+        HStack(alignment: .top, spacing: BC.Space.sm) {
+            IconTile(symbol: symbol, size: 44)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: title)
+                    .font(BC.Typeface.display(19, weight: .semibold))
+                    .foregroundStyle(BC.Color.labelPrimary)
+                Text(verbatim: detail)
+                    .font(.subheadline)
+                    .foregroundStyle(BC.Color.labelSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(highlighted ? BC.Color.oat.opacity(0.55) : BC.Color.bgSecondary,
+                    in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                .stroke(highlighted ? BC.Color.rust.opacity(0.55) : BC.Color.oat, lineWidth: 1.5)
+        )
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - 4. Quick setup (one tap)
 
     private var quickSetup: some View {
         VStack(spacing: BC.Space.lg) {
@@ -393,7 +454,7 @@ struct OnboardingView: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(380))
                 Haptics.stepAdvance()
-                go(to: 3)
+                go(to: 4)
             }
         } label: {
             HStack(spacing: BC.Space.sm) {

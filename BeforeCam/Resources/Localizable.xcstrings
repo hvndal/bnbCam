@@ -51509,6 +51509,94 @@
           }
         }
       }
+    },
+    "onb.why.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why the stamp matters"
+          }
+        }
+      }
+    },
+    "onb.why.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proof that a photo is real, in plain words."
+          }
+        }
+      }
+    },
+    "onb.why.what.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is metadata?"
+          }
+        }
+      }
+    },
+    "onb.why.what.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is the hidden label on a photo: when it was taken, where, and on which phone. Like the date and place printed on a receipt."
+          }
+        }
+      }
+    },
+    "onb.why.fake.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why it can't be faked"
+          }
+        }
+      }
+    },
+    "onb.why.fake.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An ordinary photo can be edited, or even made by AI, and its label retyped. BeforeCam locks the photo and its label together with a security chip inside your iPhone, the moment you take it. Change one pixel later and the seal no longer matches, so anyone can check if it is real or not."
+          }
+        }
+      }
+    },
+    "onb.why.money.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it saves you money"
+          }
+        }
+      }
+    },
+    "onb.why.money.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a guest, a host or an insurer says “prove it”, you can. Sealed before and after photos help you win damage claims and keep deposits. One dispute settled your way can cover years of BeforeCam."
+          }
+        }
+      }
     }
   }
 }
