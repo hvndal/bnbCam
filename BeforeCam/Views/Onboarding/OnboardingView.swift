@@ -2,54 +2,56 @@ import AVFoundation
 import CoreLocation
 import SwiftUI
 
-/// Slow, unhurried, Apple-crafted onboarding flow with frosted 3D glass illustrations,
-/// interactive live sealing visualizations, real permission feedback, and tactile haptics.
+/// First-launch onboarding, three screens in the App Store product page style:
+/// 1. Welcome / value  (hero screenshot backdrop + the ElevenLabs check-in illustration)
+/// 2. Quick setup      (one tap: 1–2 properties, multi-property manager, guest / tenant)
+/// 3. Permission priming (plain-English why, then the iOS prompts; mirrors screenshot 5)
+/// Gated by @AppStorage("onboarded_v3") in BeforeCamApp; Settings › Developer can replay it.
 struct OnboardingView: View {
     var onFinish: () -> Void
 
     @EnvironmentObject private var languageManager: LanguageManager
     @StateObject private var location = LocationProvider()
+    @AppStorage(UserRole.storageKey) private var roleRaw = ""
 
     @State private var step = 0
-    @State private var stageVisible = false
+    @State private var visible = false
     @State private var showingLanguageSheet = false
     @State private var cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     @State private var locationGranted = false
-    @State private var activeChainNode = 0
+    @State private var requesting = false
 
-    private let totalSteps = 6 // 0..4 story steps + 5 paywall
+    private let stepCount = 3
+    private var role: UserRole? { UserRole(rawValue: roleRaw) }
 
     var body: some View {
         ZStack {
-            AmbientCanvas(
-                accent: step == 2 ? BC.Color.sealed : BC.Color.brand,
-                secondaryAccent: step == 2 ? BC.Color.brand : BC.Color.sealed
-            )
-            .animation(.easeInOut(duration: 0.7), value: step)
+            if step < 2 {
+                StoreBackdrop().transition(.opacity)
+            } else {
+                BC.Color.bgPrimary.ignoresSafeArea().transition(.opacity)
+            }
 
             VStack(spacing: 0) {
-                topNavigationBar
+                topBar
                     .padding(.horizontal, BC.Space.lg)
                     .padding(.top, BC.Space.sm)
-                    .padding(.bottom, BC.Space.xs)
 
                 Group {
                     switch step {
-                    case 0: welcomeStage
-                    case 1: cameraStage
-                    case 2: hashChainStage
-                    case 3: reportStage
-                    case 4: privacyStage
-                    default: PaywallView(onDone: onFinish)
+                    case 0: welcome
+                    case 1: quickSetup
+                    default: permissions
                     }
                 }
                 .id(step)
                 .transition(.asymmetric(
-                    insertion: .opacity.combined(with: .offset(x: 24)),
-                    removal: .opacity.combined(with: .offset(x: -24))
+                    insertion: .opacity.combined(with: .offset(x: 28)),
+                    removal: .opacity.combined(with: .offset(x: -28))
                 ))
             }
         }
+        .animation(.easeInOut(duration: 0.35), value: step)
         .sheet(isPresented: $showingLanguageSheet) {
             LanguageDropdownSheet()
                 .environmentObject(languageManager)
@@ -58,14 +60,11 @@ struct OnboardingView: View {
         }
         .onAppear {
             refreshPermissions()
-            triggerStageReveal()
+            reveal()
         }
-        .onChange(of: step) { _, newStep in
-            stageVisible = false
-            triggerStageReveal()
-            if newStep == 2 {
-                startChainAnimation()
-            }
+        .onChange(of: step) { _, _ in
+            visible = false
+            reveal()
         }
         .onChange(of: location.authorization) { _, status in
             let granted = status == .authorizedWhenInUse || status == .authorizedAlways
@@ -74,480 +73,290 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - Top Navigation Chrome
+    // MARK: - Chrome
 
-    private var topNavigationBar: some View {
+    private var onBlue: Bool { step < 2 }
+
+    private var topBar: some View {
         HStack(spacing: BC.Space.sm) {
-            if step > 0 {
-                Button {
-                    Haptics.selection()
-                    withAnimation(BC.Motion.gentleSpring) { step -= 1 }
-                } label: {
-                    Image(systemName: "chevron.backward")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BC.Color.labelPrimary)
-                        .frame(width: 36, height: 36)
-                        .surfaceCard(radius: 18)
-                }
-                .buttonStyle(.plain)
-            } else {
-                Color.clear.frame(width: 36, height: 36)
+            Button {
+                Haptics.selection()
+                withAnimation { step -= 1 }
+            } label: {
+                Image(systemName: "chevron.backward")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(onBlue ? .white : BC.Color.labelPrimary)
+                    .frame(width: 36, height: 36)
+                    .background(onBlue ? Color.white.opacity(0.16) : BC.Color.bgSecondary, in: Circle())
             }
+            .buttonStyle(.plain)
+            .opacity(step > 0 ? 1 : 0)
+            .disabled(step == 0)
+            .accessibilityLabel(Text(verbatim: L("action.back")))
 
-            // Segmented capsule progress bar
             HStack(spacing: 6) {
-                ForEach(0..<totalSteps, id: \.self) { index in
+                ForEach(0..<stepCount, id: \.self) { index in
                     Capsule()
-                        .fill(index <= step ? BC.Color.brand : BC.Color.separator.opacity(0.6))
+                        .fill(index <= step
+                              ? (onBlue ? Color.white : BC.Color.brand)
+                              : (onBlue ? Color.white.opacity(0.28) : BC.Color.separator))
                         .frame(height: 4)
-                        .animation(BC.Motion.gentleSpring, value: step)
                 }
             }
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: String(format: L("onb.stepOf"), locale: activeAppLocale, step + 1, stepCount)))
 
             Button {
                 Haptics.selection()
                 showingLanguageSheet = true
             } label: {
                 HStack(spacing: 4) {
-                    Text(verbatim: languageManager.currentLanguage.flag)
-                        .font(.footnote)
-                    Image(systemName: "globe")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(BC.Color.labelSecondary)
+                    Text(verbatim: languageManager.currentLanguage.flag).font(.footnote)
+                    Image(systemName: "globe").font(.caption.weight(.semibold))
                 }
+                .foregroundStyle(onBlue ? .white : BC.Color.labelSecondary)
                 .padding(.horizontal, 10)
                 .frame(height: 36)
-                .surfaceCard(radius: 18)
+                .background(onBlue ? Color.white.opacity(0.16) : BC.Color.bgSecondary, in: Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: L("settings.language")))
         }
     }
 
-    // MARK: - Stage 0: Welcome
+    // MARK: - 1. Welcome / value
 
-    private var welcomeStage: some View {
+    private var welcome: some View {
         VStack(spacing: BC.Space.lg) {
-            Spacer(minLength: 8)
+            StoreHeadline(title: L("onb.welcome.title"), subtitle: L("onb.welcome.subtitle"))
+                .padding(.top, BC.Space.lg)
+                .softReveal(visible, delay: 0.05, offsetY: 12)
 
-            IllustrationStage(imageName: "IllustrationCapture", size: 240)
-                .softReveal(stageVisible, delay: 0.05, offsetY: 22, scale: 0.93)
+            heroCard
+                .softReveal(visible, delay: 0.14, offsetY: 18, scale: 0.96)
 
-            VStack(spacing: BC.Space.sm) {
-                StatusPill(verbatim: L("seal.sealedOnDevice"), systemImage: "checkmark.shield.fill", tone: .sealed)
-                    .softReveal(stageVisible, delay: 0.22, offsetY: 14)
-
-                Text(verbatim: L("onboarding.welcome.title"))
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(BC.Color.labelPrimary)
-                    .softReveal(stageVisible, delay: 0.34, offsetY: 16)
-
-                Text(verbatim: L("onboarding.welcome.body"))
-                    .font(.body)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .softReveal(stageVisible, delay: 0.48, offsetY: 16)
-
-                Text(verbatim: L("onboarding.welcome.audience"))
-                    .font(.footnote)
-                    .foregroundStyle(BC.Color.labelTertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 2)
-                    .softReveal(stageVisible, delay: 0.60, offsetY: 12)
+            VStack(alignment: .leading, spacing: 10) {
+                outcomeRow("checkmark.shield.fill", L("onb.welcome.point1"))
+                outcomeRow("wand.and.stars.inverse", L("onb.welcome.point2"))
+                outcomeRow("doc.richtext.fill", L("onb.welcome.point3"))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .softReveal(visible, delay: 0.24, offsetY: 12)
 
-            Spacer(minLength: 8)
-
-            Button {
-                advanceStep()
-            } label: {
-                HStack(spacing: 8) {
-                    Text(verbatim: L("onboarding.start"))
-                    Image(systemName: "arrow.forward")
-                        .font(.subheadline.weight(.bold))
-                }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .padding(.bottom, BC.Space.lg)
-            .softReveal(stageVisible, delay: 0.72, offsetY: 18)
-        }
-        .padding(.horizontal, BC.Space.xl)
-    }
-
-    // MARK: - Stage 1: Guided Room Camera & Live Telemetry
-
-    private var cameraStage: some View {
-        VStack(spacing: BC.Space.md) {
-            Spacer(minLength: 4)
-
-            IllustrationStage(imageName: "IllustrationCameraLens", size: 210)
-                .softReveal(stageVisible, delay: 0.05, offsetY: 22, scale: 0.93)
-
-            // Mini live cryptographic HUD preview showing BeforeCam's camera precision
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack(spacing: BC.Space.sm) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: Formatters.hudStamp(context.date, timeZoneID: TimeZone.current.identifier))
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(.white)
-                        Text(verbatim: "GPS · ALT · HDG · SHA-256")
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.68))
-                    }
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(BC.Color.sealed)
-                            .frame(width: 7, height: 7)
-                        Text(verbatim: L("seal.sealed"))
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(BC.Color.sealed.opacity(0.32), in: Capsule())
-                    .overlay(Capsule().stroke(BC.Color.sealed.opacity(0.75), lineWidth: 1))
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color(red: 0.07, green: 0.09, blue: 0.13))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(.white.opacity(0.14), lineWidth: 1)
-                )
-            }
-            .softReveal(stageVisible, delay: 0.24, offsetY: 16)
-
-            VStack(spacing: BC.Space.xs) {
-                Text(verbatim: L("sealing.step1.title"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .softReveal(stageVisible, delay: 0.36, offsetY: 16)
-
-                Text(verbatim: L("sealing.step1.body"))
-                    .font(.body)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .softReveal(stageVisible, delay: 0.48, offsetY: 16)
-            }
-
-            Spacer(minLength: 4)
-
-            continueButton(delay: 0.64)
-        }
-        .padding(.horizontal, BC.Space.xl)
-    }
-
-    // MARK: - Stage 2: Cryptographic Hash Chain
-
-    private var hashChainStage: some View {
-        VStack(spacing: BC.Space.md) {
-            Spacer(minLength: 4)
-
-            IllustrationStage(imageName: "IllustrationSealChain", size: 210)
-                .softReveal(stageVisible, delay: 0.05, offsetY: 22, scale: 0.93)
-
-            // Interactive choreographed 3-link SHA-256 chain strip
-            HStack(spacing: 6) {
-                chainNode(index: 1, label: L("room.entrance"), hash: "9f3a…c21e", lit: activeChainNode >= 1)
-                chainConnector(lit: activeChainNode >= 2)
-                chainNode(index: 2, label: L("room.living"), hash: "4b8d…7a09", lit: activeChainNode >= 2)
-                chainConnector(lit: activeChainNode >= 3)
-                chainNode(index: 3, label: L("room.kitchen"), hash: "e1c4…53f1", lit: activeChainNode >= 3)
-            }
-            .softReveal(stageVisible, delay: 0.24, offsetY: 16)
-
-            VStack(spacing: BC.Space.xs) {
-                Text(verbatim: L("sealing.step2.title"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .softReveal(stageVisible, delay: 0.36, offsetY: 16)
-
-                Text(verbatim: L("sealing.step2.body"))
-                    .font(.body)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .softReveal(stageVisible, delay: 0.48, offsetY: 16)
-            }
-
-            Spacer(minLength: 4)
-
-            continueButton(delay: 0.64)
-        }
-        .padding(.horizontal, BC.Space.xl)
-    }
-
-    private func chainNode(index: Int, label: String, hash: String, lit: Bool) -> some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                Image(systemName: lit ? "checkmark.seal.fill" : "seal")
-                    .font(.caption)
-                    .foregroundStyle(lit ? BC.Color.sealed : BC.Color.labelTertiary)
-                Text(verbatim: "#\(index)")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(lit ? BC.Color.labelPrimary : BC.Color.labelTertiary)
-            }
-            Text(verbatim: label)
-                .font(.caption2.weight(.semibold))
-                .lineLimit(1)
-                .foregroundStyle(BC.Color.labelSecondary)
-            Text(verbatim: hash)
-                .font(.system(size: 9, weight: .medium, design: .monospaced))
-                .foregroundStyle(lit ? BC.Color.sealed : BC.Color.labelTertiary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .padding(.horizontal, 6)
-        .surfaceCard(radius: 12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(lit ? BC.Color.sealed.opacity(0.65) : Color.clear, lineWidth: 1.4)
-        )
-        .scaleEffect(lit ? 1.0 : 0.95)
-        .animation(BC.Motion.gentleSpring, value: lit)
-    }
-
-    private func chainConnector(lit: Bool) -> some View {
-        Image(systemName: "link")
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(lit ? BC.Color.sealed : BC.Color.labelTertiary.opacity(0.4))
-            .scaleEffect(lit ? 1.08 : 0.85)
-            .animation(BC.Motion.gentleSpring, value: lit)
-    }
-
-    // MARK: - Stage 3: Instant PDF + ZIP Proof Reports
-
-    private var reportStage: some View {
-        VStack(spacing: BC.Space.md) {
-            Spacer(minLength: 4)
-
-            IllustrationStage(imageName: "IllustrationReport", size: 220)
-                .softReveal(stageVisible, delay: 0.05, offsetY: 22, scale: 0.93)
-
-            // Share bundle capability strip
-            HStack(spacing: BC.Space.xs) {
-                reportBadge(icon: "doc.richtext.fill", text: "PDF", tint: BC.Color.brand)
-                reportBadge(icon: "doc.zipper", text: "ZIP", tint: BC.Color.brand)
-                reportBadge(icon: "checkmark.seal.fill", text: "SHA-256", tint: BC.Color.sealed)
-            }
-            .softReveal(stageVisible, delay: 0.24, offsetY: 14)
-
-            VStack(spacing: BC.Space.xs) {
-                Text(verbatim: L("sealing.step3.title"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .softReveal(stageVisible, delay: 0.36, offsetY: 16)
-
-                Text(verbatim: L("sealing.step3.body"))
-                    .font(.body)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .softReveal(stageVisible, delay: 0.48, offsetY: 16)
-            }
-
-            Spacer(minLength: 4)
-
-            continueButton(delay: 0.64)
-        }
-        .padding(.horizontal, BC.Space.xl)
-    }
-
-    private func reportBadge(icon: String, text: String, tint: Color) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: icon)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(tint)
-            Text(verbatim: text)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(BC.Color.labelPrimary)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .surfaceCard(radius: 14)
-    }
-
-    // MARK: - Stage 4: Private by Design & Interactive Permissions
-
-    private var privacyStage: some View {
-        VStack(spacing: BC.Space.md) {
-            Spacer(minLength: 4)
-
-            IllustrationStage(imageName: "IllustrationVault", size: 175)
-                .softReveal(stageVisible, delay: 0.04, offsetY: 20, scale: 0.93)
-
-            VStack(spacing: 6) {
-                Text(verbatim: L("onboarding.private.title"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .softReveal(stageVisible, delay: 0.20, offsetY: 14)
-
-                Text(verbatim: L("onboarding.private.body"))
-                    .font(.subheadline)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .softReveal(stageVisible, delay: 0.30, offsetY: 14)
-            }
-
-            VStack(spacing: BC.Space.xs) {
-                Button {
-                    Task {
-                        let ok = await AVCaptureDevice.requestAccess(for: .video)
-                        cameraGranted = ok
-                        if ok { Haptics.success() } else { Haptics.selection() }
-                    }
-                } label: {
-                    PermissionRow(
-                        symbol: "camera.fill",
-                        title: L("permission.camera.title"),
-                        detail: L("permission.camera.detail"),
-                        tag: L("permission.required"),
-                        tone: .brand,
-                        granted: cameraGranted
-                    )
-                }
-                .buttonStyle(.plain)
-                .softReveal(stageVisible, delay: 0.40, offsetY: 14)
-
-                Button {
-                    Haptics.selection()
-                    location.requestPermission()
-                } label: {
-                    PermissionRow(
-                        symbol: "location.fill",
-                        title: L("meta.location"),
-                        detail: L("permission.location.detail"),
-                        tag: L("permission.recommended"),
-                        tone: .sealed,
-                        granted: locationGranted
-                    )
-                }
-                .buttonStyle(.plain)
-                .softReveal(stageVisible, delay: 0.48, offsetY: 14)
-
-                PermissionRow(
-                    symbol: "photo.on.rectangle",
-                    title: L("permission.photos.title"),
-                    detail: L("permission.photos.detail"),
-                    tag: L("permission.optional"),
-                    tone: .neutral,
-                    granted: false
-                )
-                .softReveal(stageVisible, delay: 0.56, offsetY: 14)
-            }
-
-            Spacer(minLength: 4)
+            Spacer(minLength: 0)
 
             Button {
                 Haptics.stepAdvance()
-                Task {
-                    if !cameraGranted {
-                        let ok = await AVCaptureDevice.requestAccess(for: .video)
-                        cameraGranted = ok
-                    }
-                    if !locationGranted {
-                        location.requestPermission()
-                    }
-                    withAnimation(BC.Motion.gentleSpring) {
-                        step = 5
-                    }
-                }
+                withAnimation { step = 1 }
             } label: {
-                HStack(spacing: 8) {
-                    Text(verbatim: L("onboarding.continue"))
-                    Image(systemName: "arrow.forward")
-                        .font(.subheadline.weight(.bold))
-                }
+                Text(verbatim: L("onboarding.start"))
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(OnBlueButtonStyle())
             .padding(.bottom, BC.Space.lg)
-            .softReveal(stageVisible, delay: 0.66, offsetY: 16)
+            .softReveal(visible, delay: 0.30, offsetY: 12)
         }
         .padding(.horizontal, BC.Space.xl)
     }
 
-    // MARK: - Helpers
-
-    private func continueButton(delay: Double) -> some View {
-        Button {
-            advanceStep()
-        } label: {
-            HStack(spacing: 8) {
-                Text(verbatim: L("onboarding.continue"))
-                Image(systemName: "arrow.forward")
-                    .font(.subheadline.weight(.bold))
+    /// The check-in illustration from the product page, finished like the camera screenshot:
+    /// green Sealed pill top-right, live time / GPS / device stamp bottom-left.
+    private var heroCard: some View {
+        Image("WelcomeArt")
+            .resizable()
+            .scaledToFill()
+            .frame(maxWidth: .infinity)
+            .frame(maxHeight: 330)
+            .clipShape(RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                SealedBadge().padding(12)
             }
-        }
-        .buttonStyle(PrimaryButtonStyle())
-        .padding(.bottom, BC.Space.lg)
-        .softReveal(stageVisible, delay: delay, offsetY: 16)
-    }
-
-    private func advanceStep() {
-        Haptics.stepAdvance()
-        withAnimation(BC.Motion.gentleSpring) {
-            step = min(step + 1, totalSteps - 1)
-        }
-    }
-
-    private func triggerStageReveal() {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(50))
-            stageVisible = true
-        }
-    }
-
-    private func startChainAnimation() {
-        activeChainNode = 0
-        Task { @MainActor in
-            for i in 1...3 {
-                try? await Task.sleep(for: .milliseconds(480))
-                guard step == 2 else { return }
-                withAnimation(BC.Motion.gentleSpring) {
-                    activeChainNode = i
+            .overlay(alignment: .bottomLeading) {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    ProofStampStrip(lines: [
+                        Formatters.hudStamp(context.date, timeZoneID: TimeZone.current.identifier),
+                        "GPS ✓ · \(DeviceInfo.marketingName) · BeforeCam"
+                    ])
                 }
-                Haptics.splashCorner()
+                .padding(12)
             }
+            .overlay(
+                RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                    .stroke(.white.opacity(0.35), lineWidth: 1)
+            )
+            .shadow(color: .black.opacity(0.28), radius: 24, y: 14)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: L("onb.welcome.heroA11y")))
+    }
+
+    private func outcomeRow(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            Text(verbatim: text)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func refreshPermissions() {
-        cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-        let status = location.authorization
-        locationGranted = status == .authorizedWhenInUse || status == .authorizedAlways
+    // MARK: - 2. Quick setup (one tap)
+
+    private var quickSetup: some View {
+        VStack(spacing: BC.Space.lg) {
+            StoreHeadline(title: L("onb.setup.title"), subtitle: L("onb.setup.subtitle"))
+                .padding(.top, BC.Space.xl)
+                .softReveal(visible, delay: 0.05, offsetY: 12)
+
+            VStack(spacing: BC.Space.sm) {
+                ForEach(Array(UserRole.allCases.enumerated()), id: \.element.id) { index, option in
+                    roleCard(option)
+                        .softReveal(visible, delay: 0.12 + Double(index) * 0.06, offsetY: 14)
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            Text(verbatim: L("onb.setup.footnote"))
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.72))
+                .multilineTextAlignment(.center)
+                .padding(.bottom, BC.Space.lg)
+        }
+        .padding(.horizontal, BC.Space.xl)
     }
-}
 
-private struct PermissionRow: View {
-    let symbol: String
-    let title: String
-    let detail: String
-    let tag: String
-    let tone: StatusPill.Tone
-    let granted: Bool
+    private func roleCard(_ option: UserRole) -> some View {
+        let isSelected = role == option
+        return Button {
+            Haptics.selection()
+            roleRaw = option.rawValue
+            // One tap is the whole step: show the tick, then move on.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(320))
+                Haptics.stepAdvance()
+                withAnimation { step = 2 }
+            }
+        } label: {
+            HStack(spacing: BC.Space.sm) {
+                IconTile(symbol: option.symbol, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: option.title)
+                        .font(.headline)
+                        .foregroundStyle(BC.Color.labelPrimary)
+                    Text(verbatim: option.detail)
+                        .font(.footnote)
+                        .foregroundStyle(BC.Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? BC.Color.brand : BC.Color.labelTertiary)
+            }
+            .padding(14)
+            .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
+                    .stroke(isSelected ? BC.Color.brand : .clear, lineWidth: 2)
+            )
+            .scaleEffect(isSelected ? 1.01 : 1)
+            .animation(BC.Motion.snappySpring, value: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
 
-    var body: some View {
-        HStack(alignment: .center, spacing: BC.Space.sm) {
-            Image(systemName: granted ? "checkmark.circle.fill" : symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(granted ? BC.Color.sealed : BC.Color.brand)
-                .frame(width: 36, height: 36)
-                .background(granted ? BC.Color.sealedSoft : BC.Color.brandSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    // MARK: - 3. Permission priming (mirrors App Store screenshot 5)
 
-            VStack(alignment: .leading, spacing: 2) {
+    private var permissions: some View {
+        VStack(spacing: BC.Space.lg) {
+            Spacer(minLength: BC.Space.sm)
+
+            Image(systemName: "lock.fill")
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 64, height: 64)
+                .background(BC.Color.brandGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: BC.Color.brand.opacity(0.3), radius: 12, y: 6)
+                .softReveal(visible, delay: 0.04, offsetY: 10, scale: 0.9)
+
+            VStack(spacing: BC.Space.xs) {
+                Text(verbatim: L("onb.perm.title"))
+                    .font(.system(size: 28, weight: .bold))
+                    .tracking(-0.3)
+                    .foregroundStyle(BC.Color.labelPrimary)
+                Text(verbatim: L("onb.perm.body"))
+                    .font(.callout)
+                    .foregroundStyle(BC.Color.labelSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.center)
+            .softReveal(visible, delay: 0.10, offsetY: 12)
+
+            VStack(spacing: BC.Space.sm) {
+                permissionRow(
+                    symbol: "camera",
+                    title: L("permission.camera.title"),
+                    tag: L("permission.required"),
+                    detail: L("onb.perm.camera"),
+                    granted: cameraGranted
+                )
+                permissionRow(
+                    symbol: "location",
+                    title: L("meta.location"),
+                    tag: L("permission.recommended"),
+                    detail: L("onb.perm.location"),
+                    granted: locationGranted
+                )
+            }
+            .softReveal(visible, delay: 0.18, offsetY: 14)
+
+            Text(verbatim: L("onb.perm.private"))
+                .font(.footnote)
+                .foregroundStyle(BC.Color.labelTertiary)
+                .multilineTextAlignment(.center)
+                .softReveal(visible, delay: 0.24, offsetY: 10)
+
+            Spacer(minLength: 0)
+
+            VStack(spacing: BC.Space.xs) {
+                Button(action: allowAndContinue) {
+                    HStack(spacing: 8) {
+                        if requesting { ProgressView().tint(.white) }
+                        Text(verbatim: (cameraGranted && locationGranted) ? L("onboarding.continue") : L("onb.perm.allow"))
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(requesting)
+
+                Button {
+                    Haptics.selection()
+                    onFinish()
+                } label: {
+                    Text(verbatim: L("onb.perm.later"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(BC.Color.labelSecondary)
+                        .padding(.vertical, 6)
+                }
+            }
+            .padding(.bottom, BC.Space.md)
+            .softReveal(visible, delay: 0.30, offsetY: 12)
+        }
+        .padding(.horizontal, BC.Space.xl)
+    }
+
+    private func permissionRow(symbol: String, title: String, tag: String, detail: String, granted: Bool) -> some View {
+        HStack(alignment: .top, spacing: BC.Space.sm) {
+            IconTile(symbol: granted ? "checkmark" : symbol)
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(verbatim: title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                         .foregroundStyle(BC.Color.labelPrimary)
-                    StatusPill(verbatim: granted ? L("seal.verified") : tag, tone: granted ? .sealed : tone)
+                    StatusPill(verbatim: granted ? L("onb.perm.allowed") : tag, tone: granted ? .sealed : .brand)
                 }
                 Text(verbatim: detail)
                     .font(.footnote)
@@ -556,12 +365,50 @@ private struct PermissionRow: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(BC.Space.sm)
+        .padding(14)
         .surfaceCard()
-        .overlay(
-            RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
-                .stroke(granted ? BC.Color.sealed.opacity(0.55) : Color.clear, lineWidth: 1.2)
-        )
         .animation(BC.Motion.gentleSpring, value: granted)
+    }
+
+    // MARK: - Actions
+
+    /// Explains first, then asks: camera prompt, then location prompt, then straight on to the first photo.
+    private func allowAndContinue() {
+        Haptics.tap()
+        if cameraGranted && locationGranted {
+            onFinish()
+            return
+        }
+        requesting = true
+        Task { @MainActor in
+            defer { requesting = false }
+            if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+                cameraGranted = await AVCaptureDevice.requestAccess(for: .video)
+                if cameraGranted { Haptics.success() }
+            }
+            if location.authorization == .notDetermined {
+                location.requestPermission()
+                // Wait (briefly) for the answer so the tick shows before moving on.
+                for _ in 0..<40 where location.authorization == .notDetermined {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+            }
+            refreshPermissions()
+            try? await Task.sleep(for: .milliseconds(350))
+            onFinish()
+        }
+    }
+
+    private func reveal() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(40))
+            visible = true
+        }
+    }
+
+    private func refreshPermissions() {
+        cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+        let status = location.authorization
+        locationGranted = status == .authorizedWhenInUse || status == .authorizedAlways
     }
 }

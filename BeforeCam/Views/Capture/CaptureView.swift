@@ -14,6 +14,9 @@ struct CaptureView: View {
     let stay: Stay?
     let phase: Phase
     let startRoom: Room?
+    /// Opened straight after onboarding for the free "aha" photo: creates the first stay if needed,
+    /// and after the photo plays the Locking Proof moment and opens the finished Evidence Card.
+    var firstProof: Bool = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -44,7 +47,9 @@ struct CaptureView: View {
     @State private var focusPoint: CGPoint?
     @State private var selectedAngleIndex = 0
     @State private var showingPaywall = false
+    @State private var paywallReason: PaywallReason?
     @State private var showingNewStay = false
+    @State private var lockingProof = false
 
     // Check-Out Ghost Overlay state
     @State private var ghostEnabled = true
@@ -98,6 +103,12 @@ struct CaptureView: View {
                     .transition(.opacity)
             }
 
+            if lockingProof {
+                LockingProofOverlay()
+                    .transition(.opacity)
+                    .zIndex(10)
+            }
+
             VStack(spacing: 0) {
                 topBar
 
@@ -141,6 +152,9 @@ struct CaptureView: View {
         }
         .statusBarHidden()
         .task {
+            if firstProof, effectiveStay == nil, FreeProof.allowsCapture(plan: store.plan) {
+                createdStay = FirstProofSetup.makeStay(in: modelContext)
+            }
             if let activeStay = effectiveStay {
                 let picked = startRoom ?? firstUncapturedRoom(in: activeStay)
                 room = picked
@@ -168,6 +182,7 @@ struct CaptureView: View {
         .sheet(item: $inspectingCapture) { capture in
             NavigationStack {
                 EvidenceDetailView(capture: capture)
+                    .environmentObject(store)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
                             Button(L("action.close")) { inspectingCapture = nil }
@@ -176,7 +191,7 @@ struct CaptureView: View {
             }
         }
         .sheet(isPresented: $showingPaywall) {
-            PaywallView().environmentObject(store)
+            PaywallView(reason: paywallReason).environmentObject(store)
         }
         .sheet(isPresented: $showingNewStay) {
             NewStaySheet { newlyCreated in
@@ -929,6 +944,21 @@ struct CaptureView: View {
     }
 
     private func shutterTapped() {
+        // No plan and the free photo already taken: this is the moment for the plans and the trial.
+        if !FreeProof.allowsCapture(plan: store.plan) || (store.plan == nil && camera.mode == .video) {
+            Haptics.tap()
+            paywallReason = .secondPhoto
+            showingPaywall = true
+            return
+        }
+
+        // First ever photo with no stay yet: make one quietly so the shot counts as real evidence.
+        if effectiveStay == nil, store.plan == nil {
+            let made = FirstProofSetup.makeStay(in: modelContext)
+            createdStay = made
+            room = made.orderedRooms.first
+        }
+
         // Preview mode (opened directly from floating Camera FAB with no stay yet)
         guard let activeStay = effectiveStay, let room else {
             Haptics.shutter()
@@ -937,6 +967,7 @@ struct CaptureView: View {
                 try? await Task.sleep(for: .milliseconds(90))
                 withAnimation(.easeIn(duration: 0.2)) { flash = false }
                 if store.plan == nil {
+                    paywallReason = .newProperty
                     showingPaywall = true
                 } else {
                     showingNewStay = true
@@ -963,6 +994,7 @@ struct CaptureView: View {
                 withAnimation(.easeIn(duration: 0.18)) { flash = false }
                 do {
                     let data = try await camera.capturePhoto(location: location.location)
+                    let wasFree = store.plan == nil
                     let saved = try CaptureRecorder.recordPhoto(
                         data,
                         stay: activeStay,
@@ -971,7 +1003,11 @@ struct CaptureView: View {
                         context: context,
                         in: modelContext
                     )
+                    if wasFree { FreeProof.markUsed() }
                     handleCaptureSealed(saved)
+                    if wasFree || firstProof {
+                        await presentFinishedProof(saved)
+                    }
                 } catch {
                     Haptics.error()
                     errorMessage = error.localizedDescription
@@ -1031,6 +1067,18 @@ struct CaptureView: View {
         }
     }
 
+    /// The "aha" beat: a short, tactile Locking Proof moment (about 0.7 s), then the finished Evidence Card.
+    private func presentFinishedProof(_ capture: Capture) async {
+        withAnimation(.easeOut(duration: 0.15)) { lockingProof = true }
+        Haptics.tap()
+        try? await Task.sleep(for: .milliseconds(330))
+        Haptics.stepAdvance()
+        try? await Task.sleep(for: .milliseconds(370))
+        Haptics.success()
+        withAnimation(.easeIn(duration: 0.2)) { lockingProof = false }
+        inspectingCapture = capture
+    }
+
     private func nextRoom() {
         guard let activeStay = effectiveStay else { return }
         let rooms = activeStay.orderedRooms
@@ -1045,5 +1093,82 @@ struct CaptureView: View {
 
     private func firstUncapturedRoom(in stay: Stay) -> Room? {
         stay.orderedRooms.first { stay.captures(in: $0, phase: phase).isEmpty } ?? stay.orderedRooms.first
+    }
+}
+
+/// Creates the stay that holds a new user's free first photo, named and tagged from the Quick Setup role.
+enum FirstProofSetup {
+    @MainActor
+    static func makeStay(in context: ModelContext) -> Stay {
+        let role = UserRole.current ?? .owner
+        let stay = Stay(
+            name: role.firstStayName,
+            type: role == .guest ? .hotel : .rental,
+            role: role.stayRole,
+            scope: .wholeProperty,
+            checkIn: .now,
+            checkOut: Date.now.addingTimeInterval(3 * 86_400)
+        )
+        context.insert(stay)
+        for (order, template) in RoomTemplate.coreDefaults.enumerated() {
+            let room = Room(template: template, order: order)
+            context.insert(room)
+            room.stay = stay
+        }
+        try? context.save()
+        return stay
+    }
+}
+
+/// Short sealing moment shown over the camera after the free first photo.
+/// Same emblem as the launch screen: corners close in, the seal check draws, "Locking proof…" becomes "Sealed".
+struct LockingProofOverlay: View {
+    @State private var closed = false
+    @State private var checkProgress: CGFloat = 0
+    @State private var done = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea()
+
+            VStack(spacing: BC.Space.md) {
+                ZStack {
+                    ViewfinderBracketsShape(cornerLength: 20, cornerRadius: 9)
+                        .stroke(.white, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                        .frame(width: 84, height: 84)
+                        .scaleEffect(closed ? 1 : 1.35)
+                    Circle()
+                        .fill(done ? BC.Color.sealed : .white)
+                        .frame(width: 40, height: 40)
+                        .scaleEffect(closed ? 1 : 0.4)
+                    SealCheckmarkShape()
+                        .trim(from: 0, to: checkProgress)
+                        .stroke(done ? .white : BC.Color.brand, style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round))
+                        .frame(width: 18, height: 14)
+                }
+                .frame(width: 110, height: 110)
+
+                Text(verbatim: done ? L("seal.sealed") : L("firstProof.locking"))
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .contentTransition(.opacity)
+                Text(verbatim: L("firstProof.lockingDetail"))
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.75))
+            }
+            .padding(BC.Space.xl)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+        }
+        .accessibilityElement(children: .combine)
+        .onAppear {
+            if reduceMotion {
+                closed = true; checkProgress = 1; done = true
+                return
+            }
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { closed = true }
+            withAnimation(.easeOut(duration: 0.28).delay(0.2)) { checkProgress = 1 }
+            withAnimation(.easeOut(duration: 0.15).delay(0.5)) { done = true }
+        }
     }
 }

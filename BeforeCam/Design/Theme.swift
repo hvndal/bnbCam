@@ -36,6 +36,24 @@ enum BC {
             )
         }
 
+        /// The App Store screenshot backdrop (sampled from fastlane/screenshots/en-US/1_iphone69.jpg):
+        /// bright cobalt in the top-left corner falling to deep navy in the bottom-right.
+        static var storeGradient: LinearGradient {
+            LinearGradient(
+                colors: [
+                    SwiftUI.Color(uiColor: UIColor(hex: 0x2A4DF3)),
+                    SwiftUI.Color(uiColor: UIColor(hex: 0x203BC0)),
+                    SwiftUI.Color(uiColor: UIColor(hex: 0x152680)),
+                    SwiftUI.Color(uiColor: UIColor(hex: 0x0D144A))
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+
+        /// Solid stand-in for the gradient's middle, used by the system launch screen so there is no flash.
+        static let storeMid = SwiftUI.Color(uiColor: UIColor(hex: 0x203BC0))
+
         private static func dynamic(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) -> SwiftUI.Color {
             SwiftUI.Color(uiColor: UIColor { traits in
                 traits.userInterfaceStyle == .dark ? UIColor(hex: dark, alpha: darkAlpha) : UIColor(hex: light, alpha: lightAlpha)
@@ -348,5 +366,106 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .light: return .light
         case .dark: return .dark
         }
+    }
+}
+
+// MARK: - Product page language (App Store screenshots brought inside the app)
+
+/// Full-bleed cobalt-to-navy backdrop exactly like the App Store screenshots.
+struct StoreBackdrop: View {
+    var body: some View {
+        BC.Color.storeGradient.ignoresSafeArea()
+    }
+}
+
+/// White bold headline + softer subtitle, set the way the screenshot captions are.
+struct StoreHeadline: View {
+    let title: String
+    var subtitle: String? = nil
+    var alignment: TextAlignment = .center
+
+    var body: some View {
+        VStack(spacing: BC.Space.xs) {
+            Text(verbatim: title)
+                .font(.system(size: 30, weight: .bold))
+                .tracking(-0.4)
+                .foregroundStyle(.white)
+            if let subtitle {
+                Text(verbatim: subtitle)
+                    .font(.callout)
+                    .foregroundStyle(.white.opacity(0.82))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .multilineTextAlignment(alignment)
+    }
+}
+
+/// White primary capsule used on the blue backdrop (the screenshot's blue button, inverted for contrast).
+struct OnBlueButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(BC.Color.brandDeep)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Capsule().fill(.white))
+            .shadow(color: .black.opacity(configuration.isPressed ? 0.10 : 0.22), radius: configuration.isPressed ? 4 : 12, y: configuration.isPressed ? 2 : 6)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(isEnabled ? 1 : 0.5)
+            .animation(BC.Motion.snappySpring, value: configuration.isPressed)
+    }
+}
+
+/// The green "Sealed" shield pill from the screenshots, readable on photos and on white.
+struct SealedBadge: View {
+    var text: String = L("seal.sealed")
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "checkmark.shield.fill")
+            Text(verbatim: text)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(BC.Color.sealed)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(.white.opacity(0.94), in: Capsule())
+        .overlay(Capsule().stroke(BC.Color.sealed.opacity(0.35), lineWidth: 1))
+    }
+}
+
+/// The monospaced time / GPS / device stamp from the camera screenshot.
+struct ProofStampStrip: View {
+    let lines: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line)
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(.black.opacity(0.48), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+/// Light-blue rounded icon tile from the permissions screenshot.
+struct IconTile: View {
+    let symbol: String
+    var size: CGFloat = 40
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.42, weight: .semibold))
+            .foregroundStyle(BC.Color.brand)
+            .frame(width: size, height: size)
+            .background(BC.Color.brandSoft, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
     }
 }

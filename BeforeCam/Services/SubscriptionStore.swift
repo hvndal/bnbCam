@@ -27,6 +27,9 @@ final class SubscriptionStore: ObservableObject {
     @Published private(set) var loading = false
     @Published private(set) var loadFailed = false
     @Published private(set) var lastErrorMessage: String?
+    /// Free-trial length in days for subscriptions this Apple ID can still get a trial on.
+    /// Filled from the introductory offers set up in App Store Connect (7 days), never hard-coded.
+    @Published private(set) var trialDays: [Offer: Int] = [:]
 
     private var updates: Task<Void, Never>?
 
@@ -68,11 +71,37 @@ final class SubscriptionStore: ObservableObject {
             loadFailed = true
             lastErrorMessage = error.localizedDescription
         }
+        await refreshTrialEligibility()
         #if DEBUG
         // Debug builds without products (simulator, no App Store Connect setup yet) stay usable.
         if products.isEmpty, plan == nil { plan = .portfolio; activeBilling = .lifetime }
         #endif
     }
+
+    /// Reads each subscription's introductory free trial and whether this Apple ID is still eligible for it.
+    func refreshTrialEligibility() async {
+        var found: [Offer: Int] = [:]
+        for (offer, product) in products where offer.billing != .lifetime {
+            guard let subscription = product.subscription,
+                  let intro = subscription.introductoryOffer,
+                  intro.paymentMode == .freeTrial,
+                  await subscription.isEligibleForIntroOffer else { continue }
+            let period = intro.period
+            let days: Int
+            switch period.unit {
+            case .day: days = period.value
+            case .week: days = period.value * 7
+            case .month: days = period.value * 30
+            case .year: days = period.value * 365
+            @unknown default: days = period.value
+            }
+            found[offer] = days
+        }
+        trialDays = found
+    }
+
+    /// Trial length for an offer, or nil when there is no trial (lifetime, already used, or not set up).
+    func trialDays(for offer: Offer) -> Int? { trialDays[offer] }
 
     func refreshEntitlement() async {
         var best: Offer?

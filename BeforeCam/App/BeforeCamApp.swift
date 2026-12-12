@@ -5,6 +5,7 @@ import SwiftUI
 struct BeforeCamApp: App {
     @AppStorage("onboarded_v3") private var onboarded = false
     @AppStorage("appAppearance") private var appearanceRaw = AppAppearance.automatic.rawValue
+    @AppStorage(RootView.pendingFirstProofKey) private var pendingFirstProof = false
     @StateObject private var store = SubscriptionStore()
     @StateObject private var languageManager = LanguageManager.shared
     @State private var splashDone = false
@@ -23,11 +24,11 @@ struct BeforeCamApp: App {
                         }
                     }
                     .transition(.opacity)
-                } else if !languageManager.hasSelectedLanguage && !onboarded {
-                    LanguagePickerView(presentation: .onboarding {})
-                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
                 } else if !onboarded {
+                    // Three screens; the language follows the iPhone and can be changed from the globe on screen 1.
                     OnboardingView {
+                        // Straight on to one real sealed photo (the free "aha"), not to a paywall.
+                        pendingFirstProof = !FreeProof.isUsed
                         withAnimation(BC.Motion.gentleSpring) {
                             onboarded = true
                         }
@@ -58,8 +59,12 @@ struct BeforeCamApp: App {
 }
 
 struct RootView: View {
+    static let pendingFirstProofKey = "pendingFirstProof"
+
     @Query(sort: \Stay.checkIn, order: .reverse) private var stays: [Stay]
     @EnvironmentObject private var store: SubscriptionStore
+    @AppStorage(RootView.pendingFirstProofKey) private var pendingFirstProof = false
+    @State private var showingFirstProof = false
 
     @State private var selectedTab = 0
     @State private var staysPath = NavigationPath()
@@ -128,6 +133,17 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showingQuickCamera) {
             CaptureView(stay: activeStay, phase: .checkIn, startRoom: nil)
                 .environmentObject(store)
+        }
+        .fullScreenCover(isPresented: $showingFirstProof) {
+            CaptureView(stay: stays.first, phase: .checkIn, startRoom: nil, firstProof: true)
+                .environmentObject(store)
+        }
+        .task {
+            guard pendingFirstProof else { return }
+            pendingFirstProof = false
+            // Let the tab view settle so the camera slides up over real content.
+            try? await Task.sleep(for: .milliseconds(350))
+            if FreeProof.allowsCapture(plan: store.plan) { showingFirstProof = true }
         }
     }
 }

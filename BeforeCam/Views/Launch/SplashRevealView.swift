@@ -1,218 +1,132 @@
 import SwiftUI
 
-/// Cinematic, unhurried launch reveal: viewfinder brackets converge, glass tile blooms,
-/// seal checkmark draws in with a tactile lock haptic, and the wordmark glides into place.
+/// Short launch (about 0.9 s): the app-icon emblem settles on the App Store screenshot backdrop,
+/// the seal check draws while the on-device signing key is warmed up (the readiness check),
+/// one light haptic confirms it, and the app moves on. Fast enough that repeat users never wait.
 struct SplashRevealView: View {
+    /// Repeat launches use a slightly shorter hold.
     var quickMode: Bool = false
     var onFinished: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
 
-    @State private var glowVisible = false
     @State private var tileVisible = false
     @State private var cornersConverged = false
     @State private var circleVisible = false
     @State private var checkProgress: CGFloat = 0
-    @State private var pulseExpanded = false
     @State private var wordmarkVisible = false
-    @State private var taglineVisible = false
+    @State private var ready = false
     @State private var fadingOut = false
 
     var body: some View {
         ZStack {
-            AmbientCanvas(accent: BC.Color.brand, secondaryAccent: BC.Color.sealed)
+            StoreBackdrop()
 
-            VStack(spacing: BC.Space.xl) {
+            VStack(spacing: BC.Space.lg) {
                 Spacer()
 
-                // Hero emblem stage
-                ZStack {
-                    // Expanding concentric cryptographic seal ring
-                    Circle()
-                        .stroke(
-                            LinearGradient(
-                                colors: [BC.Color.brand.opacity(0.55), BC.Color.sealed.opacity(0.45)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 2
-                        )
-                        .frame(width: 132, height: 132)
-                        .scaleEffect(pulseExpanded ? 1.82 : 0.85)
-                        .opacity(pulseExpanded ? 0 : (circleVisible ? 0.65 : 0))
+                emblem
 
-                    // Soft ambient radial bloom
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [BC.Color.brand.opacity(scheme == .dark ? 0.42 : 0.24), .clear],
-                                center: .center,
-                                startRadius: 8,
-                                endRadius: 110
-                            )
-                        )
-                        .frame(width: 220, height: 220)
-                        .scaleEffect(glowVisible ? 1 : 0.55)
-                        .opacity(glowVisible ? 1 : 0)
-
-                    // Electric cobalt glass app-icon squircle
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
-                            .fill(BC.Color.brandGradient)
-                            .frame(width: 112, height: 112)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [.white.opacity(0.28), .clear, .black.opacity(0.08)],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                                    .stroke(.white.opacity(0.32), lineWidth: 1.2)
-                            )
-                            .shadow(color: BC.Color.brand.opacity(0.38), radius: 26, y: 12)
-                            .scaleEffect(tileVisible ? 1 : 0.72)
-                            .opacity(tileVisible ? 1 : 0)
-
-                        // Four signature viewfinder corner brackets converging inward
-                        ViewfinderBracketsShape(cornerLength: 18, cornerRadius: 9)
-                            .stroke(.white, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-                            .frame(width: 72, height: 72)
-                            .scaleEffect(cornersConverged ? 1.0 : 1.38)
-                            .opacity(cornersConverged ? 1 : 0)
-
-                        // Center seal circle + drawn checkmark
-                        ZStack {
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 36, height: 36)
-                                .scaleEffect(circleVisible ? 1 : 0.25)
-                                .opacity(circleVisible ? 1 : 0)
-
-                            SealCheckmarkShape()
-                                .trim(from: 0, to: checkProgress)
-                                .stroke(BC.Color.brand, style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round))
-                                .frame(width: 17, height: 13)
-                        }
-                    }
-                }
-                .frame(height: 180)
-
-                // Wordmark & tagline
-                VStack(spacing: BC.Space.sm) {
+                VStack(spacing: BC.Space.xs) {
                     Text(verbatim: "BeforeCam")
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
-                        .tracking(wordmarkVisible ? -0.4 : 3.2)
-                        .foregroundStyle(BC.Color.labelPrimary)
+                        .font(.system(size: 34, weight: .bold))
+                        .tracking(-0.4)
+                        .foregroundStyle(.white)
                         .opacity(wordmarkVisible ? 1 : 0)
-                        .offset(y: wordmarkVisible ? 0 : 14)
-
-                    Text(verbatim: L("onboarding.welcome.title"))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(BC.Color.labelSecondary)
-                        .multilineTextAlignment(.center)
-                        .opacity(taglineVisible ? 1 : 0)
-                        .offset(y: taglineVisible ? 0 : 10)
+                        .offset(y: wordmarkVisible ? 0 : 8)
 
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark.shield.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(BC.Color.sealed)
-                        Text(verbatim: L("seal.sealedOnDevice"))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(BC.Color.sealed)
+                        Text(verbatim: L("launch.ready"))
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(BC.Color.sealedSoft, in: Capsule())
-                    .opacity(taglineVisible ? 1 : 0)
-                    .scaleEffect(taglineVisible ? 1 : 0.9)
-                    .padding(.top, 4)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .opacity(ready ? 1 : 0)
+                    .accessibilityHidden(!ready)
                 }
-                .padding(.horizontal, BC.Space.xl)
 
                 Spacer()
                 Spacer()
             }
             .opacity(fadingOut ? 0 : 1)
-            .scaleEffect(fadingOut ? 1.03 : 1)
+            .scaleEffect(fadingOut ? 1.02 : 1)
         }
-        .task {
-            await runSequence()
+        .task { await runSequence() }
+    }
+
+    /// The app icon, drawn live: glass tile, white viewfinder corners, white seal disc and blue check.
+    private var emblem: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(BC.Color.brandGradient)
+                .frame(width: 104, height: 104)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .stroke(.white.opacity(0.35), lineWidth: 1.2)
+                )
+                .shadow(color: .black.opacity(0.28), radius: 22, y: 12)
+                .scaleEffect(tileVisible ? 1 : 0.82)
+                .opacity(tileVisible ? 1 : 0)
+
+            ViewfinderBracketsShape(cornerLength: 17, cornerRadius: 8)
+                .stroke(.white, style: StrokeStyle(lineWidth: 5.5, lineCap: .round, lineJoin: .round))
+                .frame(width: 66, height: 66)
+                .scaleEffect(cornersConverged ? 1 : 1.3)
+                .opacity(cornersConverged ? 1 : 0)
+
+            ZStack {
+                Circle()
+                    .fill(.white)
+                    .frame(width: 33, height: 33)
+                    .scaleEffect(circleVisible ? 1 : 0.3)
+                    .opacity(circleVisible ? 1 : 0)
+                SealCheckmarkShape()
+                    .trim(from: 0, to: checkProgress)
+                    .stroke(BC.Color.brand, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .frame(width: 15, height: 12)
+            }
         }
+        .frame(height: 130)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: "BeforeCam"))
     }
 
     private func runSequence() async {
         Haptics.prepare()
+        // Readiness check: load the on-device signing key now so the first photo seals instantly.
+        let warm = Task.detached(priority: .userInitiated) { SecureEnclaveSigner.warmUp() }
 
         if reduceMotion {
-            glowVisible = true
-            tileVisible = true
-            cornersConverged = true
-            circleVisible = true
-            checkProgress = 1
-            wordmarkVisible = true
-            taglineVisible = true
-            try? await Task.sleep(for: .milliseconds(quickMode ? 650 : 1000))
+            tileVisible = true; cornersConverged = true; circleVisible = true; checkProgress = 1; wordmarkVisible = true
+            _ = await warm.value
+            ready = true
+            Haptics.tap()
+            try? await Task.sleep(for: .milliseconds(quickMode ? 450 : 600))
             onFinished()
             return
         }
 
-        let speed: Double = quickMode ? 0.62 : 1.0
-
-        // Beat 1: Atmospheric glow & glass tile bloom
-        try? await Task.sleep(for: .milliseconds(Int(140 * speed)))
-        withAnimation(.easeOut(duration: 0.75 * speed)) {
-            glowVisible = true
-        }
-        withAnimation(.spring(response: 0.72 * speed, dampingFraction: 0.82)) {
+        // 0.00 s: tile and corners settle together.
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
             tileVisible = true
-        }
-
-        // Beat 2: Viewfinder brackets smoothly converge inward
-        try? await Task.sleep(for: .milliseconds(Int(260 * speed)))
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.72 * speed)) {
             cornersConverged = true
         }
-        Haptics.splashCorner()
+        // 0.22 s: seal disc, then the check draws.
+        try? await Task.sleep(for: .milliseconds(220))
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { circleVisible = true }
+        withAnimation(.easeOut(duration: 0.24).delay(0.06)) { checkProgress = 1 }
+        withAnimation(.easeOut(duration: 0.28).delay(0.08)) { wordmarkVisible = true }
 
-        // Beat 3: Seal disc pops & pulse ring radiates
-        try? await Task.sleep(for: .milliseconds(Int(360 * speed)))
-        withAnimation(.spring(response: 0.48 * speed, dampingFraction: 0.72)) {
-            circleVisible = true
-        }
-        withAnimation(.easeOut(duration: 0.95 * speed)) {
-            pulseExpanded = true
-        }
+        // 0.52 s: readiness confirmed with one light tap.
+        try? await Task.sleep(for: .milliseconds(300))
+        _ = await warm.value
+        withAnimation(.easeOut(duration: 0.18)) { ready = true }
+        Haptics.tap()
 
-        // Beat 4: Checkmark strokes smoothly across & locks with tactile seal haptic
-        try? await Task.sleep(for: .milliseconds(Int(180 * speed)))
-        withAnimation(.timingCurve(0.32, 0.0, 0.2, 1.0, duration: 0.45 * speed)) {
-            checkProgress = 1
-        }
-        try? await Task.sleep(for: .milliseconds(Int(240 * speed)))
-        Haptics.splashSeal()
-
-        // Beat 5: Wordmark & tagline slow editorial reveal
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.72 * speed)) {
-            wordmarkVisible = true
-        }
-        try? await Task.sleep(for: .milliseconds(Int(280 * speed)))
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.72 * speed)) {
-            taglineVisible = true
-        }
-
-        // Let the brand moment breathe before dissolving cleanly
-        try? await Task.sleep(for: .milliseconds(Int(950 * speed)))
-        withAnimation(.easeInOut(duration: 0.36)) {
-            fadingOut = true
-        }
-        try? await Task.sleep(for: .milliseconds(340))
+        // Hold briefly, then dissolve. Total about 0.9 s (0.8 s on repeat launches).
+        try? await Task.sleep(for: .milliseconds(quickMode ? 160 : 240))
+        withAnimation(.easeIn(duration: 0.14)) { fadingOut = true }
+        try? await Task.sleep(for: .milliseconds(140))
         onFinished()
     }
 }

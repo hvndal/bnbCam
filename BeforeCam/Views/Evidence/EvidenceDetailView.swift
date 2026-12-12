@@ -8,6 +8,8 @@ struct EvidenceDetailView: View {
     @Bindable var capture: Capture
 
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var store: SubscriptionStore
+    @State private var showingPaywall = false
     @Environment(\.dismiss) private var dismiss
     @State private var check: SealCheck?
     @State private var inspection: ForensicImagePackager.InspectionResult?
@@ -17,6 +19,21 @@ struct EvidenceDetailView: View {
     @State private var savingToPhotos = false
     @State private var savedToPhotos = false
     @State private var saveError: String?
+
+    /// The free first proof can be inspected in full, but saving and sharing need a plan.
+    private var exportLocked: Bool { store.plan == nil }
+
+    /// Time, place and device, printed on the card like the camera screenshot's stamp.
+    private var stampLines: [String] {
+        var lines = [Formatters.hudStamp(capture.capturedAt, timeZoneID: capture.timeZoneID)]
+        if let lat = capture.latitude, let lon = capture.longitude {
+            lines.append(String(format: "%.5f°, %.5f°", locale: Locale(identifier: "en_US_POSIX"), lat, lon))
+        } else {
+            lines.append(L("evidence.noLocation"))
+        }
+        lines.append([capture.deviceModel, "BeforeCam \(capture.appVersion)"].filter { !$0.isEmpty }.joined(separator: " · "))
+        return lines
+    }
 
     private var shortHash: String {
         guard capture.fileHash.count > 14 else { return capture.fileHash }
@@ -32,13 +49,18 @@ struct EvidenceDetailView: View {
                     // Side-by-side prominent quick actions right below preview (matching Figma 07)
                     HStack(spacing: BC.Space.sm) {
                         Button {
-                            Task { await saveToPhotosLibrary() }
+                            if exportLocked {
+                                Haptics.tap()
+                                showingPaywall = true
+                            } else {
+                                Task { await saveToPhotosLibrary() }
+                            }
                         } label: {
                             HStack(spacing: 6) {
                                 if savingToPhotos {
                                     ProgressView().scaleEffect(0.85)
                                 } else {
-                                    Image(systemName: savedToPhotos ? "checkmark.circle.fill" : "square.and.arrow.down")
+                                    Image(systemName: exportLocked ? "lock.fill" : (savedToPhotos ? "checkmark.circle.fill" : "square.and.arrow.down"))
                                 }
                                 Text(verbatim: savedToPhotos ? "Saved to Photos ✓" : "Save to Photos")
                             }
@@ -51,17 +73,20 @@ struct EvidenceDetailView: View {
                         .buttonStyle(.plain)
                         .disabled(savingToPhotos)
 
-                        ShareLink(item: capture.fileURL) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "square.and.arrow.up")
-                                Text(verbatim: "Share Original")
+                        if exportLocked {
+                            Button {
+                                Haptics.tap()
+                                showingPaywall = true
+                            } label: {
+                                shareLabel(locked: true)
                             }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(BC.Color.brandGradient, in: Capsule())
+                            .buttonStyle(.plain)
+                        } else {
+                            ShareLink(item: capture.fileURL) {
+                                shareLabel(locked: false)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -228,10 +253,21 @@ struct EvidenceDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: capture.fileURL) {
-                    Image(systemName: "square.and.arrow.up")
+                if exportLocked {
+                    Button {
+                        showingPaywall = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                } else {
+                    ShareLink(item: capture.fileURL) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
                 }
             }
+        }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView(reason: .export).environmentObject(store)
         }
         .task { await load() }
         .onDisappear { try? modelContext.save() }
@@ -253,6 +289,12 @@ struct EvidenceDetailView: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md))
+                    .overlay(alignment: .topTrailing) {
+                        if !capture.imported { SealedBadge().padding(10) }
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        ProofStampStrip(lines: stampLines).padding(10)
+                    }
             } else {
                 RoundedRectangle(cornerRadius: BC.Radius.md)
                     .fill(BC.Color.bgGrouped)
@@ -264,6 +306,17 @@ struct EvidenceDetailView: View {
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md))
         }
+    }
+
+    private func shareLabel(locked: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: locked ? "lock.fill" : "square.and.arrow.up")
+            Text(verbatim: "Share Original")
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(BC.Color.brandGradient, in: Capsule())
     }
 
     @ViewBuilder private func checkResult(_ check: SealCheck) -> some View {

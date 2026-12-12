@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -21,6 +22,10 @@ struct SettingsView: View {
     @State private var showingPaywall = false
     @State private var showingLanguageDropdown = false
     @State private var restoring = false
+    /// Developer switches show in debug builds and TestFlight, never in the App Store build.
+    @State private var showDeveloper = false
+    @State private var freeProofUsed = FreeProof.isUsed
+    @AppStorage(UserRole.storageKey) private var roleRaw = ""
 
     private var selectedTemplateCount: Int {
         RoomTemplateSettings.decode(roomTemplatesRaw).count
@@ -226,7 +231,6 @@ struct SettingsView: View {
 
                     Button {
                         Haptics.stepAdvance()
-                        languageManager.hasSelectedLanguage = false
                         onboarded = false
                     } label: {
                         Label {
@@ -234,6 +238,40 @@ struct SettingsView: View {
                         } icon: {
                             SettingsIconBadge(symbol: "arrow.counterclockwise", tint: BC.Color.brand)
                         }
+                    }
+                }
+
+                if showDeveloper {
+                    Section {
+                        Toggle(isOn: Binding(get: { !onboarded }, set: { onboarded = !$0 })) {
+                            Label {
+                                Text(verbatim: "Replay onboarding")
+                            } icon: {
+                                SettingsIconBadge(symbol: "play.rectangle", tint: BC.Color.labelSecondary)
+                            }
+                        }
+                        Toggle(isOn: Binding(
+                            get: { !freeProofUsed },
+                            set: { available in
+                                if available { FreeProof.reset() } else { FreeProof.markUsed() }
+                                freeProofUsed = FreeProof.isUsed
+                            }
+                        )) {
+                            Label {
+                                Text(verbatim: "Free first photo available")
+                            } icon: {
+                                SettingsIconBadge(symbol: "gift", tint: BC.Color.labelSecondary)
+                            }
+                        }
+                        LabeledContent {
+                            Text(verbatim: UserRole(rawValue: roleRaw)?.title ?? "–")
+                        } label: {
+                            Text(verbatim: "Quick Setup role")
+                        }
+                    } header: {
+                        Text(verbatim: "Developer")
+                    } footer: {
+                        Text(verbatim: "Shown only in debug and TestFlight builds. Turning on Replay onboarding restarts the launch, onboarding and first-photo flow right away.")
                     }
                 }
 
@@ -245,6 +283,16 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle(L("tab.settings"))
+            .task {
+                #if DEBUG
+                showDeveloper = true
+                #else
+                if case .verified(let transaction)? = try? await AppTransaction.shared {
+                    showDeveloper = transaction.environment != .production
+                }
+                #endif
+                freeProofUsed = FreeProof.isUsed
+            }
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
             .sheet(isPresented: $showingLanguageDropdown) {
                 LanguageDropdownSheet()

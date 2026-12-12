@@ -48,6 +48,8 @@ The app shows prices from the App Store, and a TestFlight build **cannot create 
 
 Set the **subscription ranking (level)** inside the group, highest level first: portfolio yearly, portfolio monthly, trio yearly, trio monthly, duo yearly, duo monthly, single yearly, single monthly. This makes moving up an upgrade and moving down a downgrade in Apple's rules.
 
+**A2. 7-day free trial.** For each of the eight subscriptions: open it › Subscription Prices › **Introductory Offers** › **+** › all countries › type **Free**, duration **1 week**. The app reads the trial from the App Store and only then shows "Start 7-day free trial" and the "7 days free" badge; without this step those lines simply do not appear. Apple gives each Apple ID one trial per subscription group. Lifetime purchases cannot have a trial.
+
 **B. Lifetime.** App Store Connect › your app › Monetization › In-App Purchases › **+**, type **Non-Consumable**, reference name for example "Lifetime, one property":
 
 | Plan | Product ID | Price |
@@ -98,6 +100,9 @@ The simulator has no camera. Check:
 - Location and microphone prompts appear and read well (try two languages)
 - Open a photo and tap Verify
 - Export: build the PDF and ZIP report and share it to Files and Mail or Gmail
+- First launch (delete the app first): launch takes under a second, then 3 onboarding screens (welcome, who's taking the photos, permissions). After the permissions screen the camera opens by itself; take **one** photo, watch "Locking proof…", and the finished photo card opens with the green Sealed badge and the time / GPS / device stamp
+- Without a plan: Save to Photos, Share, Export, a second photo, a video or a new property all open the plans screen with a short reason line. With a sandbox trial started, all of them work
+- TestFlight only: Settings › Developer has "Replay onboarding" and "Free first photo available" to run the first-launch flow again without reinstalling
 - Plans screen: every plan shows a price for monthly, yearly and lifetime, and a sandbox purchase works for each. Use a sandbox tester (App Store Connect › Users and Access › Sandbox)
 
 ## 7. Upload the product page text and screenshots

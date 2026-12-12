@@ -51047,6 +51047,424 @@
           }
         }
       }
+    },
+    "action.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "firstProof.locking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locking proof…"
+          }
+        }
+      }
+    },
+    "firstProof.lockingDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adding the time, place and seal"
+          }
+        }
+      }
+    },
+    "firstProof.stayName.guest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My stay"
+          }
+        }
+      }
+    },
+    "firstProof.stayName.host": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My property"
+          }
+        }
+      }
+    },
+    "launch.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to seal"
+          }
+        }
+      }
+    },
+    "onb.perm.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow & continue"
+          }
+        }
+      }
+    },
+    "onb.perm.allowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed"
+          }
+        }
+      }
+    },
+    "onb.perm.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two permissions make each photo count as proof. Both stay on this iPhone."
+          }
+        }
+      }
+    },
+    "onb.perm.camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takes the photos. Each one is sealed the moment it's taken."
+          }
+        }
+      }
+    },
+    "onb.perm.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "onb.perm.location": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stamps where each photo was taken, so nobody can say it was a different place."
+          }
+        }
+      }
+    },
+    "onb.perm.private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account, no cloud. Nothing leaves your iPhone until you export it."
+          }
+        }
+      }
+    },
+    "onb.perm.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock in proof that holds up"
+          }
+        }
+      }
+    },
+    "onb.setup.footnote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This only changes wording and suggestions. Every feature works for everyone."
+          }
+        }
+      }
+    },
+    "onb.setup.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One tap. We'll set up your labels and suggest the right plan."
+          }
+        }
+      }
+    },
+    "onb.setup.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who's taking the photos?"
+          }
+        }
+      }
+    },
+    "onb.stepOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$d of %2$d"
+          }
+        }
+      }
+    },
+    "onb.welcome.heroA11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A guest photographing the living room at check-in. The photo is sealed with the time and place."
+          }
+        }
+      }
+    },
+    "onb.welcome.point1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time, place and device on every photo"
+          }
+        }
+      }
+    },
+    "onb.welcome.point2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected against AI-edited claims"
+          }
+        }
+      }
+    },
+    "onb.welcome.point3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready for host guarantees & insurance claims"
+          }
+        }
+      }
+    },
+    "onb.welcome.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos with the time, the place and a seal that shows nothing was changed."
+          }
+        }
+      }
+    },
+    "onb.welcome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proof before & after every stay"
+          }
+        }
+      }
+    },
+    "paywall.reason.export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first proof is sealed. Choose a plan to save it, export it and keep documenting."
+          }
+        }
+      }
+    },
+    "paywall.reason.newProperty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a plan to add your properties."
+          }
+        }
+      }
+    },
+    "paywall.reason.secondPhoto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free photo is sealed. Choose a plan to document every room."
+          }
+        }
+      }
+    },
+    "paywall.startTrial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start %d-day free trial"
+          }
+        }
+      }
+    },
+    "paywall.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proof before & after every stay."
+          }
+        }
+      }
+    },
+    "paywall.suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested"
+          }
+        }
+      }
+    },
+    "paywall.trialBadge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d days free"
+          }
+        }
+      }
+    },
+    "paywall.trialThen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then %@. Cancel anytime in Settings."
+          }
+        }
+      }
+    },
+    "role.pick.guest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest / tenant"
+          }
+        }
+      }
+    },
+    "role.pick.guest.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I want my deposit back"
+          }
+        }
+      }
+    },
+    "role.pick.manager": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-property manager"
+          }
+        }
+      }
+    },
+    "role.pick.manager.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I look after 5 or more units"
+          }
+        }
+      }
+    },
+    "role.pick.owner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1–2 properties"
+          }
+        }
+      }
+    },
+    "role.pick.owner.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I host or rent out my own place"
+          }
+        }
+      }
     }
   }
 }

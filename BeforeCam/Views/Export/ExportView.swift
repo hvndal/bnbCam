@@ -4,7 +4,9 @@ import SwiftUI
 struct ExportView: View {
     let stay: Stay
 
+    @EnvironmentObject private var store: SubscriptionStore
     @AppStorage("burnInTime") private var burnInTime = true
+    @State private var showingPaywall = false
     @AppStorage("inspectorName") private var savedInspectorName = ""
     @State private var options = ExportOptions()
     @State private var building = false
@@ -105,6 +107,7 @@ struct ExportView: View {
                 Button(action: build) {
                     HStack {
                         if building { ProgressView().tint(.white) }
+                        if store.plan == nil { Image(systemName: "lock.fill") }
                         Text(verbatim: L("export.create.gmail"))
                     }
                 }
@@ -131,6 +134,9 @@ struct ExportView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView(reason: .export).environmentObject(store)
         }
         .navigationTitle(L("export.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -225,6 +231,11 @@ struct ExportView: View {
 
     private func build() {
         Haptics.tap()
+        // Exporting is where the free first proof meets the plans (with the 7-day trial).
+        guard store.plan != nil else {
+            showingPaywall = true
+            return
+        }
         building = true
         output = nil
         Task { @MainActor in

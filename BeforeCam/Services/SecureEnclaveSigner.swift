@@ -62,6 +62,14 @@ enum SecureEnclaveSigner {
         )
     }
 
+    /// Loads (or creates) the signing key ahead of the first photo so sealing is instant.
+    /// Used as the launch readiness check. Returns true when the key is ready, and whether it is hardware backed.
+    @discardableResult
+    static func warmUp() -> (ready: Bool, hardwareBacked: Bool) {
+        guard let key = resolveKey() else { return (false, false) }
+        return (true, key.hardwareBacked)
+    }
+
     /// Signs arbitrary canonical payload data with the device's persistent signing key.
     static func sign(_ payload: Data) -> SignatureBundle? {
         signCanonical { _, _ in payload }

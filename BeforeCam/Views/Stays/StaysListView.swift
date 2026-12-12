@@ -96,7 +96,7 @@ struct StaysListView: View {
                 }
                 .environmentObject(store)
             }
-            .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
+            .sheet(isPresented: $showingPaywall) { PaywallView(reason: .newProperty).environmentObject(store) }
             .fullScreenCover(isPresented: $showingPreviewCamera, onDismiss: {
                 quickCameraStay = nil
                 quickCameraPhase = .checkIn
@@ -357,18 +357,23 @@ private struct EmptyStaysView: View {
 
     var body: some View {
         VStack(spacing: BC.Space.md) {
-            IllustrationStage(imageName: "IllustrationCapture", size: 210)
-                .padding(.top, BC.Space.sm)
+            // Same panel as the App Store screenshots: cobalt-to-navy, white headline, sealed illustration.
+            VStack(spacing: BC.Space.md) {
+                Image("WelcomeArt")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 190)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
+                    .overlay(alignment: .topTrailing) { SealedBadge().padding(10) }
+                    .accessibilityHidden(true)
 
-            Text(verbatim: L("stays.empty.title"))
-                .font(.title2.bold())
-                .foregroundStyle(BC.Color.labelPrimary)
-
-            Text(verbatim: L("stays.empty.body"))
-                .font(.subheadline)
-                .foregroundStyle(BC.Color.labelSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                StoreHeadline(title: L("stays.empty.title"), subtitle: L("stays.empty.body"))
+            }
+            .padding(BC.Space.md)
+            .padding(.bottom, BC.Space.xs)
+            .background(BC.Color.storeGradient, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+            .padding(.top, BC.Space.sm)
 
             VStack(spacing: BC.Space.sm) {
                 Button(action: onNew) {
