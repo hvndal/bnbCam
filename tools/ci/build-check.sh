@@ -37,6 +37,9 @@ xcodebuild test \
   -scheme BeforeCam \
   -destination "id=$UDID" \
   -derivedDataPath build/DerivedData \
+  -collect-test-diagnostics never \
+  -test-timeouts-enabled YES \
+  -default-test-execution-time-allowance 60 \
   CODE_SIGNING_ALLOWED=NO \
   > build/logs/build.log 2>&1
 xcode_status=$?

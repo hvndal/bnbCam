@@ -7,7 +7,7 @@ A BeforeCam bizonyítékrögzítő kamerává teszi az iPhone-odat minden száll
 • A teljes tartózkodás idővonala, incidensekkel együtt
 • Előtte–utána összehasonlítás egymás mellett
 • Bizonyíték exportálása egy koppintással: PDF-jelentés, fotónkénti napló, Gmail-piszkozat, Fájlok, Google Drive vagy Dropbox
-• Sablonok Airbnb-, Booking.com- és Vrbo-igényekhez és kaucióvitákhoz
+• Sablonok rövid távú szálláskiadás kárigényeihez és kaucióvitákhoz
 
 Alapból privát: nincs fiók, nincs felhő. A fotóid az iPhone-odon maradnak, amíg meg nem osztod őket.
 

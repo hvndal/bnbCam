@@ -305,16 +305,16 @@ enum ReportBuilder {
                             options: options,
                             width: width,
                             margin: margin,
-                            y: &y,
+                            currentY: { y }, advance: { y += $0 },
                             ensure: ensure
                         )
                     }
                     for extra in befores.dropFirst(pairCount) + afters.dropFirst(pairCount) {
-                        drawSingleCapture(extra, options: options, inspection: inspections[extra.id], width: width, margin: margin, y: &y, ensure: ensure, text: text)
+                        drawSingleCapture(extra, options: options, inspection: inspections[extra.id], width: width, margin: margin, currentY: { y }, advance: { y += $0 }, ensure: ensure, text: text)
                     }
                 } else {
                     for cap in roomCaptures {
-                        drawSingleCapture(cap, options: options, inspection: inspections[cap.id], width: width, margin: margin, y: &y, ensure: ensure, text: text)
+                        drawSingleCapture(cap, options: options, inspection: inspections[cap.id], width: width, margin: margin, currentY: { y }, advance: { y += $0 }, ensure: ensure, text: text)
                     }
                 }
             }
@@ -323,7 +323,7 @@ enum ReportBuilder {
                 ensure(60)
                 text("Additional Captures", font: .systemFont(ofSize: 14, weight: .bold), spacing: 8)
                 for cap in orphanCaptures {
-                    drawSingleCapture(cap, options: options, inspection: inspections[cap.id], width: width, margin: margin, y: &y, ensure: ensure, text: text)
+                    drawSingleCapture(cap, options: options, inspection: inspections[cap.id], width: width, margin: margin, currentY: { y }, advance: { y += $0 }, ensure: ensure, text: text)
                 }
             }
 
@@ -358,7 +358,8 @@ enum ReportBuilder {
         options: ExportOptions,
         width: CGFloat,
         margin: CGFloat,
-        y: inout CGFloat,
+        currentY: () -> CGFloat,
+        advance: (CGFloat) -> Void,
         ensure: (CGFloat) -> Void
     ) {
         let gap: CGFloat = 12
@@ -366,6 +367,8 @@ enum ReportBuilder {
         let imgH: CGFloat = 185
         let captionH: CGFloat = 52
         ensure(imgH + captionH + 10)
+        // Read the cursor only after `ensure`, which may have started a new page.
+        let y = currentY()
 
         let pairs: [(Capture, CGRect)] = [
             (before, CGRect(x: margin, y: y, width: colW, height: imgH)),
@@ -408,7 +411,7 @@ enum ReportBuilder {
             )
         }
 
-        y += imgH + captionH + 10
+        advance(imgH + captionH + 10)
     }
 
     private static func drawSingleCapture(
@@ -417,7 +420,8 @@ enum ReportBuilder {
         inspection: ForensicImagePackager.InspectionResult?,
         width: CGFloat,
         margin: CGFloat,
-        y: inout CGFloat,
+        currentY: () -> CGFloat,
+        advance: (CGFloat) -> Void,
         ensure: (CGFloat) -> Void,
         text: (String, UIFont, UIColor, CGFloat) -> CGFloat
     ) {
@@ -426,7 +430,7 @@ enum ReportBuilder {
         ensure(imageHeight + 70)
         if let image {
             let imageWidth = min(width, imageHeight * image.size.width / max(image.size.height, 1))
-            let rect = CGRect(x: margin, y: y, width: imageWidth, height: imageHeight)
+            let rect = CGRect(x: margin, y: currentY(), width: imageWidth, height: imageHeight)
             image.draw(in: rect)
             let alreadyStamped = (capture.kind == .photo) && (inspection?.hasVisualStamp ?? false)
             if options.burnInStamp && !alreadyStamped { drawStamp(for: capture, in: rect) }
@@ -434,7 +438,7 @@ enum ReportBuilder {
                 let badge = UIImage(systemName: "play.circle.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
                 badge?.draw(in: CGRect(x: rect.midX - 24, y: rect.midY - 24, width: 48, height: 48))
             }
-            y += imageHeight + 6
+            advance(imageHeight + 6)
         }
 
         var lines: [String] = []

@@ -7,7 +7,7 @@ BeforeCam mengubah iPhone Anda menjadi kamera bukti untuk setiap menginap: hotel
 • Linimasa seluruh masa menginap, termasuk insiden
 • Perbandingan sebelum dan sesudah berdampingan
 • Ekspor bukti sekali ketuk: laporan PDF, log per foto, draf Gmail, File, Google Drive, atau Dropbox
-• Templat untuk klaim Airbnb, Booking.com, dan Vrbo serta sengketa deposit
+• Templat untuk klaim kerusakan sewa jangka pendek serta sengketa deposit
 
 Privat sejak awal: tanpa akun, tanpa cloud. Foto tetap di iPhone sampai Anda membagikannya.
 
