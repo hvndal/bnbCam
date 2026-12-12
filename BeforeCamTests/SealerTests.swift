@@ -1,4 +1,5 @@
 import CoreLocation
+import SwiftData
 import UIKit
 import XCTest
 @testable import BeforeCam
@@ -202,7 +203,11 @@ final class SealerTests: XCTestCase {
     }
 
     @MainActor
-    func testExecutivePDFReportRendersValidPDF() {
+    func testExecutivePDFReportRendersValidPDF() throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: Stay.self, Room.self, Capture.self, configurations: config)
+        let context = container.mainContext
+
         let stay = Stay(
             name: "Alfama Loft",
             type: .rental,
@@ -211,31 +216,37 @@ final class SealerTests: XCTestCase {
             checkIn: Date().addingTimeInterval(-86_400 * 3),
             checkOut: Date()
         )
+        context.insert(stay)
+
         let core = Room(template: .kitchen, order: 0)
+        context.insert(core)
         core.stay = stay
+
         let other = Room(template: .keys, order: 1)
+        context.insert(other)
         other.stay = stay
-        stay.rooms = [core, other]
 
         let c1 = Capture(phase: .checkIn, kind: .photo)
+        c1.fileName = "test-checkin.jpg"
+        c1.fileHash = String(repeating: "a", count: 64)
+        c1.sequence = 1
+        c1.previousSeal = Sealer.genesis
+        context.insert(c1)
         c1.stay = stay
         c1.room = core
-        c1.sequence = 1
-        c1.fileHash = String(repeating: "a", count: 64)
-        c1.previousSeal = Sealer.genesis
         c1.seal = Sealer.seal(previous: Sealer.genesis, metadata: Sealer.metadata(for: c1, stayID: stay.id), fileHash: c1.fileHash)
 
         let c2 = Capture(phase: .checkOut, kind: .photo)
-        c2.stay = stay
-        c2.room = other
+        c2.fileName = "test-checkout.jpg"
+        c2.fileHash = String(repeating: "b", count: 64)
         c2.sequence = 2
+        c2.previousSeal = c1.seal
         c2.newDamage = true
         c2.note = "Missing second key"
-        c2.fileHash = String(repeating: "b", count: 64)
-        c2.previousSeal = c1.seal
+        context.insert(c2)
+        c2.stay = stay
+        c2.room = other
         c2.seal = Sealer.seal(previous: c1.seal, metadata: Sealer.metadata(for: c2, stayID: stay.id), fileHash: c2.fileHash)
-
-        stay.captures = [c1, c2]
 
         var options = ExportOptions()
         options.inspectorName = "Mander Inspections"
