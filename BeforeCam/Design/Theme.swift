@@ -314,3 +314,39 @@ struct StatusPill: View {
         }
     }
 }
+
+/// Native iOS Settings–style squircle badge with centered white SF Symbol.
+struct SettingsIconBadge: View {
+    let symbol: String
+    var tint: Color = BC.Color.brand
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 29, height: 29)
+            .background(tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+    }
+}
+
+/// User-selectable color appearance mode (defaults to Automatic).
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case automatic, light, dark
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .automatic: "Automatic"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .automatic: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}

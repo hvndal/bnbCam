@@ -14,6 +14,7 @@ enum CaptureRecorder {
         var heading: CLHeading?
         var address: String? = nil
         var burnInStamp: Bool = true
+        var burnInLocation: Bool = true
     }
 
     enum PhotoSaveError: LocalizedError {
@@ -74,7 +75,8 @@ enum CaptureRecorder {
                 systemVersion: osVer,
                 appVersion: appVer,
                 previousSeal: prevSeal,
-                burnInStamp: context.burnInStamp
+                burnInStamp: context.burnInStamp,
+                burnInLocation: context.burnInLocation
             )
         )
 

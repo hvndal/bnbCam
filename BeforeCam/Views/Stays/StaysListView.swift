@@ -2,17 +2,43 @@ import SwiftData
 import SwiftUI
 
 struct StaysListView: View {
+    private enum StayRoute: Hashable {
+        case compare(Stay)
+        case export(Stay)
+    }
+
+    @Binding var path: NavigationPath
+
+    init(path: Binding<NavigationPath> = .constant(NavigationPath())) {
+        _path = path
+    }
+
     @Query(sort: \Stay.checkIn, order: .reverse) private var stays: [Stay]
+    @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var store: SubscriptionStore
     @EnvironmentObject private var languageManager: LanguageManager
+
+    @State private var searchText = ""
     @State private var showingNewStay = false
     @State private var showingPaywall = false
     @State private var showingPreviewCamera = false
     @State private var quickCameraStay: Stay?
+    @State private var quickCameraPhase: Phase = .checkIn
+    @State private var stayToDelete: Stay?
     @State private var revealed = false
 
+    private var filteredStays: [Stay] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return stays }
+        return stays.filter { stay in
+            stay.name.lowercased().contains(q)
+            || L(stay.type.labelKey).lowercased().contains(q)
+            || stay.rooms.contains { $0.displayName.lowercased().contains(q) }
+        }
+    }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: BC.Space.md) {
                     if let banner = latestSealBanner {
@@ -24,14 +50,19 @@ struct StaysListView: View {
                             onNew: { startNewStay() },
                             onCamera: {
                                 Haptics.tap()
+                                quickCameraStay = nil
+                                quickCameraPhase = .checkIn
                                 showingPreviewCamera = true
                             }
                         )
                         .softReveal(revealed, delay: 0.06, offsetY: 16)
+                    } else if filteredStays.isEmpty {
+                        ContentUnavailableView.search(text: searchText)
+                            .padding(.top, BC.Space.xl)
                     }
-                    section(L("stays.section.now"), stays.filter { $0.bucket() == .now })
-                    section(L("stays.section.upcoming"), stays.filter { $0.bucket() == .upcoming }.sorted { $0.checkIn < $1.checkIn })
-                    section(L("stays.section.past"), stays.filter { $0.bucket() == .past })
+                    section(L("stays.section.now"), filteredStays.filter { $0.bucket() == .now })
+                    section(L("stays.section.upcoming"), filteredStays.filter { $0.bucket() == .upcoming }.sorted { $0.checkIn < $1.checkIn })
+                    section(L("stays.section.past"), filteredStays.filter { $0.bucket() == .past })
                 }
                 .padding(.horizontal, BC.Space.md)
                 .padding(.top, BC.Space.xs)
@@ -39,6 +70,7 @@ struct StaysListView: View {
             }
             .background(BC.Color.bgPrimary)
             .navigationTitle(L("tab.stays"))
+            .searchable(text: $searchText, prompt: Text(verbatim: "Search stays or areas"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { startNewStay() } label: {
@@ -59,6 +91,7 @@ struct StaysListView: View {
                 NewStaySheet { created in
                     if created.scope == .specificArea {
                         quickCameraStay = created
+                        quickCameraPhase = .checkIn
                     }
                 }
                 .environmentObject(store)
@@ -66,12 +99,33 @@ struct StaysListView: View {
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
             .fullScreenCover(isPresented: $showingPreviewCamera, onDismiss: {
                 quickCameraStay = nil
+                quickCameraPhase = .checkIn
             }) {
                 let targetStay = quickCameraStay ?? stays.first
-                CaptureView(stay: targetStay, phase: .checkIn, startRoom: targetStay?.orderedRooms.first)
+                CaptureView(stay: targetStay, phase: quickCameraPhase, startRoom: targetStay?.orderedRooms.first)
                     .environmentObject(store)
             }
             .navigationDestination(for: Stay.self) { StayDetailView(stay: $0) }
+            .navigationDestination(for: StayRoute.self) { route in
+                switch route {
+                case .compare(let stay): CompareView(stay: stay)
+                case .export(let stay): ExportView(stay: stay)
+                }
+            }
+            .confirmationDialog(
+                L("stay.delete"),
+                isPresented: Binding(get: { stayToDelete != nil }, set: { if !$0 { stayToDelete = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(L("stay.delete"), role: .destructive) {
+                    if let target = stayToDelete {
+                        deleteStay(target)
+                    }
+                    stayToDelete = nil
+                }
+            } message: {
+                Text(verbatim: L("stay.delete.message"))
+            }
             .onAppear { revealed = true }
         }
     }
@@ -82,6 +136,14 @@ struct StaysListView: View {
         if store.plan == nil { showingPaywall = true } else { showingNewStay = true }
     }
 
+    private func deleteStay(_ stay: Stay) {
+        ReminderScheduler.cancel(for: stay.id)
+        for capture in stay.captures { EvidenceStore.shared.delete(fileName: capture.fileName) }
+        modelContext.delete(stay)
+        try? modelContext.save()
+        Haptics.warning()
+    }
+
     @ViewBuilder
     private func section(_ title: String, _ items: [Stay]) -> some View {
         if !items.isEmpty {
@@ -89,8 +151,30 @@ struct StaysListView: View {
                 .font(.title3.bold())
                 .padding(.top, BC.Space.xs)
             ForEach(items) { stay in
-                NavigationLink(value: stay) { StayCard(stay: stay) }
-                    .buttonStyle(.plain)
+                NavigationLink(value: stay) {
+                    StayCard(
+                        stay: stay,
+                        onLaunchCamera: { phase in
+                            Haptics.tap()
+                            quickCameraStay = stay
+                            quickCameraPhase = phase
+                            showingPreviewCamera = true
+                        },
+                        onCompare: {
+                            Haptics.tap()
+                            path.append(StayRoute.compare(stay))
+                        },
+                        onExport: {
+                            Haptics.tap()
+                            path.append(StayRoute.export(stay))
+                        },
+                        onDelete: {
+                            Haptics.warning()
+                            stayToDelete = stay
+                        }
+                    )
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -132,45 +216,108 @@ struct StaysListView: View {
 
 struct StayCard: View {
     let stay: Stay
+    var onLaunchCamera: ((Phase) -> Void)? = nil
+    var onCompare: (() -> Void)? = nil
+    var onExport: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
+
+    private var nights: Int {
+        let cal = Calendar.current
+        return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: stay.checkIn), to: cal.startOfDay(for: stay.checkOut)).day ?? 0)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
+            ZStack(alignment: .top) {
                 cover
                     .frame(height: 158)
                     .frame(maxWidth: .infinity)
                     .clipped()
-                HStack(spacing: 6) {
-                    Label(L(stay.type.labelKey), systemImage: stay.type.symbol)
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 6)
-                        .glassCard(radius: 14)
 
-                    if stay.scope == .specificArea {
-                        Label("Specific Area", systemImage: "scope")
+                HStack(alignment: .top) {
+                    HStack(spacing: 6) {
+                        Label(L(stay.type.labelKey), systemImage: stay.type.symbol)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(BC.Color.brand)
-                            .padding(.horizontal, 10)
+                            .padding(.horizontal, 11)
                             .padding(.vertical, 6)
                             .glassCard(radius: 14)
+
+                        if stay.scope == .specificArea {
+                            Label("Specific Area", systemImage: "scope")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(BC.Color.brand)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .glassCard(radius: 14)
+                        }
+                    }
+
+                    Spacer()
+
+                    if onLaunchCamera != nil {
+                        Menu {
+                            Button {
+                                onLaunchCamera?(.checkIn)
+                            } label: {
+                                Label("Check-in Camera", systemImage: "camera.fill")
+                            }
+                            Button {
+                                onLaunchCamera?(.checkOut)
+                            } label: {
+                                Label("Check-out Camera", systemImage: "checkmark.circle")
+                            }
+                            Button {
+                                onCompare?()
+                            } label: {
+                                Label(L("compare.title"), systemImage: "rectangle.split.2x1")
+                            }
+                            Button {
+                                onExport?()
+                            } label: {
+                                Label(L("export.title"), systemImage: "square.and.arrow.up")
+                            }
+                            Divider()
+                            Button(role: .destructive) {
+                                onDelete?()
+                            } label: {
+                                Label(L("stay.delete"), systemImage: "trash")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(BC.Color.labelPrimary)
+                                .frame(width: 32, height: 32)
+                                .glassCard(radius: 16)
+                        }
                     }
                 }
                 .padding(BC.Space.sm)
             }
+
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: stay.name)
                     .font(.headline)
                     .foregroundStyle(BC.Color.labelPrimary)
-                Label(Formatters.dateRange(stay.checkIn, stay.checkOut), systemImage: "calendar")
-                    .font(.footnote)
-                    .foregroundStyle(BC.Color.labelSecondary)
+                HStack(spacing: 5) {
+                    Image(systemName: "calendar")
+                    Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
+                    if nights > 0 {
+                        Text(verbatim: "· \(nights) night\(nights == 1 ? "" : "s")")
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(BC.Color.labelSecondary)
+
                 HStack(spacing: 6) {
                     if stay.capturedRoomCount(for: .checkIn) > 0 {
                         StatusPill(verbatim: L("seal.sealed"), systemImage: "checkmark.shield.fill", tone: .sealed)
                     }
                     StatusPill(verbatim: L(stay.role.labelKey), systemImage: "person", tone: .neutral)
-                    StatusPill(verbatim: String(stay.captures.count), systemImage: "photo", tone: .neutral)
+                    StatusPill(
+                        verbatim: "\(stay.captures.count) photo\(stay.captures.count == 1 ? "" : "s")",
+                        systemImage: "photo",
+                        tone: .neutral
+                    )
                     if let days = stay.claimWindowDaysRemaining() {
                         StatusPill(verbatim: "\(days)d claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
                     }

@@ -18,46 +18,115 @@ struct EvidenceDetailView: View {
     @State private var savedToPhotos = false
     @State private var saveError: String?
 
+    private var shortHash: String {
+        guard capture.fileHash.count > 14 else { return capture.fileHash }
+        return "\(capture.fileHash.prefix(6))…\(capture.fileHash.suffix(6))"
+    }
+
     var body: some View {
         List {
             Section {
-                media
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                VStack(spacing: BC.Space.sm) {
+                    media
+
+                    // Side-by-side prominent quick actions right below preview (matching Figma 07)
+                    HStack(spacing: BC.Space.sm) {
+                        Button {
+                            Task { await saveToPhotosLibrary() }
+                        } label: {
+                            HStack(spacing: 6) {
+                                if savingToPhotos {
+                                    ProgressView().scaleEffect(0.85)
+                                } else {
+                                    Image(systemName: savedToPhotos ? "checkmark.circle.fill" : "square.and.arrow.down")
+                                }
+                                Text(verbatim: savedToPhotos ? "Saved to Photos ✓" : "Save to Photos")
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(savedToPhotos ? .white : BC.Color.labelPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(savedToPhotos ? BC.Color.sealed : BC.Color.bgSecondary, in: Capsule())
+                            .overlay(Capsule().stroke(savedToPhotos ? Color.clear : BC.Color.separator, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(savingToPhotos)
+
+                        ShareLink(item: capture.fileURL) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "square.and.arrow.up")
+                                Text(verbatim: "Share Original")
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(BC.Color.brandGradient, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowBackground(Color.clear)
             }
 
+            // Soft Emerald Seal Banner Card matching Figma 07-photo-details.jpg
             Section {
-                HStack {
-                    statusPill
-                    Spacer()
-                    if !capture.imported {
-                        Button(L("seal.verify")) {
-                            Haptics.tap()
-                            check = Sealer.verify(capture)
-                            if capture.kind == .photo {
-                                inspection = ForensicImagePackager.inspect(fileURL: capture.fileURL)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: BC.Space.sm) {
+                        Image(systemName: capture.imported ? "photo.badge.plus" : "checkmark.shield.fill")
+                            .font(.title2)
+                            .foregroundStyle(capture.imported ? BC.Color.warning : BC.Color.sealed)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: capture.imported ? L("seal.imported") : L("seal.sealedOnDevice"))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(capture.imported ? BC.Color.warning : BC.Color.sealed)
+                            if !capture.imported {
+                                Text(verbatim: "SHA-256 · \(shortHash)")
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(BC.Color.labelSecondary)
                             }
                         }
-                        .font(.subheadline.weight(.semibold))
+
+                        Spacer(minLength: 4)
+
+                        if !capture.imported {
+                            Button {
+                                Haptics.tap()
+                                check = Sealer.verify(capture)
+                                if capture.kind == .photo {
+                                    inspection = ForensicImagePackager.inspect(fileURL: capture.fileURL)
+                                }
+                            } label: {
+                                Text(verbatim: L("seal.verify"))
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(BC.Color.sealed, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                }
-                if let check { checkResult(check) }
-                if let inspection, let proof = inspection.proof {
-                    HStack(spacing: 8) {
-                        Image(systemName: inspection.signatureValid ? "cpu.fill" : "exclamationmark.shield.fill")
-                            .foregroundStyle(inspection.signatureValid ? BC.Color.sealed : BC.Color.danger)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: inspection.signatureValid
-                                 ? (proof.hardwareBackedKey ? "Secure Enclave ECDSA P-256 · Verified" : "Device ECDSA P-256 · Verified")
-                                 : "Embedded Signature Invalid")
-                                .font(.footnote.weight(.semibold))
+
+                    if let check { checkResult(check) }
+
+                    if let inspection, let proof = inspection.proof {
+                        HStack(spacing: 6) {
+                            Image(systemName: inspection.signatureValid ? "cpu.fill" : "exclamationmark.shield.fill")
+                                .font(.caption)
                                 .foregroundStyle(inspection.signatureValid ? BC.Color.sealed : BC.Color.danger)
-                            Text(verbatim: "EXIF + IPTC + GPS embedded inside image file")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                            Text(verbatim: inspection.signatureValid
+                                 ? (proof.hardwareBackedKey
+                                    ? "Secure Enclave ECDSA P-256 · EXIF + IPTC + GPS Verified"
+                                    : "Device ECDSA P-256 · EXIF + IPTC + GPS Verified")
+                                 : "Embedded Signature Invalid")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(BC.Color.labelSecondary)
                         }
                     }
                 }
+                .padding(.vertical, 4)
+                .listRowBackground(capture.imported ? BC.Color.warningSoft : BC.Color.sealedSoft)
             }
             .sensoryFeedback(trigger: check) { _, result in
                 guard let result else { return nil }
@@ -65,40 +134,49 @@ struct EvidenceDetailView: View {
             }
 
             Section(L("evidence.details")) {
-                row(L("meta.captured"), value: Formatters.stamp(capture.capturedAt, timeZoneID: capture.timeZoneID))
-                row("Uptime", value: String(format: "%.3f s", locale: Locale(identifier: "en_US_POSIX"), capture.systemUptime))
+                detailRow(L("meta.captured"), symbol: "clock", value: Formatters.stamp(capture.capturedAt, timeZoneID: capture.timeZoneID))
+                detailRow("Uptime", symbol: "timelapse", value: String(format: "%.3f s", locale: Locale(identifier: "en_US_POSIX"), capture.systemUptime))
                 if let room = capture.room {
-                    row(L("evidence.room"), value: room.displayName)
+                    detailRow(L("evidence.room"), symbol: room.symbol, value: room.displayName)
                 }
-                LabeledContent(L("evidence.phase")) { Text(verbatim: L(capture.phase.labelKey)) }
+                detailRow(L("evidence.phase"), symbol: "tag", value: L(capture.phase.labelKey))
                 if let addr = inspection?.proof?.address, !addr.isEmpty {
-                    row("Address", value: addr)
+                    detailRow("Address", symbol: "mappin.and.ellipse", value: addr)
                 }
                 if let lat = capture.latitude, let lon = capture.longitude {
-                    row(L("meta.location"), value: Formatters.coordinateDMS(lat, lon)
-                        + (capture.horizontalAccuracy.map { String(format: " ±%.0f m", locale: Locale(identifier: "en_US_POSIX"), $0) } ?? ""))
+                    detailRow(
+                        L("meta.location"),
+                        symbol: "location",
+                        value: Formatters.coordinateDMS(lat, lon)
+                            + (capture.horizontalAccuracy.map { String(format: " ±%.0f m", locale: Locale(identifier: "en_US_POSIX"), $0) } ?? "")
+                    )
                 } else {
-                    LabeledContent(L("meta.location")) { Text(verbatim: L("evidence.noLocation")).foregroundStyle(.secondary) }
+                    detailRow(L("meta.location"), symbol: "location.slash", value: L("evidence.noLocation"), secondary: true)
                 }
                 if let alt = capture.altitude {
-                    row("Altitude", value: String(format: "%.1f m", locale: Locale(identifier: "en_US_POSIX"), alt))
+                    detailRow("Altitude", symbol: "mountain.2", value: String(format: "%.1f m", locale: Locale(identifier: "en_US_POSIX"), alt))
                 }
                 if let heading = capture.heading {
-                    row(L("meta.heading"), value: Formatters.heading(heading))
+                    detailRow(L("meta.heading"), symbol: "safari", value: Formatters.heading(heading))
                 }
-                row(L("meta.device"), value: "\(inspection?.proof?.deviceMarketingName ?? capture.deviceModel) (\(capture.deviceModel)) · \(capture.systemVersion)")
+                detailRow(
+                    L("meta.device"),
+                    symbol: "iphone",
+                    value: "\(inspection?.proof?.deviceMarketingName ?? capture.deviceModel) (\(capture.deviceModel)) · \(capture.systemVersion)"
+                )
                 if let optics = inspection?.optics, !optics.conciseLine.isEmpty {
-                    row("Camera Optics", value: optics.conciseLine)
+                    detailRow("Camera Optics", symbol: "camera.aperture", value: optics.conciseLine)
                 }
                 if let lens = inspection?.optics.lensModel, !lens.isEmpty {
-                    row("Lens", value: lens)
+                    detailRow("Lens", symbol: "camera.filters", value: lens)
                 }
                 if !capture.imported {
-                    row(L("evidence.sequence"), value: "#\(capture.sequence)")
+                    detailRow(L("evidence.sequence"), symbol: "number", value: "#\(capture.sequence)")
                 }
                 if let rawHash = inspection?.proof?.rawSensorSHA256 {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: "Raw Sensor SHA-256").font(.subheadline)
+                        Label("Raw Sensor SHA-256", systemImage: "cpu")
+                            .font(.subheadline)
                         Text(verbatim: rawHash)
                             .font(.caption.monospaced())
                             .foregroundStyle(.secondary)
@@ -106,7 +184,8 @@ struct EvidenceDetailView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: L("meta.hash")).font(.subheadline)
+                    Label(L("meta.hash"), systemImage: "number.square")
+                        .font(.subheadline)
                     Text(verbatim: capture.fileHash)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -114,7 +193,8 @@ struct EvidenceDetailView: View {
                 }
                 if !capture.imported {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: L("report.chain")).font(.subheadline)
+                        Label(L("report.chain"), systemImage: "link")
+                            .font(.subheadline)
                         Text(verbatim: capture.seal)
                             .font(.caption.monospaced())
                             .foregroundStyle(.secondary)
@@ -147,22 +227,7 @@ struct EvidenceDetailView: View {
         .navigationTitle(capture.room?.displayName ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    Task { await saveToPhotosLibrary() }
-                } label: {
-                    if savingToPhotos {
-                        ProgressView().scaleEffect(0.8)
-                    } else if savedToPhotos {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(BC.Color.sealed)
-                    } else {
-                        Image(systemName: "square.and.arrow.down")
-                    }
-                }
-                .disabled(savingToPhotos)
-                .accessibilityLabel(Text(verbatim: "Save to Photos"))
-
+            ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: capture.fileURL) {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -201,32 +266,39 @@ struct EvidenceDetailView: View {
         }
     }
 
-    private var statusPill: some View {
-        Group {
-            if capture.imported {
-                StatusPill(verbatim: L("seal.imported"), systemImage: "photo.badge.plus", tone: .neutral)
-            } else {
-                StatusPill(verbatim: L("seal.sealedOnDevice"), systemImage: "checkmark.shield.fill", tone: .sealed)
-            }
-        }
-    }
-
     @ViewBuilder private func checkResult(_ check: SealCheck) -> some View {
         switch check {
         case .valid:
-            Label(L("seal.verified"), systemImage: "checkmark.seal.fill").foregroundStyle(BC.Color.sealed)
+            Label(L("seal.verified"), systemImage: "checkmark.seal.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BC.Color.sealed)
         case .fileChanged:
-            Label(L("seal.fileChanged"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(BC.Color.danger)
+            Label(L("seal.fileChanged"), systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BC.Color.danger)
         case .fileMissing:
-            Label(L("seal.fileMissing"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(BC.Color.danger)
+            Label(L("seal.fileMissing"), systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BC.Color.danger)
         case .chainBroken, .notSealed:
-            Label(L("seal.broken"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(BC.Color.danger)
+            Label(L("seal.broken"), systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(BC.Color.danger)
         }
     }
 
-    private func row(_ title: String, value: String) -> some View {
-        LabeledContent(title) {
-            Text(verbatim: value).multilineTextAlignment(.trailing)
+    private func detailRow(_ title: String, symbol: String, value: String, secondary: Bool = false) -> some View {
+        LabeledContent {
+            Text(verbatim: value)
+                .foregroundStyle(secondary ? .secondary : .primary)
+                .multilineTextAlignment(.trailing)
+        } label: {
+            Label {
+                Text(verbatim: title)
+            } icon: {
+                Image(systemName: symbol)
+                    .foregroundStyle(BC.Color.labelSecondary)
+            }
         }
     }
 
@@ -259,7 +331,7 @@ struct EvidenceDetailView: View {
                 savedToPhotos = true
             }
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2.2))
+                try? await Task.sleep(for: .seconds(2.4))
                 withAnimation { savedToPhotos = false }
             }
         } catch {

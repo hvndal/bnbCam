@@ -136,6 +136,7 @@ enum ForensicImagePackager {
         let appVersion: String
         let previousSeal: String
         let burnInStamp: Bool
+        var burnInLocation: Bool = true
     }
 
     struct PackagedResult {
@@ -322,21 +323,25 @@ enum ForensicImagePackager {
             let timeLine = "\(localStamp)  |  UTC \(proof.capturedAtUTC)  |  UP \(uptimeStr)"
 
             var placeParts: [String] = []
-            if let addr = proof.address, !addr.isEmpty {
-                placeParts.append(addr)
-            }
-            if let lat = proof.latitude, let lon = proof.longitude {
-                var coord = Formatters.coordinateDMS(lat, lon)
-                if let acc = proof.horizontalAccuracyMeters {
-                    coord += String(format: " (±%.0fm)", locale: Locale(identifier: "en_US_POSIX"), acc)
+            if input.burnInLocation {
+                if let addr = proof.address, !addr.isEmpty {
+                    placeParts.append(addr)
                 }
-                placeParts.append(coord)
-            }
-            if let alt = proof.altitudeMeters {
-                placeParts.append(String(format: "ALT %.0fm", locale: Locale(identifier: "en_US_POSIX"), alt))
-            }
-            if let hdg = proof.headingDegrees {
-                placeParts.append("HDG \(Formatters.heading(hdg))")
+                if let lat = proof.latitude, let lon = proof.longitude {
+                    var coord = Formatters.coordinateDMS(lat, lon)
+                    if let acc = proof.horizontalAccuracyMeters {
+                        coord += String(format: " (±%.0fm)", locale: Locale(identifier: "en_US_POSIX"), acc)
+                    }
+                    placeParts.append(coord)
+                }
+                if let alt = proof.altitudeMeters {
+                    placeParts.append(String(format: "ALT %.0fm", locale: Locale(identifier: "en_US_POSIX"), alt))
+                }
+                if let hdg = proof.headingDegrees {
+                    placeParts.append("HDG \(Formatters.heading(hdg))")
+                }
+            } else {
+                placeParts.append("LOCATION BURN-IN OFF")
             }
             let placeLine = placeParts.isEmpty ? "LOCATION NOT RECORDED" : placeParts.joined(separator: "  ·  ")
 

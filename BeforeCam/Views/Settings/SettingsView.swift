@@ -1,8 +1,16 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Binding var path: NavigationPath
+
+    init(path: Binding<NavigationPath> = .constant(NavigationPath())) {
+        _path = path
+    }
+
     @Environment(\.openURL) private var openURL
+    @AppStorage("appAppearance") private var appearanceRaw = AppAppearance.automatic.rawValue
     @AppStorage("burnInTime") private var burnInTime = true
+    @AppStorage("burnInLocation") private var burnInLocation = true
     @AppStorage(CaptureRecorder.autoSaveKey) private var autoSaveToPhotos = false
     @AppStorage(ReminderScheduler.storageKey) private var remindersEnabled = false
     @AppStorage("inspectorName") private var inspectorName = ""
@@ -12,18 +20,22 @@ struct SettingsView: View {
     @EnvironmentObject private var languageManager: LanguageManager
     @State private var showingPaywall = false
     @State private var showingLanguageDropdown = false
-    @State private var templateCategory: RoomCategory = .core
     @State private var restoring = false
 
+    private var selectedTemplateCount: Int {
+        RoomTemplateSettings.decode(roomTemplatesRaw).count
+    }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Form {
+                // GENERAL
                 Section {
                     Button {
                         Haptics.selection()
                         showingLanguageDropdown = true
                     } label: {
-                        LabeledContent(L("settings.language")) {
+                        LabeledContent {
                             HStack(spacing: 6) {
                                 Text(verbatim: languageManager.currentLanguage.flag)
                                 Text(verbatim: languageManager.currentLanguage.nativeName)
@@ -32,27 +44,61 @@ struct SettingsView: View {
                                     .foregroundStyle(BC.Color.brand)
                             }
                             .foregroundStyle(.secondary)
+                        } label: {
+                            Label {
+                                Text(verbatim: L("settings.language"))
+                            } icon: {
+                                SettingsIconBadge(symbol: "globe", tint: BC.Color.brand)
+                            }
                         }
                     }
                     .foregroundStyle(.primary)
+
+                    Picker(selection: $appearanceRaw) {
+                        ForEach(AppAppearance.allCases) { mode in
+                            Text(verbatim: mode.title).tag(mode.rawValue)
+                        }
+                    } label: {
+                        Label {
+                            Text(verbatim: "Appearance")
+                        } icon: {
+                            SettingsIconBadge(symbol: "sparkles", tint: BC.Color.brand)
+                        }
+                    }
+                    .onChange(of: appearanceRaw) { _, _ in Haptics.selection() }
                 } footer: {
                     Text(verbatim: L("settings.language.footer"))
                 }
 
+                // SUBSCRIPTION
                 Section(L("settings.subscription")) {
                     Button {
                         Haptics.tap()
                         showingPaywall = true
                     } label: {
-                        LabeledContent(L("paywall.current")) {
+                        LabeledContent {
                             Text(verbatim: store.plan?.title ?? "–")
                                 .foregroundStyle(store.plan == nil ? BC.Color.labelSecondary : BC.Color.sealed)
+                        } label: {
+                            Label {
+                                Text(verbatim: L("paywall.current"))
+                            } icon: {
+                                SettingsIconBadge(symbol: "crown.fill", tint: BC.Color.brand)
+                            }
                         }
                     }
                     .foregroundStyle(.primary)
 
                     if store.plan != nil, let manage = AppLinks.manageSubscriptions {
-                        Button(L("settings.manage")) { openURL(manage) }
+                        Button {
+                            openURL(manage)
+                        } label: {
+                            Label {
+                                Text(verbatim: L("settings.manage"))
+                            } icon: {
+                                SettingsIconBadge(symbol: "creditcard.fill", tint: BC.Color.brand)
+                            }
+                        }
                     }
 
                     Button {
@@ -68,7 +114,11 @@ struct SettingsView: View {
                         }
                     } label: {
                         HStack {
-                            Text(verbatim: L("paywall.restore"))
+                            Label {
+                                Text(verbatim: L("paywall.restore"))
+                            } icon: {
+                                SettingsIconBadge(symbol: "arrow.clockwise", tint: BC.Color.sealed)
+                            }
                             if restoring {
                                 Spacer()
                                 ProgressView()
@@ -78,62 +128,112 @@ struct SettingsView: View {
                     .disabled(restoring)
                 }
 
+                // CAPTURE
                 Section {
-                    Toggle(L("settings.burnInTime"), isOn: $burnInTime)
-                        .onChange(of: burnInTime) { _, _ in Haptics.selection() }
+                    Toggle(isOn: $burnInTime) {
+                        Label {
+                            Text(verbatim: L("settings.burnInTime"))
+                        } icon: {
+                            SettingsIconBadge(symbol: "clock.fill", tint: BC.Color.brand)
+                        }
+                    }
+                    .onChange(of: burnInTime) { _, _ in Haptics.selection() }
 
-                    Toggle("Auto-save sealed photos to Photos", isOn: $autoSaveToPhotos)
-                        .onChange(of: autoSaveToPhotos) { _, _ in Haptics.selection() }
+                    Toggle(isOn: $burnInLocation) {
+                        Label {
+                            Text(verbatim: "Burn-in location")
+                        } icon: {
+                            SettingsIconBadge(symbol: "location.fill", tint: BC.Color.brand)
+                        }
+                    }
+                    .onChange(of: burnInLocation) { _, _ in Haptics.selection() }
 
-                    Toggle("Check-in & check-out reminders", isOn: $remindersEnabled)
-                        .onChange(of: remindersEnabled) { _, _ in Haptics.selection() }
+                    Toggle(isOn: $autoSaveToPhotos) {
+                        Label {
+                            Text(verbatim: "Auto-save sealed photos to Photos")
+                        } icon: {
+                            SettingsIconBadge(symbol: "photo.on.rectangle.angled", tint: BC.Color.sealed)
+                        }
+                    }
+                    .onChange(of: autoSaveToPhotos) { _, _ in Haptics.selection() }
+
+                    Toggle(isOn: $remindersEnabled) {
+                        Label {
+                            Text(verbatim: "Check-in & check-out reminders")
+                        } icon: {
+                            SettingsIconBadge(symbol: "bell.badge.fill", tint: BC.Color.warning)
+                        }
+                    }
+                    .onChange(of: remindersEnabled) { _, _ in Haptics.selection() }
+
+                    NavigationLink {
+                        RoomTemplatesSettingsView(roomTemplatesRaw: $roomTemplatesRaw)
+                    } label: {
+                        LabeledContent {
+                            Text(verbatim: "\(selectedTemplateCount) selected")
+                                .foregroundStyle(.secondary)
+                        } label: {
+                            Label {
+                                Text(verbatim: L("settings.roomTemplates"))
+                            } icon: {
+                                SettingsIconBadge(symbol: "square.grid.2x2.fill", tint: BC.Color.brand)
+                            }
+                        }
+                    }
                 } footer: {
                     Text(verbatim: L("settings.burnInTime.footer"))
                 }
 
+                // REPORT BRANDING
                 Section {
-                    TextField("Inspector or company name (for PDF reports)", text: $inspectorName)
-                        .textInputAutocapitalization(.words)
+                    HStack(spacing: 12) {
+                        SettingsIconBadge(symbol: "building.2.fill", tint: BC.Color.brand)
+                        TextField("Inspector or company name (for PDF reports)", text: $inspectorName)
+                            .textInputAutocapitalization(.words)
+                    }
                 } header: {
                     Text(verbatim: "Report Branding")
                 }
 
-                Section {
-                    Picker("Area category", selection: $templateCategory) {
-                        ForEach(RoomCategory.allCases) { cat in
-                            Text(verbatim: cat.title).tag(cat)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-                    .onChange(of: templateCategory) { _, _ in Haptics.selection() }
-
-                    let templates = templateCategory == .core ? RoomTemplate.coreTemplates : RoomTemplate.otherTemplates
-                    ForEach(templates, id: \.self) { template in
-                        Toggle(isOn: binding(for: template)) {
-                            Label(template.localizedTitle, systemImage: template.symbol)
-                        }
-                    }
-                } header: {
-                    Text(verbatim: L("settings.roomTemplates"))
-                } footer: {
-                    Text(verbatim: L("settings.roomTemplates.footer"))
-                }
-
+                // PRIVACY & VERIFICATION
                 Section {
                     Label {
                         Text(verbatim: L("settings.privacy.footer"))
                     } icon: {
-                        Image(systemName: "lock.fill").foregroundStyle(BC.Color.sealed)
+                        SettingsIconBadge(symbol: "lock.fill", tint: BC.Color.sealed)
                     }
                     .font(.subheadline)
-                    NavigationLink("Verify any photo") { VerifyPhotoView() }
-                    NavigationLink(L("settings.howSealing")) { SealingExplainerView() }
-                    Button(L("settings.showWelcome")) {
+
+                    NavigationLink {
+                        VerifyPhotoView()
+                    } label: {
+                        Label {
+                            Text(verbatim: "Verify any photo")
+                        } icon: {
+                            SettingsIconBadge(symbol: "checkmark.shield.fill", tint: BC.Color.sealed)
+                        }
+                    }
+
+                    NavigationLink {
+                        SealingExplainerView()
+                    } label: {
+                        Label {
+                            Text(verbatim: L("settings.howSealing"))
+                        } icon: {
+                            SettingsIconBadge(symbol: "link", tint: BC.Color.brand)
+                        }
+                    }
+
+                    Button {
                         Haptics.stepAdvance()
                         languageManager.hasSelectedLanguage = false
                         onboarded = false
+                    } label: {
+                        Label {
+                            Text(verbatim: L("settings.showWelcome"))
+                        } icon: {
+                            SettingsIconBadge(symbol: "arrow.counterclockwise", tint: BC.Color.brand)
+                        }
                     }
                 }
 
@@ -153,6 +253,39 @@ struct SettingsView: View {
                     .presentationDragIndicator(.visible)
             }
         }
+    }
+}
+
+/// Dedicated pushed Room & Area Templates selector (Core Rooms | Other Areas) keeping Settings clean.
+struct RoomTemplatesSettingsView: View {
+    @Binding var roomTemplatesRaw: String
+    @State private var category: RoomCategory = .core
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Area category", selection: $category) {
+                    ForEach(RoomCategory.allCases) { cat in
+                        Text(verbatim: cat.title).tag(cat)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                .onChange(of: category) { _, _ in Haptics.selection() }
+
+                let templates = category == .core ? RoomTemplate.coreTemplates : RoomTemplate.otherTemplates
+                ForEach(templates, id: \.self) { template in
+                    Toggle(isOn: binding(for: template)) {
+                        Label(template.localizedTitle, systemImage: template.symbol)
+                    }
+                }
+            } footer: {
+                Text(verbatim: L("settings.roomTemplates.footer"))
+            }
+        }
+        .navigationTitle(L("settings.roomTemplates"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func binding(for template: RoomTemplate) -> Binding<Bool> {

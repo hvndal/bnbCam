@@ -19,6 +19,7 @@ struct StayDetailView: View {
     @State private var importRoom: Room?
     @State private var importItems: [PhotosPickerItem] = []
     @State private var showingImport = false
+    @State private var chainBanner: (valid: Bool, message: String)?
 
     struct CaptureTarget: Identifiable {
         let id = UUID()
@@ -35,12 +36,47 @@ struct StayDetailView: View {
         return RoomTemplate.otherTemplates.filter { !existingKeys.contains($0.key) }
     }
 
+    private var continueRoom: Room? {
+        visibleRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
+            ?? stay.orderedRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
+    }
+
+    private var bottomCTATitle: String {
+        if let target = continueRoom {
+            return "Continue: \(target.displayName)"
+        }
+        return phase == .checkIn ? L("checklist.checkin") : L("checklist.checkout")
+    }
+
     var body: some View {
         List {
             Section {
                 header
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+            }
+
+            if let chainBanner {
+                Section {
+                    HStack(spacing: BC.Space.sm) {
+                        Image(systemName: chainBanner.valid ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                            .font(.title3)
+                            .foregroundStyle(chainBanner.valid ? BC.Color.sealed : BC.Color.danger)
+                        Text(verbatim: chainBanner.message)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(BC.Color.labelPrimary)
+                        Spacer()
+                        Button {
+                            withAnimation { self.chainBanner = nil }
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(BC.Color.labelTertiary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .listRowBackground(chainBanner.valid ? BC.Color.sealedSoft : BC.Color.dangerSoft)
+                }
             }
 
             Section {
@@ -82,10 +118,15 @@ struct StayDetailView: View {
                     .padding(.vertical, 6)
                 } else {
                     ForEach(visibleRooms) { room in
-                        RoomRow(stay: stay, room: room, phase: phase) {
-                            Haptics.tap()
-                            captureTarget = CaptureTarget(phase: phase, room: room)
-                        }
+                        RoomRow(
+                            stay: stay,
+                            room: room,
+                            phase: phase,
+                            onCapture: {
+                                Haptics.tap()
+                                captureTarget = CaptureTarget(phase: phase, room: room)
+                            }
+                        )
                         .contextMenu {
                             Button {
                                 importRoom = room
@@ -157,17 +198,47 @@ struct StayDetailView: View {
         }
         .navigationTitle(stay.name)
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                Haptics.tap()
-                captureTarget = CaptureTarget(phase: phase, room: nextRoom)
-            } label: {
-                Label(phase == .checkIn ? L("checklist.checkin") : L("checklist.checkout"), systemImage: "camera.fill")
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                NavigationLink { CompareView(stay: stay) } label: {
+                    Image(systemName: "rectangle.split.2x1")
+                }
+                .accessibilityLabel(Text(verbatim: L("compare.title")))
+
+                NavigationLink { ExportView(stay: stay) } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(Text(verbatim: L("export.title")))
             }
-            .buttonStyle(PrimaryButtonStyle())
+        }
+        .safeAreaInset(edge: .bottom) {
+            HStack(spacing: BC.Space.sm) {
+                Button {
+                    Haptics.tap()
+                    captureTarget = CaptureTarget(phase: phase, room: nextRoom)
+                } label: {
+                    Label(bottomCTATitle, systemImage: "camera.fill")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(stay.rooms.isEmpty)
+
+                Button {
+                    verifyFullChain()
+                } label: {
+                    Image(systemName: "checkmark.shield.fill")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(BC.Color.sealed)
+                        .frame(width: 54, height: 54)
+                        .background(BC.Color.sealedSoft, in: Circle())
+                        .overlay(Circle().stroke(BC.Color.sealed.opacity(0.35), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .disabled(stay.chain.isEmpty)
+                .opacity(stay.chain.isEmpty ? 0.45 : 1)
+                .accessibilityLabel(Text(verbatim: L("seal.verify")))
+            }
             .padding(.horizontal, BC.Space.md)
             .padding(.bottom, BC.Space.xs)
-            .disabled(stay.rooms.isEmpty)
         }
         .onAppear {
             if stay.bucket() == .past || stay.capturedRoomCount(for: .checkIn) == stay.rooms.count && !stay.rooms.isEmpty && Date() > stay.checkOut.addingTimeInterval(-86_400) {
@@ -197,31 +268,43 @@ struct StayDetailView: View {
     }
 
     private var header: some View {
-        HStack(spacing: BC.Space.sm) {
-            Image(systemName: stay.scope == .specificArea ? "scope" : stay.type.symbol)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 52, height: 52)
-                .background(BC.Color.brandGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(verbatim: stay.name).font(.title3.bold())
-                    if stay.scope == .specificArea {
-                        StatusPill(verbatim: "Specific Area", tone: .brand)
+        VStack(alignment: .leading, spacing: BC.Space.sm) {
+            if let first = stay.captures.filter({ $0.kind == .photo }).min(by: { $0.capturedAt < $1.capturedAt }),
+               let cover = Thumbnails.image(for: first, maxPixel: 800) {
+                Image(uiImage: cover)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 148)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
+            }
+
+            HStack(spacing: BC.Space.sm) {
+                Image(systemName: stay.scope == .specificArea ? "scope" : stay.type.symbol)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(BC.Color.brandGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(verbatim: stay.name).font(.title3.bold())
+                        if stay.scope == .specificArea {
+                            StatusPill(verbatim: "Specific Area", tone: .brand)
+                        }
+                    }
+                    Text(verbatim: "\(L(stay.type.labelKey)) · \(L(stay.role.labelKey))")
+                        .font(.subheadline)
+                        .foregroundStyle(BC.Color.labelSecondary)
+                    Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
+                        .font(.caption)
+                        .foregroundStyle(BC.Color.labelTertiary)
+                    if let daysLeft = stay.claimWindowDaysRemaining() {
+                        StatusPill(verbatim: "\(daysLeft)d left in 14-day claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
+                            .padding(.top, 2)
                     }
                 }
-                Text(verbatim: "\(L(stay.type.labelKey)) · \(L(stay.role.labelKey))")
-                    .font(.subheadline)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
-                    .font(.caption)
-                    .foregroundStyle(BC.Color.labelTertiary)
-                if let daysLeft = stay.claimWindowDaysRemaining() {
-                    StatusPill(verbatim: "\(daysLeft)d left in 14-day claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
-                        .padding(.top, 2)
-                }
+                Spacer()
             }
-            Spacer()
         }
         .padding(.vertical, BC.Space.xs)
     }
@@ -251,7 +334,9 @@ struct StayDetailView: View {
                 Text(verbatim: "\(areaCategory.title) · \(progressText(captured: captured, total: roomsInCat.count))")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BC.Color.labelPrimary)
-                Text(verbatim: L("capture.hint.corners"))
+                Text(verbatim: areaCategory == .core
+                     ? "Tip: switch to Other Areas for keys, meters & patio."
+                     : "Capture keys, utility meters, garage, or custom spots.")
                     .font(.caption)
                     .foregroundStyle(BC.Color.labelSecondary)
             }
@@ -322,6 +407,24 @@ struct StayDetailView: View {
             ?? stay.orderedRooms.first
     }
 
+    private func verifyFullChain() {
+        let result = Sealer.verifyChain(of: stay)
+        let valid = (result == .valid)
+        if valid {
+            Haptics.sealConfirmed()
+        } else {
+            Haptics.error()
+        }
+        withAnimation(BC.Motion.snappySpring) {
+            chainBanner = (
+                valid,
+                valid
+                    ? "\(L("seal.verified")) · \(stay.chain.count) sealed item\(stay.chain.count == 1 ? "" : "s")"
+                    : L("seal.broken")
+            )
+        }
+    }
+
     private func addTemplateArea(_ template: RoomTemplate) {
         let room = Room(template: template, order: (stay.rooms.map(\.order).max() ?? -1) + 1)
         modelContext.insert(room)
@@ -385,43 +488,233 @@ private struct RoomRow: View {
     let phase: Phase
     var onCapture: () -> Void
 
+    private var summaryLine: String {
+        let captures = stay.captures(in: room, phase: phase)
+        let photos = captures.filter { $0.kind == .photo }.count
+        let videos = captures.filter { $0.kind == .video }.count
+        var parts: [String] = []
+        if photos > 0 { parts.append("\(photos) photo\(photos == 1 ? "" : "s")") }
+        if videos > 0 { parts.append("\(videos) video\(videos == 1 ? "" : "s")") }
+        return parts.joined(separator: " · ")
+    }
+
     var body: some View {
         let captures = stay.captures(in: room, phase: phase)
+        HStack(spacing: BC.Space.sm) {
+            if captures.isEmpty {
+                Button(action: onCapture) {
+                    rowContent(captures: captures)
+                }
+                .buttonStyle(.plain)
+            } else {
+                NavigationLink {
+                    RoomGalleryView(stay: stay, room: room, initialPhase: phase)
+                } label: {
+                    rowContent(captures: captures)
+                }
+            }
+
+            Button(action: onCapture) {
+                Image(systemName: captures.isEmpty ? "camera.fill" : "plus.viewfinder")
+                    .font(.subheadline)
+                    .frame(width: 36, height: 36)
+                    .background(BC.Color.brandSoft, in: Circle())
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(BC.Color.brand)
+            .accessibilityLabel(Text(verbatim: L("capture.photo")))
+        }
+        .padding(.vertical, 3)
+    }
+
+    private func rowContent(captures: [Capture]) -> some View {
         HStack(spacing: BC.Space.sm) {
             Image(systemName: room.symbol)
                 .frame(width: 38, height: 38)
                 .foregroundStyle(captures.isEmpty ? BC.Color.labelSecondary : BC.Color.sealed)
                 .background(captures.isEmpty ? BC.Color.bgGrouped : BC.Color.sealedSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: room.displayName).font(.body.weight(.medium))
-                if captures.isEmpty {
-                    Text(verbatim: L("room.notCaptured")).font(.caption).foregroundStyle(BC.Color.labelTertiary)
-                } else if captures.allSatisfy(\.imported) {
-                    StatusPill(verbatim: L("seal.imported"), systemImage: "exclamationmark.triangle", tone: .warning)
-                } else {
-                    StatusPill(verbatim: L("seal.sealed"), systemImage: "checkmark.shield.fill", tone: .sealed)
-                }
-            }
-            Spacer()
-            HStack(spacing: -8) {
-                ForEach(captures.suffix(3)) { capture in
-                    NavigationLink { EvidenceDetailView(capture: capture) } label: {
-                        CaptureThumb(capture: capture, size: 36)
+                HStack(spacing: 5) {
+                    Text(verbatim: room.displayName)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(BC.Color.labelPrimary)
+                    if !captures.isEmpty {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(captures.allSatisfy(\.imported) ? BC.Color.warning : BC.Color.sealed)
                     }
-                    .buttonStyle(.plain)
+                }
+                if captures.isEmpty {
+                    Text(verbatim: L("room.notCaptured"))
+                        .font(.caption)
+                        .foregroundStyle(BC.Color.labelTertiary)
+                } else {
+                    Text(verbatim: summaryLine)
+                        .font(.caption)
+                        .foregroundStyle(BC.Color.labelSecondary)
                 }
             }
-            Button(action: onCapture) {
-                Image(systemName: "camera.fill")
-                    .font(.subheadline)
-                    .frame(width: 36, height: 36)
-                    .background(BC.Color.brandSoft, in: Circle())
+
+            Spacer(minLength: 4)
+
+            if !captures.isEmpty {
+                HStack(spacing: -8) {
+                    ForEach(captures.suffix(2)) { capture in
+                        CaptureThumb(capture: capture, size: 34)
+                    }
+                }
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(BC.Color.brand)
-            .accessibilityLabel(Text(verbatim: L("capture.photo")))
         }
-        .padding(.vertical, 3)
+    }
+}
+
+/// 2-column thumbnail grid showing every capture inside a specific room/area so users can inspect, verify, or add shots.
+struct RoomGalleryView: View {
+    let stay: Stay
+    let room: Room
+    let initialPhase: Phase
+
+    @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var store: SubscriptionStore
+    @State private var selectedPhase: Phase?
+    @State private var showingCamera = false
+    @State private var importItems: [PhotosPickerItem] = []
+    @State private var showingImport = false
+
+    private var captures: [Capture] {
+        stay.captures
+            .filter { $0.room?.id == room.id && (selectedPhase == nil || $0.phase == selectedPhase) }
+            .sorted { $0.capturedAt > $1.capturedAt }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: BC.Space.md) {
+                Picker("Phase", selection: $selectedPhase) {
+                    Text(verbatim: "All").tag(Phase?.none)
+                    Text(verbatim: L("checklist.checkin")).tag(Phase?.some(.checkIn))
+                    Text(verbatim: L("checklist.checkout")).tag(Phase?.some(.checkOut))
+                    Text(verbatim: L("timeline.incident")).tag(Phase?.some(.incident))
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, BC.Space.md)
+                .padding(.top, BC.Space.xs)
+                .onChange(of: selectedPhase) { _, _ in Haptics.selection() }
+
+                if captures.isEmpty {
+                    ContentUnavailableView {
+                        Label(room.displayName, systemImage: room.symbol)
+                    } description: {
+                        Text(verbatim: L("room.notCaptured"))
+                    } actions: {
+                        Button(L("capture.photo")) {
+                            Haptics.tap()
+                            showingCamera = true
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                    }
+                    .padding(.top, BC.Space.xl)
+                } else {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        ForEach(captures) { capture in
+                            NavigationLink {
+                                EvidenceDetailView(capture: capture)
+                            } label: {
+                                galleryTile(capture)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, BC.Space.md)
+                }
+            }
+            .padding(.bottom, 100)
+        }
+        .background(BC.Color.bgPrimary)
+        .navigationTitle(room.displayName)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    showingImport = true
+                } label: {
+                    Image(systemName: "photo.badge.plus")
+                }
+                Button {
+                    Haptics.tap()
+                    showingCamera = true
+                } label: {
+                    Image(systemName: "camera.fill")
+                }
+            }
+        }
+        .onAppear {
+            if selectedPhase == nil {
+                selectedPhase = initialPhase
+            }
+        }
+        .fullScreenCover(isPresented: $showingCamera) {
+            CaptureView(stay: stay, phase: selectedPhase ?? initialPhase, startRoom: room)
+                .environmentObject(store)
+        }
+        .photosPicker(isPresented: $showingImport, selection: $importItems, maxSelectionCount: 20, matching: .images)
+        .onChange(of: importItems) { _, items in
+            guard !items.isEmpty else { return }
+            let targetPhase = selectedPhase ?? initialPhase
+            Task {
+                for item in items {
+                    guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+                    let takenAt = ImageMetadata.captureDate(of: data)
+                    _ = try? CaptureRecorder.importPhoto(data, takenAt: takenAt, stay: stay, room: room, phase: targetPhase, in: modelContext)
+                }
+                importItems = []
+                Haptics.success()
+            }
+        }
+    }
+
+    private func galleryTile(_ capture: Capture) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            Color.clear
+                .frame(height: 170)
+                .overlay {
+                    if let image = Thumbnails.image(for: capture, maxPixel: 500) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        BC.Color.bgGrouped
+                    }
+                }
+                .clipped()
+
+            HStack {
+                StatusPill(
+                    verbatim: "#\(capture.sequence)",
+                    systemImage: capture.imported ? "photo.badge.plus" : "checkmark.shield.fill",
+                    tone: capture.imported ? .warning : .sealed
+                )
+                Spacer()
+                if capture.newDamage {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.white)
+                        .padding(5)
+                        .background(BC.Color.danger, in: Circle())
+                } else if capture.kind == .video {
+                    Image(systemName: "play.fill")
+                        .font(.caption)
+                        .foregroundStyle(.white)
+                        .padding(5)
+                        .background(.black.opacity(0.55), in: Circle())
+                }
+            }
+            .padding(8)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
+                .stroke(BC.Color.separator.opacity(0.45), lineWidth: 0.5)
+        )
     }
 }
 

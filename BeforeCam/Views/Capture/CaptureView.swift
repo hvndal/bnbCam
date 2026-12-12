@@ -20,6 +20,7 @@ struct CaptureView: View {
     @Environment(\.openURL) private var openURL
     @EnvironmentObject private var store: SubscriptionStore
     @AppStorage("burnInTime") private var burnInTime = true
+    @AppStorage("burnInLocation") private var burnInLocation = true
     @AppStorage("cameraGridEnabled") private var gridEnabled = false
     @AppStorage(CaptureRecorder.autoSaveKey) private var autoSaveToPhotos = false
 
@@ -628,27 +629,29 @@ struct CaptureView: View {
                             .font(.system(size: 11, weight: .semibold, design: .monospaced))
                             .foregroundStyle(.white)
 
-                        if let addr = location.address, !addr.isEmpty {
-                            Text(verbatim: addr)
-                                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.95))
-                                .lineLimit(1)
-                        }
+                        if burnInLocation {
+                            if let addr = location.address, !addr.isEmpty {
+                                Text(verbatim: addr)
+                                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.95))
+                                    .lineLimit(1)
+                            }
 
-                        if let loc = location.location, loc.horizontalAccuracy >= 0 {
-                            Text(verbatim: Formatters.coordinateDMS(loc.coordinate.latitude, loc.coordinate.longitude)
-                                 + String(format: " · ±%.0f m", locale: Locale(identifier: "en_US_POSIX"), loc.horizontalAccuracy))
-                                .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.88))
+                            if let loc = location.location, loc.horizontalAccuracy >= 0 {
+                                Text(verbatim: Formatters.coordinateDMS(loc.coordinate.latitude, loc.coordinate.longitude)
+                                     + String(format: " · ±%.0f m", locale: Locale(identifier: "en_US_POSIX"), loc.horizontalAccuracy))
+                                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.88))
 
-                            let headingPart: String = {
-                                guard let h = location.heading else { return "" }
-                                let deg = h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading
-                                return deg >= 0 ? " · HDG \(Formatters.heading(deg))" : ""
-                            }()
-                            Text(verbatim: String(format: "ALT %.0f m", locale: Locale(identifier: "en_US_POSIX"), loc.altitude) + headingPart)
-                                .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.82))
+                                let headingPart: String = {
+                                    guard let h = location.heading else { return "" }
+                                    let deg = h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading
+                                    return deg >= 0 ? " · HDG \(Formatters.heading(deg))" : ""
+                                }()
+                                Text(verbatim: String(format: "ALT %.0f m", locale: Locale(identifier: "en_US_POSIX"), loc.altitude) + headingPart)
+                                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.82))
+                            }
                         }
 
                         Text(verbatim: "\(DeviceInfo.appVersion) · SHA-256")
@@ -946,7 +949,8 @@ struct CaptureView: View {
             location: location.location,
             heading: location.heading,
             address: location.address,
-            burnInStamp: burnInTime
+            burnInStamp: burnInTime,
+            burnInLocation: burnInLocation
         )
         switch camera.mode {
         case .photo:

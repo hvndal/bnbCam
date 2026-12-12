@@ -2,12 +2,18 @@ import SwiftUI
 
 /// Reports made so far + quick access to the live Anti-Spoof Photo Verifier.
 struct ReportsView: View {
+    @Binding var path: NavigationPath
+
+    init(path: Binding<NavigationPath> = .constant(NavigationPath())) {
+        _path = path
+    }
+
     @State private var items: [ReportLibrary.Item] = []
     @State private var pendingDelete: ReportLibrary.Item?
     @State private var revealed = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if items.isEmpty {
                     ScrollView {
