@@ -338,7 +338,7 @@ struct OnboardingView: View {
                     }
                     Spacer(minLength: 0)
                     if UIImage(named: art) != nil {
-                        PaintedTile(imageName: art, size: 64)
+                        PaintedTile(imageName: art, size: 76)
                     } else {
                         IconTile(symbol: symbol, size: 44)
                     }
