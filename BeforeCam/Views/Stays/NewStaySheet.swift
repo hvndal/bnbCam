@@ -2,61 +2,133 @@ import SwiftData
 import SwiftUI
 
 struct NewStaySheet: View {
+    var onCreated: ((Stay) -> Void)? = nil
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var store: SubscriptionStore
     @Query private var stays: [Stay]
     @State private var showingPaywall = false
     @AppStorage(RoomTemplateSettings.storageKey) private var templateRaw = RoomTemplateSettings.defaultRaw
+    @AppStorage(ReminderScheduler.storageKey) private var remindersEnabled = false
 
+    struct CustomAreaDraft: Identifiable, Hashable {
+        let id = UUID()
+        var name: String
+        var category: RoomCategory
+        var symbol: String
+    }
+
+    @State private var scope: CaptureScope = .wholeProperty
+    @State private var areaCategory: RoomCategory = .core
     @State private var name = ""
     @State private var type: StayType = .rental
     @State private var role: StayRole = .guest
     @State private var checkIn = Calendar.current.startOfDay(for: .now)
     @State private var checkOut = Calendar.current.date(byAdding: .day, value: 3, to: Calendar.current.startOfDay(for: .now)) ?? .now
+
+    // Whole Property multi-selection + custom areas
     @State private var selectedRooms: Set<RoomTemplate> = []
+    @State private var customAreas: [CustomAreaDraft] = []
+    @State private var newCustomName = ""
+    @State private var newCustomSymbol = CustomAreaIcons.all[0]
+
+    // Specific Area single focus target
+    @State private var focusedTemplate: RoomTemplate? = .bedroom
+    @State private var useCustomFocusedArea = false
+    @State private var focusedCustomName = ""
+    @State private var focusedCustomSymbol = CustomAreaIcons.all[1]
+
+    private var canCreate: Bool {
+        let hasName = !name.trimmingCharacters(in: .whitespaces).isEmpty
+        guard hasName else { return false }
+        switch scope {
+        case .wholeProperty:
+            return !selectedRooms.isEmpty || !customAreas.isEmpty
+        case .specificArea:
+            if useCustomFocusedArea {
+                return !focusedCustomName.trimmingCharacters(in: .whitespaces).isEmpty
+            }
+            return focusedTemplate != nil
+        }
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Capture Scope") {
+                    HStack(spacing: BC.Space.xs) {
+                        ForEach(CaptureScope.allCases) { option in
+                            scopeCard(option)
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                    .listRowBackground(Color.clear)
+                }
+
                 Section {
-                    TextField("stay.field.name", text: $name)
-                        .textInputAutocapitalization(.words)
-                    Picker("stay.field.type", selection: $type) {
+                    TextField(
+                        scope == .specificArea ? "Property or space name (e.g. Room 402)" : L("stay.field.name"),
+                        text: $name
+                    )
+                    .textInputAutocapitalization(.words)
+
+                    Picker(L("stay.field.type"), selection: $type) {
                         ForEach(StayType.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Picker("stay.field.role", selection: $role) {
+
+                    Picker(L("stay.field.role"), selection: $role) {
                         ForEach(StayRole.allCases) { Text($0.label).tag($0) }
                     }
                 }
+
                 Section {
-                    DatePicker("checklist.checkin", selection: $checkIn, displayedComponents: .date)
-                    DatePicker("checklist.checkout", selection: $checkOut, in: checkIn..., displayedComponents: .date)
+                    DatePicker(L("checklist.checkin"), selection: $checkIn, displayedComponents: .date)
+                    DatePicker(L("checklist.checkout"), selection: $checkOut, in: checkIn..., displayedComponents: .date)
+                    Toggle(isOn: $remindersEnabled) {
+                        Label("Check-in & check-out reminders", systemImage: "bell.badge")
+                    }
+                    .onChange(of: remindersEnabled) { _, _ in Haptics.selection() }
                 }
-                Section("settings.roomTemplates") {
-                    ForEach(RoomTemplate.allCases) { room in
-                        Toggle(isOn: Binding(
-                            get: { selectedRooms.contains(room) },
-                            set: { on in if on { selectedRooms.insert(room) } else { selectedRooms.remove(room) } }
-                        )) {
-                            Label(LocalizedStringKey(room.key), systemImage: room.symbol)
+
+                Section {
+                    Picker("Area category", selection: $areaCategory) {
+                        ForEach(RoomCategory.allCases) { cat in
+                            Text(verbatim: cat.title).tag(cat)
                         }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .onChange(of: areaCategory) { _, _ in Haptics.selection() }
+
+                    if scope == .specificArea {
+                        specificAreaPicker
+                    } else {
+                        wholePropertyPicker
+                    }
+                } header: {
+                    Text(verbatim: scope == .specificArea ? "Choose Specific Area" : L("settings.roomTemplates"))
+                } footer: {
+                    if scope == .specificArea {
+                        Text(verbatim: "Creates a focused stay and jumps straight into the camera for this area.")
+                    } else {
+                        Text(verbatim: "Switch between Core Rooms and Other Areas (keys, meters, patio, garage, or custom spaces).")
                     }
                 }
             }
-            .navigationTitle("stays.new")
+            .navigationTitle(L("stays.new"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(L("action.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("action.create", action: create)
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || selectedRooms.isEmpty)
+                    Button(scope == .specificArea ? "Start Camera" : L("action.create"), action: create)
+                        .disabled(!canCreate)
                 }
             }
             .onAppear { selectedRooms = RoomTemplateSettings.decode(templateRaw) }
             .onChange(of: checkIn) { _, newValue in
-                // Keep check-out on or after check-in when the first date is moved later.
                 if checkOut < newValue { checkOut = newValue }
             }
         }
@@ -64,21 +136,227 @@ struct NewStaySheet: View {
         .sheet(isPresented: $showingPaywall) { PaywallView(reachedLimit: store.plan != nil).environmentObject(store) }
     }
 
+    private func scopeCard(_ option: CaptureScope) -> some View {
+        let active = scope == option
+        return Button {
+            Haptics.selection()
+            withAnimation(BC.Motion.snappySpring) {
+                scope = option
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: option.symbol)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(active ? .white : BC.Color.brand)
+                        .frame(width: 34, height: 34)
+                        .background {
+                            if active {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(BC.Color.brandGradient)
+                            } else {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(BC.Color.brandSoft)
+                            }
+                        }
+                    Spacer()
+                    Image(systemName: active ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(active ? BC.Color.brand : BC.Color.labelTertiary)
+                }
+                Text(verbatim: option.title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(BC.Color.labelPrimary)
+                Text(verbatim: option.subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(BC.Color.labelSecondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .surfaceCard(radius: BC.Radius.md)
+            .overlay(
+                RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous)
+                    .stroke(active ? BC.Color.brand : Color.clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Whole Property Checklist Picker
+
+    @ViewBuilder
+    private var wholePropertyPicker: some View {
+        let templates = areaCategory == .core ? RoomTemplate.coreTemplates : RoomTemplate.otherTemplates
+        ForEach(templates) { room in
+            Toggle(isOn: Binding(
+                get: { selectedRooms.contains(room) },
+                set: { on in
+                    Haptics.selection()
+                    if on { selectedRooms.insert(room) } else { selectedRooms.remove(room) }
+                }
+            )) {
+                Label(room.localizedTitle, systemImage: room.symbol)
+            }
+        }
+
+        let categoryCustoms = customAreas.filter { $0.category == areaCategory }
+        ForEach(categoryCustoms) { custom in
+            HStack {
+                Label(custom.name, systemImage: custom.symbol)
+                    .foregroundStyle(BC.Color.labelPrimary)
+                Spacer()
+                Button(role: .destructive) {
+                    Haptics.selection()
+                    customAreas.removeAll { $0.id == custom.id }
+                } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .foregroundStyle(BC.Color.danger)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+
+        customAreaAdderRow { customName, symbol in
+            customAreas.append(CustomAreaDraft(name: customName, category: areaCategory, symbol: symbol))
+        }
+    }
+
+    // MARK: - Specific Area Focused Picker
+
+    @ViewBuilder
+    private var specificAreaPicker: some View {
+        let templates = areaCategory == .core ? RoomTemplate.coreTemplates : RoomTemplate.otherTemplates
+        ForEach(templates) { room in
+            let isPicked = !useCustomFocusedArea && focusedTemplate == room
+            Button {
+                Haptics.selection()
+                useCustomFocusedArea = false
+                focusedTemplate = room
+            } label: {
+                HStack {
+                    Label(room.localizedTitle, systemImage: room.symbol)
+                        .foregroundStyle(BC.Color.labelPrimary)
+                    Spacer()
+                    if isPicked {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(BC.Color.brand)
+                    }
+                }
+            }
+        }
+
+        Button {
+            Haptics.selection()
+            useCustomFocusedArea = true
+            focusedTemplate = nil
+        } label: {
+            HStack {
+                Label("Custom Area", systemImage: focusedCustomSymbol)
+                    .foregroundStyle(BC.Color.brand)
+                Spacer()
+                if useCustomFocusedArea {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(BC.Color.brand)
+                }
+            }
+        }
+
+        if useCustomFocusedArea {
+            TextField("Area name (e.g. Safe, Patio table, Thermostat)", text: $focusedCustomName)
+                .textInputAutocapitalization(.words)
+            iconStrip(selection: $focusedCustomSymbol)
+        }
+    }
+
+    private func customAreaAdderRow(onAdd: @escaping (String, String) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: BC.Space.xs) {
+            HStack {
+                TextField("Custom \(areaCategory == .core ? "room" : "other area") name", text: $newCustomName)
+                    .textInputAutocapitalization(.words)
+                Button {
+                    let trimmed = newCustomName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !trimmed.isEmpty else { return }
+                    Haptics.tap()
+                    onAdd(trimmed, newCustomSymbol)
+                    newCustomName = ""
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(newCustomName.trimmingCharacters(in: .whitespaces).isEmpty ? BC.Color.labelTertiary : BC.Color.brand)
+                }
+                .buttonStyle(.plain)
+                .disabled(newCustomName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            iconStrip(selection: $newCustomSymbol)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func iconStrip(selection: Binding<String>) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(CustomAreaIcons.all, id: \.self) { symbol in
+                    let active = selection.wrappedValue == symbol
+                    Button {
+                        Haptics.selection()
+                        selection.wrappedValue = symbol
+                    } label: {
+                        Image(systemName: symbol)
+                            .font(.subheadline)
+                            .foregroundStyle(active ? .white : BC.Color.labelSecondary)
+                            .frame(width: 32, height: 32)
+                            .background(active ? BC.Color.brand : BC.Color.bgGrouped, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    // MARK: - Create
+
     private func create() {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard PlanRules.canAddStay(named: trimmed, activePlaces: PlanRules.activePlaces(in: stays), plan: store.plan) else {
             showingPaywall = true
             return
         }
-        let stay = Stay(name: name.trimmingCharacters(in: .whitespaces), type: type, role: role, checkIn: checkIn, checkOut: checkOut)
+
+        let stay = Stay(name: trimmed, type: type, role: role, scope: scope, checkIn: checkIn, checkOut: checkOut)
         modelContext.insert(stay)
-        for (index, template) in RoomTemplate.allCases.filter(selectedRooms.contains).enumerated() {
-            let room = Room(template: template, order: index)
-            modelContext.insert(room)
-            room.stay = stay
+
+        var order = 0
+        switch scope {
+        case .wholeProperty:
+            for template in RoomTemplate.allCases.filter(selectedRooms.contains) {
+                let room = Room(template: template, order: order)
+                modelContext.insert(room)
+                room.stay = stay
+                order += 1
+            }
+            for custom in customAreas {
+                let room = Room(customName: custom.name, category: custom.category, symbol: custom.symbol, order: order)
+                modelContext.insert(room)
+                room.stay = stay
+                order += 1
+            }
+        case .specificArea:
+            if useCustomFocusedArea {
+                let custom = focusedCustomName.trimmingCharacters(in: .whitespacesAndNewlines)
+                let room = Room(customName: custom, category: areaCategory, symbol: focusedCustomSymbol, order: 0)
+                modelContext.insert(room)
+                room.stay = stay
+            } else if let template = focusedTemplate {
+                let room = Room(template: template, order: 0)
+                modelContext.insert(room)
+                room.stay = stay
+            }
         }
+
         try? modelContext.save()
         Haptics.success()
+        Task { await ReminderScheduler.schedule(for: stay) }
+        onCreated?(stay)
         dismiss()
     }
 }
@@ -86,7 +364,7 @@ struct NewStaySheet: View {
 /// Which rooms a new stay starts with (Settings › Room templates).
 enum RoomTemplateSettings {
     static let storageKey = "roomTemplates"
-    static let defaultRaw = RoomTemplate.allCases.map(\.rawValue).joined(separator: ",")
+    static let defaultRaw = RoomTemplate.coreDefaults.map(\.rawValue).joined(separator: ",")
 
     static func decode(_ raw: String) -> Set<RoomTemplate> {
         Set(raw.split(separator: ",").compactMap { RoomTemplate(rawValue: String($0)) })

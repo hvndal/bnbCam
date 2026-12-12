@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Builds the proof report (PDF + originals + manifest) and hands it to the share sheet.
+/// Builds the executive forensic proof report (PDF + originals + manifest) and hands it to the share sheet.
 struct ExportView: View {
     let stay: Stay
 
     @AppStorage("burnInTime") private var burnInTime = true
+    @AppStorage("inspectorName") private var savedInspectorName = ""
     @State private var options = ExportOptions()
     @State private var building = false
     @State private var output: ReportBuilder.Output?
@@ -16,37 +17,43 @@ struct ExportView: View {
                 summary
             }
 
-            Section("export.preset") {
-                Picker("export.preset", selection: $options.preset) {
+            Section(L("export.preset")) {
+                Picker(L("export.preset"), selection: $options.preset) {
                     ForEach(ExportOptions.Preset.allCases) { preset in
-                        Text(LocalizedStringKey(preset.titleKey)).tag(preset)
+                        Text(verbatim: preset.titleKey.hasPrefix("export.") ? L(preset.titleKey) : preset.titleKey).tag(preset)
                     }
                 }
                 .pickerStyle(.menu)
-                Text(LocalizedStringKey(presetHintKey))
+                Text(verbatim: L(presetHintKey))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+
+                TextField("Inspector or company name (optional)", text: $options.inspectorName)
+                    .textInputAutocapitalization(.words)
             }
 
-            Section("export.include") {
+            Section(L("export.include")) {
                 ForEach(Phase.allCases) { phase in
                     Toggle(isOn: Binding(
                         get: { options.phases.contains(phase) },
-                        set: { on in if on { options.phases.insert(phase) } else { options.phases.remove(phase) } }
+                        set: { on in
+                            Haptics.selection()
+                            if on { options.phases.insert(phase) } else { options.phases.remove(phase) }
+                        }
                     )) {
-                        Text(phase.label)
+                        Text(verbatim: L(phase.labelKey))
                     }
                 }
-                Toggle("export.perPhotoLog", isOn: $options.perPhotoLog)
-                Toggle("export.videosAsLinks", isOn: $options.videosAsLinks)
-                Toggle("settings.burnInTime", isOn: $options.burnInStamp)
+                Toggle(L("export.perPhotoLog"), isOn: $options.perPhotoLog)
+                Toggle(L("export.videosAsLinks"), isOn: $options.videosAsLinks)
+                Toggle(L("settings.burnInTime"), isOn: $options.burnInStamp)
             }
 
             Section {
                 Button(action: build) {
                     HStack {
                         if building { ProgressView().tint(.white) }
-                        Text("export.create.gmail")
+                        Text(verbatim: L("export.create.gmail"))
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -54,32 +61,38 @@ struct ExportView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                Text("export.footer")
+                Text(verbatim: L("export.footer"))
             }
 
             if let output {
-                Section("export.ready") {
+                Section(L("export.ready")) {
                     ShareLink(item: output.pdf) {
-                        Label("export.sharePDF", systemImage: "doc.richtext")
+                        Label(L("export.sharePDF"), systemImage: "doc.richtext")
                     }
                     if let zip = output.zip {
                         ShareLink(item: zip) {
-                            Label("export.shareZip", systemImage: "doc.zipper")
+                            Label(L("export.shareZip"), systemImage: "doc.zipper")
                         }
                     }
-                    Text("export.savedInFiles")
+                    Text(verbatim: L("export.savedInFiles"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
         }
-        .navigationTitle("export.title")
+        .navigationTitle(L("export.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { options.burnInStamp = burnInTime }
+        .onAppear {
+            options.burnInStamp = burnInTime
+            options.inspectorName = savedInspectorName
+        }
+        .onChange(of: options.inspectorName) { _, newValue in
+            savedInspectorName = newValue
+        }
         .sensoryFeedback(.success, trigger: output?.pdf)
         .sensoryFeedback(trigger: errorMessage) { _, message in message == nil ? nil : .error }
-        .alert("capture.error.title", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("action.ok", role: .cancel) {}
+        .alert(L("capture.error.title"), isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            Button(L("action.ok"), role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -88,13 +101,16 @@ struct ExportView: View {
     private var summary: some View {
         let sealed = stay.chain.count
         let imported = stay.captures.count - sealed
+        let flagged = stay.captures.filter(\.newDamage).count
         return HStack(spacing: BC.Space.md) {
             Image(systemName: "checkmark.shield.fill")
                 .font(.title2)
                 .foregroundStyle(BC.Color.sealed)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stay.name).font(.headline)
-                Text(verbatim: "\(sealed) · \(L("seal.sealed"))" + (imported > 0 ? "  \(imported) · \(L("seal.imported"))" : ""))
+                Text(verbatim: "\(sealed) · \(L("seal.sealed"))"
+                     + (imported > 0 ? "  ·  \(imported) \(L("seal.imported"))" : "")
+                     + (flagged > 0 ? "  ·  \(flagged) \(L("compare.newDamage"))" : ""))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -111,15 +127,19 @@ struct ExportView: View {
     }
 
     private func build() {
+        Haptics.tap()
         building = true
         output = nil
         Task { @MainActor in
-            // Give the button a frame to show progress before the synchronous render.
             try? await Task.sleep(for: .milliseconds(50))
             do {
                 output = try ReportBuilder.build(stay: stay, options: options)
-                if let output { present(output) }
+                if let output {
+                    Haptics.success()
+                    present(output)
+                }
             } catch {
+                Haptics.error()
                 errorMessage = error.localizedDescription
             }
             building = false

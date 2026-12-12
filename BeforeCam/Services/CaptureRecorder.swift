@@ -7,6 +7,8 @@ import SwiftData
 /// with real visual + EXIF/IPTC/GPS forensic proof embedded directly inside the saved image file.
 @MainActor
 enum CaptureRecorder {
+    static let autoSaveKey = "autoSaveToPhotos"
+
     struct Context {
         var location: CLLocation?
         var heading: CLHeading?
@@ -148,7 +150,8 @@ enum CaptureRecorder {
     }
 
     /// Saves the exact sealed media file bytes directly into the iPhone Photos library without re-encoding,
-    /// preserving every embedded EXIF, IPTC, GPS, optical sensor, and Secure Enclave signature tag intact.
+    /// placing it in a dedicated "BeforeCam" album when permitted and preserving every embedded EXIF,
+    /// IPTC, GPS, optical sensor, and Secure Enclave signature tag intact.
     static func saveToPhotos(_ capture: Capture) async throws {
         let url = capture.fileURL
         guard FileManager.default.fileExists(atPath: url.path) else {
@@ -159,12 +162,29 @@ enum CaptureRecorder {
             throw PhotoSaveError.permissionDenied
         }
         let resourceType: PHAssetResourceType = (capture.kind == .video) ? .video : .photo
+        let album = existingBeforeCamAlbum()
+
         try await PHPhotoLibrary.shared().performChanges {
             let request = PHAssetCreationRequest.forAsset()
             let options = PHAssetResourceCreationOptions()
             options.shouldMoveFile = false
             request.addResource(with: resourceType, fileURL: url, options: options)
+            if let placeholder = request.placeholderForCreatedAsset {
+                if let album, let albumChange = PHAssetCollectionChangeRequest(for: album) {
+                    albumChange.addAssets([placeholder] as NSArray)
+                } else if PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized {
+                    let createAlbum = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: "BeforeCam")
+                    createAlbum.addAssets([placeholder] as NSArray)
+                }
+            }
         }
+    }
+
+    private static func existingBeforeCamAlbum() -> PHAssetCollection? {
+        guard PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { return nil }
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "title = %@", "BeforeCam")
+        return PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: options).firstObject
     }
 
     /// Picks a real file extension from the first bytes, so an imported original opens after export.

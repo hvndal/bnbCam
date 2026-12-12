@@ -8,6 +8,7 @@ struct StaysListView: View {
     @State private var showingNewStay = false
     @State private var showingPaywall = false
     @State private var showingPreviewCamera = false
+    @State private var quickCameraStay: Stay?
     @State private var revealed = false
 
     var body: some View {
@@ -50,10 +51,24 @@ struct StaysListView: View {
                     .accessibilityLabel(Text(verbatim: L("stays.new")))
                 }
             }
-            .sheet(isPresented: $showingNewStay) { NewStaySheet().environmentObject(store) }
+            .sheet(isPresented: $showingNewStay, onDismiss: {
+                if quickCameraStay != nil {
+                    showingPreviewCamera = true
+                }
+            }) {
+                NewStaySheet { created in
+                    if created.scope == .specificArea {
+                        quickCameraStay = created
+                    }
+                }
+                .environmentObject(store)
+            }
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
-            .fullScreenCover(isPresented: $showingPreviewCamera) {
-                CaptureView(stay: stays.first, phase: .checkIn, startRoom: nil)
+            .fullScreenCover(isPresented: $showingPreviewCamera, onDismiss: {
+                quickCameraStay = nil
+            }) {
+                let targetStay = quickCameraStay ?? stays.first
+                CaptureView(stay: targetStay, phase: .checkIn, startRoom: targetStay?.orderedRooms.first)
                     .environmentObject(store)
             }
             .navigationDestination(for: Stay.self) { StayDetailView(stay: $0) }
@@ -125,12 +140,23 @@ struct StayCard: View {
                     .frame(height: 158)
                     .frame(maxWidth: .infinity)
                     .clipped()
-                Label(L(stay.type.labelKey), systemImage: stay.type.symbol)
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 6)
-                    .glassCard(radius: 14)
-                    .padding(BC.Space.sm)
+                HStack(spacing: 6) {
+                    Label(L(stay.type.labelKey), systemImage: stay.type.symbol)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .glassCard(radius: 14)
+
+                    if stay.scope == .specificArea {
+                        Label("Specific Area", systemImage: "scope")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(BC.Color.brand)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .glassCard(radius: 14)
+                    }
+                }
+                .padding(BC.Space.sm)
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: stay.name)
@@ -145,6 +171,9 @@ struct StayCard: View {
                     }
                     StatusPill(verbatim: L(stay.role.labelKey), systemImage: "person", tone: .neutral)
                     StatusPill(verbatim: String(stay.captures.count), systemImage: "photo", tone: .neutral)
+                    if let days = stay.claimWindowDaysRemaining() {
+                        StatusPill(verbatim: "\(days)d claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
+                    }
                 }
                 .padding(.top, 2)
             }
@@ -167,7 +196,7 @@ struct StayCard: View {
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
-                Image(systemName: stay.type.symbol)
+                Image(systemName: stay.scope == .specificArea ? "scope" : stay.type.symbol)
                     .font(.system(size: 46))
                     .foregroundStyle(BC.Color.brand.opacity(0.65))
             }

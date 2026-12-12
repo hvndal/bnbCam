@@ -152,4 +152,95 @@ final class SealerTests: XCTestCase {
             signatureDERBase64: proof.signatureDER
         ))
     }
+
+    func testUnsealedImageRejectedByForensicInspector() throws {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200))
+        let img = renderer.image { ctx in
+            UIColor.systemRed.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 200, height: 200))
+        }
+        let plainJPEG = try XCTUnwrap(img.jpegData(compressionQuality: 0.85))
+        let inspected = ForensicImagePackager.inspect(data: plainJPEG)
+        XCTAssertNil(inspected.proof)
+        XCTAssertFalse(inspected.signatureValid)
+        XCTAssertFalse(inspected.hasVisualStamp)
+    }
+
+    func testScopeCategoriesSuggestedShotsAndClaimWindow() {
+        XCTAssertEqual(RoomTemplate.kitchen.category, .core)
+        XCTAssertEqual(RoomTemplate.keys.category, .other)
+        XCTAssertEqual(RoomTemplate.meters.category, .other)
+        XCTAssertFalse(RoomTemplate.coreTemplates.isEmpty)
+        XCTAssertFalse(RoomTemplate.otherTemplates.isEmpty)
+        for template in RoomTemplate.allCases {
+            XCTAssertFalse(template.suggestedShots.isEmpty, "Missing suggestedShots for \(template.rawValue)")
+        }
+
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let checkOut5DaysAgo = cal.date(byAdding: .day, value: -5, to: today)!
+        let pastStay = Stay(
+            name: "Past Stay",
+            type: .rental,
+            role: .guest,
+            scope: .specificArea,
+            checkIn: cal.date(byAdding: .day, value: -8, to: today)!,
+            checkOut: checkOut5DaysAgo
+        )
+        XCTAssertEqual(pastStay.scope, .specificArea)
+        XCTAssertEqual(pastStay.claimWindowDaysRemaining(at: today), 9)
+
+        let expiredStay = Stay(
+            name: "Old Stay",
+            type: .hotel,
+            role: .guest,
+            scope: .wholeProperty,
+            checkIn: cal.date(byAdding: .day, value: -20, to: today)!,
+            checkOut: cal.date(byAdding: .day, value: -16, to: today)!
+        )
+        XCTAssertNil(expiredStay.claimWindowDaysRemaining(at: today))
+    }
+
+    @MainActor
+    func testExecutivePDFReportRendersValidPDF() {
+        let stay = Stay(
+            name: "Alfama Loft",
+            type: .rental,
+            role: .guest,
+            scope: .wholeProperty,
+            checkIn: Date().addingTimeInterval(-86_400 * 3),
+            checkOut: Date()
+        )
+        let core = Room(template: .kitchen, order: 0)
+        core.stay = stay
+        let other = Room(template: .keys, order: 1)
+        other.stay = stay
+        stay.rooms = [core, other]
+
+        let c1 = Capture(phase: .checkIn, kind: .photo)
+        c1.stay = stay
+        c1.room = core
+        c1.sequence = 1
+        c1.fileHash = String(repeating: "a", count: 64)
+        c1.previousSeal = Sealer.genesis
+        c1.seal = Sealer.seal(previous: Sealer.genesis, metadata: Sealer.metadata(for: c1, stayID: stay.id), fileHash: c1.fileHash)
+
+        let c2 = Capture(phase: .checkOut, kind: .photo)
+        c2.stay = stay
+        c2.room = other
+        c2.sequence = 2
+        c2.newDamage = true
+        c2.note = "Missing second key"
+        c2.fileHash = String(repeating: "b", count: 64)
+        c2.previousSeal = c1.seal
+        c2.seal = Sealer.seal(previous: c1.seal, metadata: Sealer.metadata(for: c2, stayID: stay.id), fileHash: c2.fileHash)
+
+        stay.captures = [c1, c2]
+
+        var options = ExportOptions()
+        options.inspectorName = "Mander Inspections"
+        let pdfData = ReportBuilder.renderPDF(stay: stay, captures: [c1, c2], options: options)
+        XCTAssertTrue(pdfData.count > 1000)
+        XCTAssertEqual(String(data: pdfData.prefix(5), encoding: .ascii), "%PDF-")
+    }
 }

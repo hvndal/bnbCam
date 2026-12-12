@@ -3,12 +3,16 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("burnInTime") private var burnInTime = true
+    @AppStorage(CaptureRecorder.autoSaveKey) private var autoSaveToPhotos = false
+    @AppStorage(ReminderScheduler.storageKey) private var remindersEnabled = false
+    @AppStorage("inspectorName") private var inspectorName = ""
     @AppStorage(RoomTemplateSettings.storageKey) private var roomTemplatesRaw = RoomTemplateSettings.defaultRaw
     @AppStorage("onboarded_v3") private var onboarded = true
     @EnvironmentObject private var store: SubscriptionStore
     @EnvironmentObject private var languageManager: LanguageManager
     @State private var showingPaywall = false
     @State private var showingLanguageDropdown = false
+    @State private var templateCategory: RoomCategory = .core
     @State private var restoring = false
 
     var body: some View {
@@ -77,14 +81,38 @@ struct SettingsView: View {
                 Section {
                     Toggle(L("settings.burnInTime"), isOn: $burnInTime)
                         .onChange(of: burnInTime) { _, _ in Haptics.selection() }
+
+                    Toggle("Auto-save sealed photos to Photos", isOn: $autoSaveToPhotos)
+                        .onChange(of: autoSaveToPhotos) { _, _ in Haptics.selection() }
+
+                    Toggle("Check-in & check-out reminders", isOn: $remindersEnabled)
+                        .onChange(of: remindersEnabled) { _, _ in Haptics.selection() }
                 } footer: {
                     Text(verbatim: L("settings.burnInTime.footer"))
                 }
 
                 Section {
-                    ForEach(RoomTemplate.allCases, id: \.self) { template in
+                    TextField("Inspector or company name (for PDF reports)", text: $inspectorName)
+                        .textInputAutocapitalization(.words)
+                } header: {
+                    Text(verbatim: "Report Branding")
+                }
+
+                Section {
+                    Picker("Area category", selection: $templateCategory) {
+                        ForEach(RoomCategory.allCases) { cat in
+                            Text(verbatim: cat.title).tag(cat)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .onChange(of: templateCategory) { _, _ in Haptics.selection() }
+
+                    let templates = templateCategory == .core ? RoomTemplate.coreTemplates : RoomTemplate.otherTemplates
+                    ForEach(templates, id: \.self) { template in
                         Toggle(isOn: binding(for: template)) {
-                            Label { Text(verbatim: L(template.key)) } icon: { Image(systemName: template.symbol) }
+                            Label(template.localizedTitle, systemImage: template.symbol)
                         }
                     }
                 } header: {
@@ -100,6 +128,7 @@ struct SettingsView: View {
                         Image(systemName: "lock.fill").foregroundStyle(BC.Color.sealed)
                     }
                     .font(.subheadline)
+                    NavigationLink("Verify any photo") { VerifyPhotoView() }
                     NavigationLink(L("settings.howSealing")) { SealingExplainerView() }
                     Button(L("settings.showWelcome")) {
                         Haptics.stepAdvance()

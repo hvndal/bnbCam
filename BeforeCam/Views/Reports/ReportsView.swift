@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reports made so far. They live in Files › On My iPhone › BeforeCam › Reports too.
+/// Reports made so far + quick access to the live Anti-Spoof Photo Verifier.
 struct ReportsView: View {
     @State private var items: [ReportLibrary.Item] = []
     @State private var pendingDelete: ReportLibrary.Item?
@@ -22,6 +22,13 @@ struct ReportsView: View {
                                 .foregroundStyle(BC.Color.labelSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, BC.Space.xl)
+
+                            NavigationLink { VerifyPhotoView() } label: {
+                                Label("Verify any photo", systemImage: "checkmark.shield")
+                            }
+                            .buttonStyle(SecondaryPillButtonStyle())
+                            .padding(.horizontal, BC.Space.xl)
+                            .padding(.top, BC.Space.sm)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 120)
@@ -30,6 +37,22 @@ struct ReportsView: View {
                     .background(BC.Color.bgPrimary)
                 } else {
                     List {
+                        Section {
+                            NavigationLink { VerifyPhotoView() } label: {
+                                Label {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: "Verify any photo").font(.subheadline.weight(.semibold))
+                                        Text(verbatim: "Check EXIF proof & Secure Enclave signature")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                } icon: {
+                                    Image(systemName: "checkmark.shield.fill")
+                                        .foregroundStyle(BC.Color.sealed)
+                                }
+                            }
+                        }
+
                         Section {
                             ForEach(items, id: \.url) { item in
                                 ReportRow(item: item)
@@ -47,6 +70,14 @@ struct ReportsView: View {
                 }
             }
             .navigationTitle(L("tab.reports"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { VerifyPhotoView() } label: {
+                        Image(systemName: "checkmark.shield")
+                    }
+                    .accessibilityLabel(Text(verbatim: "Verify any photo"))
+                }
+            }
             .onAppear {
                 reload()
                 revealed = true

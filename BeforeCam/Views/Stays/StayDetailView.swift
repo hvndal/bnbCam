@@ -9,9 +9,12 @@ struct StayDetailView: View {
     @EnvironmentObject private var store: SubscriptionStore
 
     @State private var phase: Phase = .checkIn
+    @State private var areaCategory: RoomCategory = .core
     @State private var captureTarget: CaptureTarget?
-    @State private var showingAddRoom = false
-    @State private var newRoomName = ""
+    @State private var showingAddArea = false
+    @State private var newAreaName = ""
+    @State private var newAreaCategory: RoomCategory = .other
+    @State private var newAreaSymbol = CustomAreaIcons.all[0]
     @State private var confirmDelete = false
     @State private var importRoom: Room?
     @State private var importItems: [PhotosPickerItem] = []
@@ -21,6 +24,15 @@ struct StayDetailView: View {
         let id = UUID()
         let phase: Phase
         let room: Room?
+    }
+
+    private var visibleRooms: [Room] {
+        stay.rooms(in: areaCategory)
+    }
+
+    private var quickAddOtherTemplates: [RoomTemplate] {
+        let existingKeys = Set(stay.rooms.compactMap(\.templateKey))
+        return RoomTemplate.otherTemplates.filter { !existingKeys.contains($0.key) }
     }
 
     var body: some View {
@@ -44,32 +56,87 @@ struct StayDetailView: View {
                 progressCard
             }
 
+            // Core Rooms | Other Areas Tab Switcher
             Section {
-                ForEach(stay.orderedRooms) { room in
-                    RoomRow(stay: stay, room: room, phase: phase) {
-                        Haptics.tap()
-                        captureTarget = CaptureTarget(phase: phase, room: room)
-                    }
-                    .contextMenu {
-                        Button {
-                            importRoom = room
-                            showingImport = true
-                        } label: { Label(L("action.importPhotos"), systemImage: "photo.badge.plus") }
+                Picker("Area category", selection: $areaCategory) {
+                    ForEach(RoomCategory.allCases) { cat in
+                        Text(verbatim: "\(cat.title) (\(stay.rooms(in: cat).count))").tag(cat)
                     }
                 }
-                .onDelete(perform: deleteRooms)
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                .onChange(of: areaCategory) { _, _ in Haptics.selection() }
+
+                if visibleRooms.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(verbatim: areaCategory == .other ? "No other areas added yet" : "No core rooms in this stay")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(BC.Color.labelSecondary)
+                        Text(verbatim: areaCategory == .other
+                             ? "Tap a quick-add area below for keys, meters, patio, garage, or any custom area."
+                             : "Tap Add Area below to include rooms.")
+                            .font(.caption)
+                            .foregroundStyle(BC.Color.labelTertiary)
+                    }
+                    .padding(.vertical, 6)
+                } else {
+                    ForEach(visibleRooms) { room in
+                        RoomRow(stay: stay, room: room, phase: phase) {
+                            Haptics.tap()
+                            captureTarget = CaptureTarget(phase: phase, room: room)
+                        }
+                        .contextMenu {
+                            Button {
+                                importRoom = room
+                                showingImport = true
+                            } label: { Label(L("action.importPhotos"), systemImage: "photo.badge.plus") }
+                        }
+                    }
+                    .onDelete(perform: deleteVisibleRooms)
+                }
+
+                if areaCategory == .other && !quickAddOtherTemplates.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(quickAddOtherTemplates) { template in
+                                Button {
+                                    addTemplateArea(template)
+                                } label: {
+                                    HStack(spacing: 5) {
+                                        Image(systemName: "plus")
+                                            .font(.caption2.weight(.bold))
+                                        Image(systemName: template.symbol)
+                                            .font(.caption)
+                                        Text(verbatim: template.fallbackTitle)
+                                            .font(.caption.weight(.semibold))
+                                    }
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7)
+                                    .foregroundStyle(BC.Color.brand)
+                                    .background(BC.Color.brandSoft, in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
                 Button {
                     Haptics.selection()
-                    showingAddRoom = true
+                    newAreaCategory = areaCategory
+                    newAreaSymbol = areaCategory == .other ? CustomAreaIcons.all[1] : CustomAreaIcons.all[0]
+                    showingAddArea = true
                 } label: {
-                    Label(L("room.add"), systemImage: "plus")
+                    Label(areaCategory == .other ? "Add Other Area" : L("room.add"), systemImage: "plus")
                 }
             }
 
             Section {
                 Button {
                     Haptics.tap()
-                    captureTarget = CaptureTarget(phase: .incident, room: stay.orderedRooms.first)
+                    captureTarget = CaptureTarget(phase: .incident, room: nextRoom ?? stay.orderedRooms.first)
                 } label: {
                     Label(L("timeline.incident"), systemImage: "exclamationmark.triangle")
                 }
@@ -106,15 +173,16 @@ struct StayDetailView: View {
             if stay.bucket() == .past || stay.capturedRoomCount(for: .checkIn) == stay.rooms.count && !stay.rooms.isEmpty && Date() > stay.checkOut.addingTimeInterval(-86_400) {
                 phase = .checkOut
             }
+            if stay.coreRooms.isEmpty && !stay.otherRooms.isEmpty {
+                areaCategory = .other
+            }
         }
         .fullScreenCover(item: $captureTarget) { target in
             CaptureView(stay: stay, phase: target.phase, startRoom: target.room)
                 .environmentObject(store)
         }
-        .alert(L("room.add"), isPresented: $showingAddRoom) {
-            TextField(L("stay.field.name"), text: $newRoomName)
-            Button(L("action.cancel"), role: .cancel) { newRoomName = "" }
-            Button(L("action.add")) { addRoom() }
+        .sheet(isPresented: $showingAddArea) {
+            addAreaSheet
         }
         .confirmationDialog(L("stay.delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(L("stay.delete"), role: .destructive, action: deleteStay)
@@ -130,30 +198,40 @@ struct StayDetailView: View {
 
     private var header: some View {
         HStack(spacing: BC.Space.sm) {
-            Image(systemName: stay.type.symbol)
+            Image(systemName: stay.scope == .specificArea ? "scope" : stay.type.symbol)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(width: 52, height: 52)
                 .background(BC.Color.brandGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: stay.name).font(.title3.bold())
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(verbatim: stay.name).font(.title3.bold())
+                    if stay.scope == .specificArea {
+                        StatusPill(verbatim: "Specific Area", tone: .brand)
+                    }
+                }
                 Text(verbatim: "\(L(stay.type.labelKey)) · \(L(stay.role.labelKey))")
                     .font(.subheadline)
                     .foregroundStyle(BC.Color.labelSecondary)
                 Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
                     .font(.caption)
                     .foregroundStyle(BC.Color.labelTertiary)
+                if let daysLeft = stay.claimWindowDaysRemaining() {
+                    StatusPill(verbatim: "\(daysLeft)d left in 14-day claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
+                        .padding(.top, 2)
+                }
             }
             Spacer()
         }
         .padding(.vertical, BC.Space.xs)
     }
 
-    /// Circular progress ring card inspired by Figma 05 Check-in checklist.
+    /// Circular progress ring tracking the active category (Core Rooms vs Other Areas) cleanly.
     private var progressCard: some View {
-        let captured = stay.capturedRoomCount(for: phase)
-        let total = max(stay.rooms.count, 1)
-        let fraction = Double(captured) / Double(total)
+        let roomsInCat = visibleRooms
+        let captured = stay.capturedRoomCount(for: phase, category: areaCategory)
+        let total = max(roomsInCat.count, 1)
+        let fraction = roomsInCat.isEmpty ? 0.0 : Double(captured) / Double(total)
         return HStack(spacing: BC.Space.md) {
             ZStack {
                 Circle()
@@ -163,14 +241,14 @@ struct StayDetailView: View {
                     .stroke(phase.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(BC.Motion.gentleSpring, value: fraction)
-                Text(verbatim: "\(captured)/\(stay.rooms.count)")
+                Text(verbatim: "\(captured)/\(roomsInCat.count)")
                     .font(.caption.weight(.bold).monospacedDigit())
                     .foregroundStyle(BC.Color.labelPrimary)
             }
             .frame(width: 46, height: 46)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: progressText(captured: captured, total: stay.rooms.count))
+                Text(verbatim: "\(areaCategory.title) · \(progressText(captured: captured, total: roomsInCat.count))")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BC.Color.labelPrimary)
                 Text(verbatim: L("capture.hint.corners"))
@@ -182,23 +260,95 @@ struct StayDetailView: View {
         .padding(.vertical, 4)
     }
 
-    private var nextRoom: Room? {
-        stay.orderedRooms.first { stay.captures(in: $0, phase: phase).isEmpty } ?? stay.orderedRooms.first
+    private var addAreaSheet: some View {
+        NavigationStack {
+            Form {
+                Section("Area Details") {
+                    TextField("Area name (e.g. Lockbox, Balcony, Suite 2B)", text: $newAreaName)
+                        .textInputAutocapitalization(.words)
+                    Picker("Category", selection: $newAreaCategory) {
+                        ForEach(RoomCategory.allCases) { cat in
+                            Text(verbatim: cat.title).tag(cat)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Section("Icon") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 12) {
+                        ForEach(CustomAreaIcons.all, id: \.self) { symbol in
+                            let active = newAreaSymbol == symbol
+                            Button {
+                                Haptics.selection()
+                                newAreaSymbol = symbol
+                            } label: {
+                                Image(systemName: symbol)
+                                    .font(.title3)
+                                    .foregroundStyle(active ? .white : BC.Color.labelPrimary)
+                                    .frame(width: 40, height: 40)
+                                    .background(active ? BC.Color.brand : BC.Color.bgGrouped, in: Circle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 6)
+                }
+            }
+            .navigationTitle("Add Area")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L("action.cancel")) {
+                        newAreaName = ""
+                        showingAddArea = false
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("action.add")) {
+                        addCustomArea()
+                        showingAddArea = false
+                    }
+                    .disabled(newAreaName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 
-    private func addRoom() {
-        let trimmed = newRoomName.trimmingCharacters(in: .whitespaces)
-        newRoomName = ""
-        guard !trimmed.isEmpty else { return }
-        let room = Room(customName: trimmed, order: (stay.rooms.map(\.order).max() ?? -1) + 1)
+    private var nextRoom: Room? {
+        visibleRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
+            ?? visibleRooms.first
+            ?? stay.orderedRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
+            ?? stay.orderedRooms.first
+    }
+
+    private func addTemplateArea(_ template: RoomTemplate) {
+        let room = Room(template: template, order: (stay.rooms.map(\.order).max() ?? -1) + 1)
         modelContext.insert(room)
         room.stay = stay
         try? modelContext.save()
         Haptics.success()
     }
 
-    private func deleteRooms(at offsets: IndexSet) {
-        let rooms = stay.orderedRooms
+    private func addCustomArea() {
+        let trimmed = newAreaName.trimmingCharacters(in: .whitespacesAndNewlines)
+        newAreaName = ""
+        guard !trimmed.isEmpty else { return }
+        let room = Room(
+            customName: trimmed,
+            category: newAreaCategory,
+            symbol: newAreaSymbol,
+            order: (stay.rooms.map(\.order).max() ?? -1) + 1
+        )
+        modelContext.insert(room)
+        room.stay = stay
+        areaCategory = newAreaCategory
+        try? modelContext.save()
+        Haptics.success()
+    }
+
+    private func deleteVisibleRooms(at offsets: IndexSet) {
+        let rooms = visibleRooms
         for index in offsets {
             let room = rooms[index]
             for capture in stay.captures where capture.room?.id == room.id {
@@ -210,6 +360,7 @@ struct StayDetailView: View {
     }
 
     private func deleteStay() {
+        ReminderScheduler.cancel(for: stay.id)
         for capture in stay.captures { EvidenceStore.shared.delete(fileName: capture.fileName) }
         modelContext.delete(stay)
         try? modelContext.save()
