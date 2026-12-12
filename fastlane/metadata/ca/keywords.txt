@@ -1,1 +1,1 @@
-pis,llogater,propietari,hotel,inventari,reclamació,apartament,turístic,entrada,sortida,foto,pdf
+pis,llogater,propietari,inventari,habitatge,turístic,amfitrió,hoste,apartament,hotel,entrada,sortida

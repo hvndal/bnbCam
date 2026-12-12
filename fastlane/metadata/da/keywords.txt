@@ -1,1 +1,1 @@
-lejebolig,indflytning,fraflytning,lejer,udlejer,hotel,sommerhus,syn,lejlighed,tilstand,tjek,ud
+indflytningsrapport,fraflytningsrapport,indflytningssyn,lejer,udlejer,sommerhus,feriebolig,vært

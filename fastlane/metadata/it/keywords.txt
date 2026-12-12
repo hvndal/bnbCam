@@ -1,1 +1,1 @@
-caparra,deposito,affitto,inquilino,proprietario,hotel,vacanze,verbale,consegna,ispezione,ospite,host
+caparra,deposito,affitto,inquilino,verbale,consegna,inventario,locazione,casa,vacanze,ospite,host

@@ -1,1 +1,1 @@
-byt,nájomca,prenajímateľ,hotel,apartmán,chata,preberanie,protokol,inšpekcia,stav,odchod,príchod
+byt,nájom,nájomca,prenajímateľ,preberací,odovzdávací,protokol,ubytovanie,apartmán,chata,depozit

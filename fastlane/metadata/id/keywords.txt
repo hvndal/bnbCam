@@ -1,1 +1,1 @@
-apartemen,penyewa,pemilik,hotel,vila,serah,terima,inspeksi,klaim,kontrakan,masuk,keluar,laporan
+apartemen,penyewa,pemilik,villa,serah,terima,berita,acara,kontrakan,kerusakan,jaminan,homestay,hotel

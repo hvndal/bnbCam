@@ -1,1 +1,1 @@
-byt,nájemník,pronajímatel,hotel,apartmán,chata,předání,protokol,inspekce,stav,odjezd,příjezd
+byt,nájem,nájemník,pronajímatel,předávací,protokol,předání,ubytování,apartmán,chata,chalupa,hotel

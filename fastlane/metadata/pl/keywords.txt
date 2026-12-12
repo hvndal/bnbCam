@@ -1,1 +1,1 @@
-wynajem,mieszkanie,najemca,wynajmujący,hotel,apartament,protokół,zdawczy,odbiór,lokal,zwrot,czas
+wynajem,mieszkanie,najemca,wynajmujący,protokół,zdawczo,odbiorczy,apartament,noclegi,zniszczenia

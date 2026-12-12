@@ -1,1 +1,1 @@
-varščina,najem,stanovanje,škoda,najemnik,najemodajalec,hotel,apartma,primopredaja,zapisnik
+primopredaja,primopredajni,stanovanje,apartma,najemnik,najemodajalec,gost,gostitelj,inventar,hotel

@@ -1,1 +1,1 @@
-caution,dépôt,garantie,locataire,propriétaire,bailleur,dommages,location,hôtel,gîte,litige,sortie
+caution,edl,locataire,propriétaire,location,saisonnière,dégradation,gîte,conciergerie,horodaté,photo

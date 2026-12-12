@@ -1,1 +1,1 @@
-arrendamento,inquilino,senhorio,hotel,alojamento,apartamento,casa,inspeção,fotos,relatório,saída
+alojamento,local,arrendamento,inventário,inquilino,senhorio,hóspede,anfitrião,entrada,saída,aluguer

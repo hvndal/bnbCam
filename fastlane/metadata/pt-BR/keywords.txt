@@ -1,1 +1,1 @@
-aluguel,imóvel,inquilino,locatário,proprietário,laudo,hotel,temporada,hospedagem,hóspede,saída,casa
+laudo,aluguel,temporada,imóvel,inquilino,locação,entrada,saída,anfitrião,hóspede,checklist,locador

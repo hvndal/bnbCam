@@ -1,1 +1,1 @@
-leilighet,leiebolig,leietaker,utleier,hotell,hytte,overtakelse,befaring,innflytting,utflytting,rom
+overtakelsesprotokoll,leiebolig,leietaker,utleier,hytte,feriebolig,innflytting,utflytting,leilighet

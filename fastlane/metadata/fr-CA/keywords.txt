@@ -1,1 +1,1 @@
-dommages,locataire,propriétaire,hôtel,chalet,constat,litige,appartement,entrée,sortie,bail,garant
+inspection,locataire,propriétaire,locateur,chalet,condo,dépôt,sécurité,logement,bail,location,hôte

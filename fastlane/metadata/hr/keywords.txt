@@ -1,1 +1,1 @@
-stan,najmoprimac,najmodavac,hotel,apartman,primopredaja,zapisnik,dolazak,odlazak,spor,dokazi,soba
+depozit,jamčevina,primopredaja,stan,apartman,iznajmljivač,najmoprimac,najmodavac,gost,domaćin,hotel

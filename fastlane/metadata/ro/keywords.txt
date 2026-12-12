@@ -1,1 +1,1 @@
-închiriere,chiriaș,proprietar,hotel,apartament,predare,primire,cazare,inspecție,dispută,raport
+proces,verbal,poze,dovadă,chiriaș,proprietar,închiriere,regim,hotelier,cazare,apartament,inventar

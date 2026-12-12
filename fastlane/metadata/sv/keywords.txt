@@ -1,1 +1,1 @@
-hyresrätt,andrahand,hyresgäst,hyresvärd,hotell,stuga,besiktning,flytt,lägenhet,incheckning,ut,rum
+besiktningsprotokoll,besiktning,andrahand,hyresgäst,hyresvärd,stuga,semesterboende,bostad,uthyrning

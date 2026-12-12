@@ -1,1 +1,1 @@
-kondo,penyewa,tuan,rumah,hotel,homestay,serahan,pemeriksaan,bilik,masuk,keluar,laporan,tuntutan
+kondo,penyewa,tuan,rumah,homestay,gambar,inventori,bilik,rosak,check,in,out,owner,hotel,tuntutan

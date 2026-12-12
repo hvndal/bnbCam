@@ -1,5 +1,5 @@
 locale,name,subtitle,keywords,keywords_chars,promotional_text,description
-en-US,BeforeCam,Rental Deposit & Damage Proof,"inspection,photo,landlord,tenant,hotel,host,guest,bnb,bed,breakfast,checkin,checkout,move,claim",95,"Photograph every room at check-in and check-out. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.","Prove the place was fine.
+en-US,BeforeCam: Stay Proof Photos,Rental Deposit & Damage Proof,"inspection,photo,landlord,tenant,hotel,host,guest,bnb,bed,breakfast,checkin,checkout,move,claim",95,"Photograph every room at check-in and check-out. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.","Prove the place was fine.
 
 BeforeCam turns your iPhone into an evidence camera for every stay: hotels, short-term rentals, inns and long-term lets. Walk room by room at check-in and check-out, and every photo and video is stamped with time, location and device details, then sealed so any later edit shows.
 
@@ -15,7 +15,7 @@ Private by design: no account, no cloud. Your photos stay on your iPhone until y
 For guests, hosts, tenants and landlords.
 
 Free to download. Monthly plans by number of properties, from one up to your whole portfolio. Cancel anytime in your Apple Account."
-en-GB,BeforeCam,Tenancy Deposit & Damage Proof,"rental,inspection,landlord,tenant,letting,hotel,holiday,bnb,bed,breakfast,photo,inventory,checkout",98,"Photograph every room when you arrive and leave. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.","Prove the place was fine.
+en-GB,BeforeCam: Stay Proof Photos,Tenancy Deposit & Damage Proof,"rental,inspection,landlord,tenant,letting,hotel,holiday,bnb,bed,breakfast,inventory,checkout,move",97,"Photograph every room when you arrive and leave. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.","Prove the place was fine.
 
 BeforeCam turns your iPhone into an evidence camera for every stay: hotels, short-term rentals, inns and long-term lets. Walk room by room at check-in and check-out, and every photo and video is stamped with time, location and device details, then sealed so any later edit shows.
 
@@ -31,7 +31,7 @@ Private by design: no account, no cloud. Your photos stay on your iPhone until y
 For guests, hosts, tenants and landlords.
 
 Free to download. Monthly plans by number of properties, from one up to your whole portfolio. Cancel anytime in your Apple Account."
-en-AU,BeforeCam,Bond & Condition Report Proof,"rental,deposit,damage,inspection,tenant,landlord,hotel,host,guest,bnb,bed,breakfast,photo,ingoing",97,"Photograph every room when you arrive and leave. Every shot is time-stamped, located and sealed on your iPhone, ready for any bond or damage claim.","Prove the place was fine.
+en-AU,BeforeCam: Stay Proof Photos,Bond & Condition Report Proof,"rental,deposit,damage,inspection,tenant,landlord,hotel,host,guest,bnb,bed,breakfast,ingoing,exit",96,"Photograph every room when you arrive and leave. Every shot is time-stamped, located and sealed on your iPhone, ready for any bond or damage claim.","Prove the place was fine.
 
 BeforeCam turns your iPhone into an evidence camera for every stay: hotels, short-term rentals, inns and long-term lets. Walk room by room at check-in and check-out, and every photo and video is stamped with time, location and device details, then sealed so any later edit shows.
 
@@ -47,7 +47,7 @@ Private by design: no account, no cloud. Your photos stay on your iPhone until y
 For guests, hosts, tenants and landlords.
 
 Free to download. Monthly plans by number of properties, from one up to your whole portfolio. Cancel anytime in your Apple Account."
-en-CA,BeforeCam,Damage Deposit & Rental Proof,"inspection,move,condition,report,landlord,tenant,hotel,host,guest,bnb,bed,breakfast,photo,checklist",99,"Photograph every room at check-in and check-out. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.","Prove the place was fine.
+en-CA,BeforeCam: Stay Proof Photos,Damage Deposit & Rental Proof,"inspection,move,condition,report,landlord,tenant,hotel,host,guest,bnb,bed,breakfast,checklist,exit",98,"Photograph every room at check-in and check-out. Every shot is time-stamped, located and sealed on your iPhone, ready for any deposit or damage claim.","Prove the place was fine.
 
 BeforeCam turns your iPhone into an evidence camera for every stay: hotels, short-term rentals, inns and long-term lets. Walk room by room at check-in and check-out, and every photo and video is stamped with time, location and device details, then sealed so any later edit shows.
 
@@ -63,7 +63,7 @@ Private by design: no account, no cloud. Your photos stay on your iPhone until y
 For guests, hosts, tenants and landlords.
 
 Free to download. Monthly plans by number of properties, from one up to your whole portfolio. Cancel anytime in your Apple Account."
-fr-FR,BeforeCam,État des lieux & preuves photo,"caution,dépôt,garantie,locataire,propriétaire,bailleur,dégâts,dommages,location,hôtel,gîte,litige",97,"Photographiez chaque pièce à l’arrivée et au départ. Chaque photo est horodatée, géolocalisée et scellée sur votre iPhone, prête pour tout litige.","Prouvez que tout était en ordre.
+fr-FR,BeforeCam: Preuves Séjour,État des lieux & dégâts,"caution,edl,locataire,propriétaire,location,saisonnière,dégradation,gîte,conciergerie,horodaté,photo",100,"Photographiez chaque pièce à l’arrivée et au départ. Chaque photo est horodatée, géolocalisée et scellée sur votre iPhone, prête pour tout litige.","Prouvez que tout était en ordre.
 
 BeforeCam transforme votre iPhone en appareil de preuve pour chaque séjour : hôtels, locations courte durée, auberges et logements à l’année. Faites le tour pièce par pièce à l’arrivée et au départ : chaque photo et vidéo reçoit l’heure, le lieu et les infos de l’appareil, puis elle est scellée pour que toute retouche se voie.
 
@@ -79,7 +79,7 @@ Privé dès la conception : ni compte ni cloud. Vos photos restent sur votre iPh
 Pour voyageurs, hôtes, locataires et propriétaires.
 
 Téléchargement gratuit. Abonnements mensuels selon le nombre de biens, d'un seul à tout votre parc. Résiliation à tout moment depuis votre compte Apple."
-fr-CA,BeforeCam,Preuve photo pour vos séjours,"inspection,dépôt,logement,dommages,locataire,propriétaire,hôtel,chalet,constat,litige,appartement",97,"Photographiez chaque pièce à l’arrivée et au départ. Chaque photo est horodatée, géolocalisée et scellée sur votre iPhone, prête pour tout litige.","Prouvez que tout était en ordre.
+fr-CA,BeforeCam: Preuves Séjour,État des lieux & dommages,"inspection,locataire,propriétaire,locateur,chalet,condo,dépôt,sécurité,logement,bail,location,hôte",98,"Photographiez chaque pièce à l’arrivée et au départ. Chaque photo est horodatée, géolocalisée et scellée sur votre iPhone, prête pour tout litige.","Prouvez que tout était en ordre.
 
 BeforeCam transforme votre iPhone en appareil de preuve pour chaque séjour : hôtels, locations courte durée, auberges et logements à l’année. Faites le tour pièce par pièce à l’arrivée et au départ : chaque photo et vidéo reçoit l’heure, le lieu et les infos de l’appareil, puis elle est scellée pour que toute retouche se voie.
 
@@ -95,7 +95,7 @@ Privé dès la conception : ni compte ni cloud. Vos photos restent sur votre iPh
 Pour voyageurs, hôtes, locataires et propriétaires.
 
 Téléchargement gratuit. Abonnements mensuels selon le nombre de biens, d'un seul à tout votre parc. Annulation en tout temps depuis votre compte Apple."
-de-DE,BeforeCam,Kaution & Schäden: Fotobeweis,"übergabeprotokoll,mieter,vermieter,mietwohnung,ferienwohnung,hotel,mängel,foto,gast,gastgeber,miete",99,"Fotografiere jeden Raum beim Check-in und Check-out. Jedes Foto bekommt Zeit, Ort und ein Siegel auf deinem iPhone, bereit für jeden Kautionsstreit.","Beweise, dass alles in Ordnung war.
+de-DE,BeforeCam: Miet-Fotobeweis,Kaution & Schäden belegen,"übergabeprotokoll,wohnungsübergabe,mieter,vermieter,wohnung,ferienwohnung,mängel,gastgeber,auszug",97,"Fotografiere jeden Raum beim Check-in und Check-out. Jedes Foto bekommt Zeit, Ort und ein Siegel auf deinem iPhone, bereit für jeden Kautionsstreit.","Beweise, dass alles in Ordnung war.
 
 BeforeCam macht dein iPhone zur Beweiskamera für jeden Aufenthalt: Hotels, Ferienwohnungen, Pensionen und Mietwohnungen. Geh beim Check-in und Check-out Raum für Raum durch. Jedes Foto und Video erhält Zeit, Ort und Gerätedaten und wird versiegelt, sodass jede spätere Änderung auffällt.
 
@@ -111,7 +111,7 @@ Privat von Grund auf: kein Konto, keine Cloud. Deine Fotos bleiben auf deinem iP
 Für Gäste, Gastgeber, Mieter und Vermieter.
 
 Kostenlos laden. Monatliche Tarife nach Anzahl der Objekte, von einem bis zum ganzen Portfolio. Jederzeit in deinem Apple-Account kündbar."
-it,BeforeCam,Cauzione e danni: prova foto,"caparra,deposito,affitto,inquilino,proprietario,hotel,vacanze,verbale,consegna,ispezione,ospite,host",100,"Fotografa ogni stanza al check-in e al check-out. Ogni scatto viene datato, geolocalizzato e sigillato sul tuo iPhone, pronto per ogni contestazione.","Dimostra che era tutto a posto.
+it,BeforeCam: Prove Soggiorno,Foto per cauzione e danni,"caparra,deposito,affitto,inquilino,verbale,consegna,inventario,locazione,casa,vacanze,ospite,host",97,"Fotografa ogni stanza al check-in e al check-out. Ogni scatto viene datato, geolocalizzato e sigillato sul tuo iPhone, pronto per ogni contestazione.","Dimostra che era tutto a posto.
 
 BeforeCam trasforma il tuo iPhone in una fotocamera di prova per ogni soggiorno: hotel, affitti brevi, locande e case in affitto. Fai il giro stanza per stanza al check-in e al check-out: ogni foto e video riceve ora, luogo e dati del dispositivo e viene sigillato, così ogni modifica successiva si nota.
 
@@ -127,7 +127,7 @@ Privato per scelta: nessun account, nessun cloud. Le foto restano sul tuo iPhone
 Per ospiti, host, inquilini e proprietari.
 
 Download gratuito. Piani mensili in base al numero di immobili, da uno fino a tutto il tuo portafoglio. Annulli quando vuoi dal tuo account Apple."
-es-ES,BeforeCam,Prueba de fianza y daños,"alquiler,inquilino,casero,propietario,piso,hotel,vacacional,inspección,fotos,evidencia,inventario",97,"Fotografía cada habitación al llegar y al salir. Cada foto queda fechada, ubicada y sellada en tu iPhone, lista para cualquier reclamación.","Demuestra que todo estaba bien.
+es-ES,BeforeCam: Fotos de Estancia,Prueba de fianza y daños,"alquiler,inventario,inquilino,casero,piso,vacacional,turístico,anfitrión,huésped,vivienda,checkin",97,"Fotografía cada habitación al llegar y al salir. Cada foto queda fechada, ubicada y sellada en tu iPhone, lista para cualquier reclamación.","Demuestra que todo estaba bien.
 
 BeforeCam convierte tu iPhone en una cámara de pruebas para cada estancia: hoteles, alquileres vacacionales, posadas y pisos de alquiler. Recorre habitación por habitación al llegar y al salir: cada foto y vídeo lleva hora, ubicación y datos del dispositivo, y queda sellado para que cualquier cambio posterior se note.
 
@@ -143,7 +143,7 @@ Privado por diseño: sin cuenta ni nube. Tus fotos se quedan en tu iPhone hasta 
 Para huéspedes, anfitriones, inquilinos y caseros.
 
 Descarga gratuita. Planes mensuales según el número de propiedades, desde una hasta toda tu cartera. Cancela cuando quieras desde tu cuenta de Apple."
-es-MX,BeforeCam,Pruebas de depósito y daños,"renta,garantía,arrendador,inquilino,casero,departamento,hotel,inspección,fotos,evidencia,reporte",96,"Toma foto de cada habitación al llegar y al salir. Cada foto queda fechada, ubicada y sellada en tu iPhone, lista para cualquier reclamo.","Demuestra que todo estaba bien.
+es-MX,BeforeCam: Fotos de Estancia,Pruebas de depósito y daños,"renta,inventario,inquilino,arrendador,departamento,vacacional,anfitrión,huésped,evidencia,garantía",98,"Toma foto de cada habitación al llegar y al salir. Cada foto queda fechada, ubicada y sellada en tu iPhone, lista para cualquier reclamo.","Demuestra que todo estaba bien.
 
 BeforeCam convierte tu iPhone en una cámara de pruebas para cada estancia: hoteles, rentas vacacionales, posadas y casas en renta. Recorre habitación por habitación al llegar y al salir: cada foto y video lleva hora, ubicación y datos del dispositivo, y queda sellado para que cualquier cambio posterior se note.
 
@@ -159,7 +159,7 @@ Privado por diseño: sin cuenta ni nube. Tus fotos se quedan en tu iPhone hasta 
 Para huéspedes, anfitriones, inquilinos y arrendadores.
 
 Descarga gratuita. Planes mensuales según el número de propiedades, desde una hasta toda tu cartera. Cancela cuando quieras desde tu cuenta de Apple."
-pt-BR,BeforeCam,Provas de vistoria e caução,"aluguel,imóvel,inquilino,locatário,proprietário,danos,laudo,fotos,hotel,temporada,hospedagem,hóspede",100,"Fotografe cada cômodo no check-in e no check-out. Cada foto recebe data, local e selo no seu iPhone, pronta para qualquer disputa.","Prove que estava tudo certo.
+pt-BR,BeforeCam: Fotos de Vistoria,Provas de caução e danos,"laudo,aluguel,temporada,imóvel,inquilino,locação,entrada,saída,anfitrião,hóspede,checklist,locador",98,"Fotografe cada cômodo no check-in e no check-out. Cada foto recebe data, local e selo no seu iPhone, pronta para qualquer disputa.","Prove que estava tudo certo.
 
 O BeforeCam transforma o seu iPhone numa câmera de provas para cada estadia: hotéis, aluguéis de temporada, pousadas e imóveis alugados. Percorra cômodo por cômodo no check-in e no check-out: cada foto e vídeo recebe hora, local e dados do aparelho, e é selado para que qualquer edição posterior apareça.
 
@@ -175,7 +175,7 @@ Privado desde a concepção: sem conta e sem nuvem. Suas fotos ficam no iPhone a
 Para hóspedes, anfitriões, inquilinos e proprietários.
 
 Download grátis. Planos mensais conforme o número de imóveis, de um até todo o seu portfólio. Cancele quando quiser na sua conta Apple."
-pt-PT,BeforeCam,Prova em foto da sua estadia,"caução,vistoria,arrendamento,danos,inquilino,senhorio,hotel,alojamento local,apartamento,casa",93,"Fotografe cada divisão no check-in e no check-out. Cada foto recebe data, local e selo no seu iPhone, pronta para qualquer disputa.","Prove que estava tudo certo.
+pt-PT,BeforeCam: Prova de Estadia,"Caução, vistoria e danos","alojamento,local,arrendamento,inventário,inquilino,senhorio,hóspede,anfitrião,entrada,saída,aluguer",99,"Fotografe cada divisão no check-in e no check-out. Cada foto recebe data, local e selo no seu iPhone, pronta para qualquer disputa.","Prove que estava tudo certo.
 
 O BeforeCam transforma o seu iPhone numa câmara de provas para cada estadia: hotéis, alojamento local, pousadas e casas arrendadas. Percorra divisão por divisão no check-in e no check-out: cada foto e vídeo recebe hora, local e dados do aparelho, e é selado para que qualquer edição posterior apareça.
 
@@ -191,7 +191,7 @@ Privado desde a conceção: sem conta e sem nuvem. As suas fotos ficam no iPhone
 Para hóspedes, anfitriões, inquilinos e senhorios.
 
 Transferência gratuita. Planos mensais consoante o número de imóveis, de um até todo o seu portefólio. Cancele quando quiser na sua conta Apple."
-nl-NL,BeforeCam,Fotobewijs voor elk verblijf,"borg,huur,huurwoning,schade,huurder,verhuurder,hotel,vakantiehuis,oplevering,inspectie,appartement",98,"Fotografeer elke kamer bij in- en uitchecken. Elke foto krijgt tijd, locatie en een zegel op je iPhone, klaar voor elk borggeschil.","Bewijs dat alles in orde was.
+nl-NL,BeforeCam: Fotobewijs Verhuur,"Borg, schade & opleverrapport","oplevering,opnamestaat,inspectie,huurwoning,huurder,verhuurder,vakantiewoning,vakantiehuis,huur,gast",100,"Fotografeer elke kamer bij in- en uitchecken. Elke foto krijgt tijd, locatie en een zegel op je iPhone, klaar voor elk borggeschil.","Bewijs dat alles in orde was.
 
 BeforeCam maakt van je iPhone een bewijscamera voor elk verblijf: hotels, vakantieverhuur, herbergen en huurwoningen. Loop bij het in- en uitchecken kamer voor kamer rond. Elke foto en video krijgt tijd, locatie en apparaatgegevens en wordt verzegeld, zodat elke latere bewerking opvalt.
 
@@ -207,7 +207,7 @@ Privé vanaf de basis: geen account, geen cloud. Je foto’s blijven op je iPhon
 Voor gasten, hosts, huurders en verhuurders.
 
 Gratis te downloaden. Maandabonnementen op basis van het aantal woningen, van één tot je hele portfolio. Altijd opzegbaar in je Apple-account."
-ca,BeforeCam,Prova en foto de l’estada,"fiança,lloguer,pis,danys,llogater,propietari,hotel,inventari,reclamació,apartament,turístic",91,"Fotografia cada estança a l’entrada i a la sortida. Cada foto queda datada, ubicada i segellada a l’iPhone, a punt per a qualsevol reclamació.","Demostra que tot estava bé.
+ca,BeforeCam: Prova d’Estada,"Fiança, lloguer i danys","pis,llogater,propietari,inventari,habitatge,turístic,amfitrió,hoste,apartament,hotel,entrada,sortida",100,"Fotografia cada estança a l’entrada i a la sortida. Cada foto queda datada, ubicada i segellada a l’iPhone, a punt per a qualsevol reclamació.","Demostra que tot estava bé.
 
 BeforeCam converteix l’iPhone en una càmera de proves per a cada estada: hotels, pisos turístics, hostals i lloguers. Recorre estança per estança a l’entrada i a la sortida: cada foto i vídeo porta hora, ubicació i dades del dispositiu, i queda segellat perquè qualsevol canvi es noti.
 
@@ -221,7 +221,7 @@ BeforeCam converteix l’iPhone en una càmera de proves per a cada estada: hote
 Privat per disseny: sense compte ni núvol. Les fotos es queden a l’iPhone fins que les comparteixis.
 
 Descàrrega gratuïta. Plans mensuals segons el nombre de propietats, d'una fins a tota la teva cartera. Cancel·la quan vulguis des del teu compte d'Apple."
-da,BeforeCam,Fotobevis for hvert ophold,"depositum,lejebolig,indflytning,fraflytning,skade,lejer,udlejer,hotel,sommerhus,syn,lejlighed",93,"Fotografér hvert rum ved ankomst og afrejse. Hvert billede får tid, sted og et segl på din iPhone, klar til enhver depositumstvist.","Bevis, at alt var i orden.
+da,BeforeCam: Bevis ved udlejning,Fotobevis: depositum & skade,"indflytningsrapport,fraflytningsrapport,indflytningssyn,lejer,udlejer,sommerhus,feriebolig,vært",95,"Fotografér hvert rum ved ankomst og afrejse. Hvert billede får tid, sted og et segl på din iPhone, klar til enhver depositumstvist.","Bevis, at alt var i orden.
 
 BeforeCam gør din iPhone til et beviskamera til hvert ophold: hoteller, ferieboliger, kroer og lejeboliger. Gå rum for rum ved ankomst og afrejse. Hvert foto og video får tid, sted og enhedsdata og forsegles, så enhver senere ændring kan ses.
 
@@ -235,7 +235,7 @@ BeforeCam gør din iPhone til et beviskamera til hvert ophold: hoteller, feriebo
 Privat fra starten: ingen konto, ingen sky. Dine billeder bliver på din iPhone, til du deler dem.
 
 Gratis at downloade. Månedlige abonnementer efter antal ejendomme, fra én til hele din portefølje. Opsig når som helst i din Apple-konto."
-fi,BeforeCam,Kuvatodiste joka majoitukseen,"vuokravakuus,vuokra-asunto,vahinko,vuokralainen,vuokranantaja,hotelli,mökki,tarkastus,muutto",92,"Kuvaa jokainen huone saapuessa ja lähtiessä. Jokainen kuva saa ajan, sijainnin ja sinetin iPhonessasi, valmiina mihin tahansa kiistaan.","Todista, että kaikki oli kunnossa.
+fi,BeforeCam: Majoitustodiste,Kuvatodiste: vakuus & vahingot,"muuttotarkastus,vuokravakuus,takuuvuokra,vuokralainen,vuokranantaja,mökki,asunto,lyhytvuokraus,loma",99,"Kuvaa jokainen huone saapuessa ja lähtiessä. Jokainen kuva saa ajan, sijainnin ja sinetin iPhonessasi, valmiina mihin tahansa kiistaan.","Todista, että kaikki oli kunnossa.
 
 BeforeCam tekee iPhonestasi todistekameran jokaiseen majoitukseen: hotelleihin, lomahuoneistoihin, majataloihin ja vuokra-asuntoihin. Kierrä huone kerrallaan saapuessa ja lähtiessä. Jokainen kuva ja video saa ajan, sijainnin ja laitetiedot ja sinetöidään, joten myöhemmät muutokset näkyvät.
 
@@ -249,7 +249,7 @@ BeforeCam tekee iPhonestasi todistekameran jokaiseen majoitukseen: hotelleihin, 
 Yksityinen alusta asti: ei tiliä, ei pilveä. Kuvasi pysyvät iPhonessasi, kunnes jaat ne.
 
 Lataus on ilmainen. Kuukausitilaukset kiinteistöjen määrän mukaan, yhdestä koko salkkuusi. Peruuta milloin tahansa Apple-tililtäsi."
-no,BeforeCam,Fotobevis for hvert opphold,"depositum,leilighet,leiebolig,skade,leietaker,utleier,hotell,hytte,overtakelse,befaring,innflytting",99,"Fotografer hvert rom ved innsjekking og utsjekking. Hvert bilde får tid, sted og segl på iPhonen din, klart for enhver depositumstvist.","Bevis at alt var i orden.
+no,BeforeCam: Bevis ved utleie,Fotobevis: depositum & skade,"overtakelsesprotokoll,leiebolig,leietaker,utleier,hytte,feriebolig,innflytting,utflytting,leilighet",99,"Fotografer hvert rom ved innsjekking og utsjekking. Hvert bilde får tid, sted og segl på iPhonen din, klart for enhver depositumstvist.","Bevis at alt var i orden.
 
 BeforeCam gjør iPhonen din til et beviskamera for hvert opphold: hoteller, ferieboliger, vertshus og leieboliger. Gå rom for rom ved innsjekking og utsjekking. Hvert bilde og hver video får tid, sted og enhetsdata og forsegles, så enhver senere endring synes.
 
@@ -263,7 +263,7 @@ BeforeCam gjør iPhonen din til et beviskamera for hvert opphold: hoteller, feri
 Privat fra bunnen av: ingen konto, ingen sky. Bildene blir på iPhonen til du deler dem.
 
 Gratis å laste ned. Månedlige abonnementer etter antall eiendommer, fra én til hele porteføljen din. Si opp når som helst i Apple-kontoen din."
-sv,BeforeCam,Fotobevis för varje vistelse,"deposition,hyresrätt,andrahand,skada,hyresgäst,hyresvärd,hotell,stuga,besiktning,flytt,lägenhet",95,"Fotografera varje rum vid in- och utcheckning. Varje bild får tid, plats och försegling på din iPhone, redo för varje depositionstvist.","Bevisa att allt var i sin ordning.
+sv,BeforeCam: Vistelsebevis,Fotobevis: deposition & skada,"besiktningsprotokoll,besiktning,andrahand,hyresgäst,hyresvärd,stuga,semesterboende,bostad,uthyrning",99,"Fotografera varje rum vid in- och utcheckning. Varje bild får tid, plats och försegling på din iPhone, redo för varje depositionstvist.","Bevisa att allt var i sin ordning.
 
 BeforeCam gör din iPhone till en beviskamera för varje vistelse: hotell, semesterboenden, värdshus och hyresbostäder. Gå rum för rum vid in- och utcheckning. Varje bild och video får tid, plats och enhetsdata och förseglas, så att varje senare ändring syns.
 
@@ -277,7 +277,7 @@ BeforeCam gör din iPhone till en beviskamera för varje vistelse: hotell, semes
 Privat från grunden: inget konto, inget moln. Bilderna stannar på din iPhone tills du delar dem.
 
 Gratis att ladda ner. Månadsplaner efter antal fastigheter, från en till hela din portfölj. Avsluta när du vill i ditt Apple-konto."
-hr,BeforeCam,Foto dokaz za svaki boravak,"depozit,najam,stan,šteta,najmoprimac,najmodavac,hotel,apartman,primopredaja,zapisnik,smještaj",93,"Fotografirajte svaku prostoriju pri dolasku i odlasku. Svaka fotografija dobiva vrijeme, lokaciju i pečat na iPhoneu, spremna za svaki spor.","Dokažite da je sve bilo u redu.
+hr,BeforeCam: Foto Dokaz Smještaj,"Polog, najam i šteta: zapisnik","depozit,jamčevina,primopredaja,stan,apartman,iznajmljivač,najmoprimac,najmodavac,gost,domaćin,hotel",99,"Fotografirajte svaku prostoriju pri dolasku i odlasku. Svaka fotografija dobiva vrijeme, lokaciju i pečat na iPhoneu, spremna za svaki spor.","Dokažite da je sve bilo u redu.
 
 BeforeCam pretvara vaš iPhone u kameru za dokaze na svakom boravku: hoteli, apartmani, pansioni i najmovi. Prođite prostoriju po prostoriju pri dolasku i odlasku. Svaka fotografija i video dobivaju vrijeme, lokaciju i podatke o uređaju te se pečate, pa se svaka kasnija izmjena vidi.
 
@@ -291,7 +291,7 @@ BeforeCam pretvara vaš iPhone u kameru za dokaze na svakom boravku: hoteli, apa
 Privatnost u temelju: bez računa i bez oblaka. Fotografije ostaju na iPhoneu dok ih ne podijelite.
 
 Preuzimanje je besplatno. Mjesečni planovi prema broju nekretnina, od jedne do cijelog portfelja. Otkažite bilo kada u svom Apple računu."
-cs,BeforeCam,Fotodůkaz pro každý pobyt,"kauce,pronájem,byt,škoda,nájemník,pronajímatel,hotel,apartmán,předávací protokol,chata",86,"Vyfoťte každou místnost při příjezdu i odjezdu. Každá fotka dostane čas, polohu a pečeť v iPhonu, připravená pro jakýkoli spor.","Dokažte, že bylo vše v pořádku.
+cs,BeforeCam: Fotodůkaz Pobytu,"Kauce, pronájem a škody","byt,nájem,nájemník,pronajímatel,předávací,protokol,předání,ubytování,apartmán,chata,chalupa,hotel",97,"Vyfoťte každou místnost při příjezdu i odjezdu. Každá fotka dostane čas, polohu a pečeť v iPhonu, připravená pro jakýkoli spor.","Dokažte, že bylo vše v pořádku.
 
 BeforeCam promění váš iPhone v důkazní fotoaparát pro každý pobyt: hotely, apartmány, penziony i pronájmy. Projděte místnost po místnosti při příjezdu i odjezdu. Každá fotka a video dostane čas, polohu a údaje o zařízení a zapečetí se, takže každá pozdější úprava je vidět.
 
@@ -305,7 +305,7 @@ BeforeCam promění váš iPhone v důkazní fotoaparát pro každý pobyt: hote
 Soukromí v základu: žádný účet, žádný cloud. Fotky zůstanou v iPhonu, dokud je nesdílíte.
 
 Stažení zdarma. Měsíční tarify podle počtu nemovitostí, od jedné až po celé portfolio. Zrušit můžete kdykoli v účtu Apple."
-el,BeforeCam,Φωτογραφική απόδειξη διαμονής,"εγγύηση,ενοίκιο,ενοικίαση,ζημιά,ενοικιαστής,ιδιοκτήτης,ξενοδοχείο,διαμέρισμα,παράδοση,βλάβη",91,"Φωτογραφίστε κάθε χώρο στην άφιξη και την αναχώρηση. Κάθε λήψη παίρνει ώρα, τοποθεσία και σφραγίδα στο iPhone σας.","Αποδείξτε ότι όλα ήταν εντάξει.
+el,BeforeCam: Παράδοση-Παραλαβή,"Εγγύηση, ενοίκιο & ζημιές","πρωτόκολλο,μίσθωση,βραχυχρόνια,ενοικιαστής,ιδιοκτήτης,ακίνητο,φωτογραφία,απογραφή,κατάλυμα,checkin",98,"Φωτογραφίστε κάθε χώρο στην άφιξη και την αναχώρηση. Κάθε λήψη παίρνει ώρα, τοποθεσία και σφραγίδα στο iPhone σας.","Αποδείξτε ότι όλα ήταν εντάξει.
 
 Το BeforeCam κάνει το iPhone σας κάμερα αποδείξεων για κάθε διαμονή: ξενοδοχεία, ενοικιαζόμενα καταλύματα, πανδοχεία και μισθωμένες κατοικίες. Περάστε χώρο προς χώρο στην άφιξη και την αναχώρηση. Κάθε φωτογραφία και βίντεο παίρνει ώρα, τοποθεσία και στοιχεία συσκευής και σφραγίζεται, ώστε κάθε μεταγενέστερη αλλαγή να φαίνεται.
 
@@ -319,7 +319,7 @@ el,BeforeCam,Φωτογραφική απόδειξη διαμονής,"εγγύ�
 Ιδιωτικό από τη σχεδίαση: χωρίς λογαριασμό, χωρίς cloud. Οι φωτογραφίες μένουν στο iPhone σας μέχρι να τις μοιραστείτε.
 
 Δωρεάν λήψη. Μηνιαία πλάνα ανάλογα με τον αριθμό ακινήτων, από ένα έως ολόκληρο το χαρτοφυλάκιό σας. Ακύρωση ανά πάσα στιγμή από τον λογαριασμό σας Apple."
-hu,BeforeCam,Fotós bizonyíték szálláshoz,"kaució,albérlet,bérlés,kár,bérlő,bérbeadó,szálloda,apartman,átadás,jegyzőkönyv,lakás",84,"Fotózz le minden helyiséget érkezéskor és távozáskor. Minden kép időt, helyet és pecsétet kap az iPhone-odon, bármilyen vitához.","Bizonyítsd, hogy minden rendben volt.
+hu,BeforeCam: Szállás Bizonyíték,Kaució és kár: fotó igazolás,"albérlet,bérlő,kiadó,lakás,átadás,átvételi,birtokbaadási,jegyzőkönyv,lakáskiadás,apartman,vendégház",99,"Fotózz le minden helyiséget érkezéskor és távozáskor. Minden kép időt, helyet és pecsétet kap az iPhone-odon, bármilyen vitához.","Bizonyítsd, hogy minden rendben volt.
 
 A BeforeCam bizonyítékrögzítő kamerává teszi az iPhone-odat minden szálláshoz: szállodákhoz, apartmanokhoz, fogadókhoz és albérletekhez. Járd végig helyiségenként érkezéskor és távozáskor. Minden fotó és videó időt, helyet és eszközadatot kap, majd lepecsételődik, így minden későbbi módosítás látszik.
 
@@ -333,7 +333,7 @@ A BeforeCam bizonyítékrögzítő kamerává teszi az iPhone-odat minden száll
 Alapból privát: nincs fiók, nincs felhő. A fotóid az iPhone-odon maradnak, amíg meg nem osztod őket.
 
 Ingyenesen letölthető. Havi csomagok az ingatlanok száma szerint, egyetlen ingatlantól a teljes portfólióig. Bármikor lemondható az Apple-fiókodban."
-pl,BeforeCam,Dowód zdjęciowy pobytu,"kaucja,wynajem,mieszkanie,szkoda,najemca,wynajmujący,hotel,apartament,protokół,zdawczo,odbiór",93,"Sfotografuj każde pomieszczenie przy przyjeździe i wyjeździe. Każde zdjęcie dostaje czas, miejsce i pieczęć na iPhonie, gotowe na każdy spór.","Udowodnij, że wszystko było w porządku.
+pl,BeforeCam: Dowód Pobytu,"Kaucja, najem i szkody: foto","wynajem,mieszkanie,najemca,wynajmujący,protokół,zdawczo,odbiorczy,apartament,noclegi,zniszczenia",96,"Sfotografuj każde pomieszczenie przy przyjeździe i wyjeździe. Każde zdjęcie dostaje czas, miejsce i pieczęć na iPhonie, gotowe na każdy spór.","Udowodnij, że wszystko było w porządku.
 
 BeforeCam zamienia iPhone’a w aparat do dowodów przy każdym pobycie: w hotelach, apartamentach, pensjonatach i wynajmowanych mieszkaniach. Przejdź pomieszczenie po pomieszczeniu przy zameldowaniu i wymeldowaniu. Każde zdjęcie i wideo dostaje czas, lokalizację i dane urządzenia, a potem pieczęć, więc każda późniejsza zmiana jest widoczna.
 
@@ -347,7 +347,7 @@ BeforeCam zamienia iPhone’a w aparat do dowodów przy każdym pobycie: w hotel
 Prywatność od podstaw: bez konta i bez chmury. Zdjęcia zostają na iPhonie, dopóki ich nie udostępnisz.
 
 Bezpłatne pobieranie. Miesięczne plany zależne od liczby nieruchomości, od jednej do całego portfela. Zrezygnujesz w dowolnym momencie na koncie Apple."
-ro,BeforeCam,Dovadă foto pentru sejururi,"garanție,chirie,închiriere,daune,chiriaș,proprietar,hotel,apartament,predare,regim hotelier",91,"Fotografiază fiecare încăpere la sosire și la plecare. Fiecare poză primește oră, loc și sigiliu pe iPhone, gata pentru orice dispută.","Dovedește că totul era în regulă.
+ro,BeforeCam: Predare-Primire,"Garanție, chirie și daune","proces,verbal,poze,dovadă,chiriaș,proprietar,închiriere,regim,hotelier,cazare,apartament,inventar",97,"Fotografiază fiecare încăpere la sosire și la plecare. Fiecare poză primește oră, loc și sigiliu pe iPhone, gata pentru orice dispută.","Dovedește că totul era în regulă.
 
 BeforeCam transformă iPhone-ul tău într-o cameră de dovezi pentru fiecare sejur: hoteluri, apartamente în regim hotelier, pensiuni și locuințe închiriate. Parcurge fiecare încăpere la check-in și la check-out. Fiecare fotografie și videoclip primește ora, locația și datele dispozitivului, apoi este sigilat, astfel încât orice modificare ulterioară să se vadă.
 
@@ -361,7 +361,7 @@ BeforeCam transformă iPhone-ul tău într-o cameră de dovezi pentru fiecare se
 Privat din construcție: fără cont, fără cloud. Fotografiile rămân pe iPhone până alegi să le partajezi.
 
 Descărcare gratuită. Planuri lunare în funcție de numărul de proprietăți, de la una la întregul portofoliu. Anulezi oricând din contul tău Apple."
-ru,BeforeCam,Фотодоказ для любого жилья,"залог,аренда,квартира,ущерб,арендатор,арендодатель,отель,посуточно,акт,приема,передачи,съем",91,"Снимайте каждую комнату при заселении и выселении. Каждое фото получает время, место и пломбу на вашем iPhone и готово к любому спору.","Докажите, что всё было в порядке.
+ru,BeforeCam: Фотоотчёт Аренды,"Залог, ущерб, фото до и после","аренда,квартира,депозит,акт,приема,передачи,опись,посуточно,арендатор,арендодатель,отель,жилье,съем",99,"Снимайте каждую комнату при заселении и выселении. Каждое фото получает время, место и пломбу на вашем iPhone и готово к любому спору.","Докажите, что всё было в порядке.
 
 BeforeCam превращает iPhone в камеру для доказательств на любом проживании: в отелях, посуточных квартирах, гостевых домах и съемном жилье. Пройдите по комнатам при заселении и выселении. Каждое фото и видео получает время, место и данные устройства и пломбируется, поэтому любая последующая правка будет заметна.
 
@@ -375,7 +375,7 @@ BeforeCam превращает iPhone в камеру для доказател�
 Приватность по умолчанию: без аккаунта и без облака. Фото остаются на iPhone, пока вы сами ими не поделитесь.
 
 Скачивание бесплатно. Месячные тарифы по числу объектов: от одного до всего портфеля. Отменить можно в любой момент в учётной записи Apple."
-sk,BeforeCam,Fotodôkaz pre každý pobyt,"kaucia,prenájom,byt,škoda,nájomca,prenajímateľ,hotel,apartmán,preberací protokol,chata",86,"Odfoťte každú miestnosť pri príchode aj odchode. Každá fotka dostane čas, polohu a pečať v iPhone, pripravená na akýkoľvek spor.","Dokážte, že bolo všetko v poriadku.
+sk,BeforeCam: Fotodôkaz Pobytu,"Kaucia, prenájom a škody","byt,nájom,nájomca,prenajímateľ,preberací,odovzdávací,protokol,ubytovanie,apartmán,chata,depozit",95,"Odfoťte každú miestnosť pri príchode aj odchode. Každá fotka dostane čas, polohu a pečať v iPhone, pripravená na akýkoľvek spor.","Dokážte, že bolo všetko v poriadku.
 
 BeforeCam premení váš iPhone na dôkazový fotoaparát pre každý pobyt: hotely, apartmány, penzióny aj prenájmy. Prejdite miestnosť po miestnosti pri príchode aj odchode. Každá fotka a video dostane čas, polohu a údaje o zariadení a zapečatí sa, takže každá neskoršia úprava je viditeľná.
 
@@ -389,7 +389,7 @@ BeforeCam premení váš iPhone na dôkazový fotoaparát pre každý pobyt: hot
 Súkromie v základe: žiadny účet, žiadny cloud. Fotky zostanú v iPhone, kým ich nezdieľate.
 
 Sťahovanie zdarma. Mesačné plány podľa počtu nehnuteľností, od jednej po celé portfólio. Zrušiť ich môžete kedykoľvek v účte Apple."
-sl,BeforeCam,Foto dokaz za vsako bivanje,"varščina,najem,stanovanje,škoda,najemnik,najemodajalec,hotel,apartma,primopredaja,zapisnik",90,"Fotografirajte vsak prostor ob prihodu in odhodu. Vsaka fotografija dobi čas, kraj in pečat v iPhonu, pripravljena za vsak spor.","Dokažite, da je bilo vse v redu.
+sl,BeforeCam: Foto zapisnik,"Najem, varščina, škoda: dokaz","primopredaja,primopredajni,stanovanje,apartma,najemnik,najemodajalec,gost,gostitelj,inventar,hotel",98,"Fotografirajte vsak prostor ob prihodu in odhodu. Vsaka fotografija dobi čas, kraj in pečat v iPhonu, pripravljena za vsak spor.","Dokažite, da je bilo vse v redu.
 
 BeforeCam spremeni vaš iPhone v kamero za dokaze ob vsakem bivanju: v hotelih, apartmajih, gostiščih in najemnih stanovanjih. Pojdite od prostora do prostora ob prihodu in odhodu. Vsaka fotografija in video dobi čas, lokacijo in podatke o napravi ter se zapečati, zato je vsaka poznejša sprememba vidna.
 
@@ -403,7 +403,7 @@ BeforeCam spremeni vaš iPhone v kamero za dokaze ob vsakem bivanju: v hotelih, 
 Zasebnost že v zasnovi: brez računa, brez oblaka. Fotografije ostanejo v iPhonu, dokler jih ne delite.
 
 Prenos je brezplačen. Mesečni paketi glede na število nepremičnin, od ene do celotnega portfelja. Kadar koli prekličite v računu Apple."
-tr,BeforeCam,Her konaklama için foto kanıt,"depozito,kira,kiralık,hasar,kiracı,ev sahibi,otel,daire,teslim,tutanak,apart,yazlık",83,"Girişte ve çıkışta her odayı fotoğraflayın. Her kare iPhone’unuzda saat, konum ve mühür alır; her depozito anlaşmazlığına hazır.","Her şeyin yolunda olduğunu kanıtlayın.
+tr,BeforeCam: Konaklama Kanıtı,"Depozito, kira, hasar tutanağı","kiralık,kiracı,ev,sahibi,teslim,tutanak,demirbaş,günlük,misafir,daire,otel,yazlık,anahtar,fotoğraf",98,"Girişte ve çıkışta her odayı fotoğraflayın. Her kare iPhone’unuzda saat, konum ve mühür alır; her depozito anlaşmazlığına hazır.","Her şeyin yolunda olduğunu kanıtlayın.
 
 BeforeCam, iPhone’unuzu her konaklama için bir kanıt kamerasına dönüştürür: oteller, kısa dönem kiralıklar, pansiyonlar ve kiralık evler. Girişte ve çıkışta oda oda dolaşın. Her fotoğraf ve video saat, konum ve cihaz bilgisi alır ve mühürlenir; sonradan yapılan her değişiklik görünür.
 
@@ -417,7 +417,7 @@ BeforeCam, iPhone’unuzu her konaklama için bir kanıt kamerasına dönüştü
 Tasarımdan gelen gizlilik: hesap yok, bulut yok. Fotoğraflarınız siz paylaşana kadar iPhone’unuzda kalır.
 
 İndirmek ücretsiz. Mülk sayısına göre aylık planlar, tek mülkten tüm portföyünüze kadar. Apple hesabınızdan istediğiniz zaman iptal edin."
-uk,BeforeCam,Фотодоказ для будь-якого житла,"застава,оренда,квартира,шкода,орендар,орендодавець,готель,подобово,акт,приймання,передачі",89,"Фотографуйте кожну кімнату під час заселення й виселення. Кожне фото отримує час, місце та пломбу на iPhone і готове до будь-якого спору.","Доведіть, що все було гаразд.
+uk,BeforeCam: Фотозвіт Оренди,"Застава, житло і шкода: доказ","оренда,квартира,депозит,завдаток,акт,приймання,передачі,опис,подобово,орендар,орендодавець,готель",97,"Фотографуйте кожну кімнату під час заселення й виселення. Кожне фото отримує час, місце та пломбу на iPhone і готове до будь-якого спору.","Доведіть, що все було гаразд.
 
 BeforeCam перетворює iPhone на камеру для доказів під час будь-якого проживання: у готелях, подобових квартирах, гостьових будинках та орендованому житлі. Пройдіть кімната за кімнатою під час заселення й виселення. Кожне фото й відео отримує час, місце та дані пристрою і пломбується, тож будь-яку пізнішу зміну буде видно.
 
@@ -431,7 +431,7 @@ BeforeCam перетворює iPhone на камеру для доказів п
 Приватність від початку: без облікового запису й без хмари. Фото лишаються на iPhone, доки ви ними не поділитеся.
 
 Завантаження безкоштовне. Місячні тарифи за кількістю об'єктів: від одного до всього портфеля. Скасувати можна будь-коли в обліковому записі Apple."
-ar-SA,BeforeCam,إثبات بالصور لكل إقامة,"تأمين,إيجار,شقة,أضرار,مستأجر,مؤجر,فندق,شاليه,استلام,تسليم,معاينة,عقار",69,صوّر كل غرفة عند الوصول والمغادرة. تحصل كل صورة على الوقت والموقع وختم على iPhone، جاهزة لأي نزاع على التأمين.,"أثبت أن المكان كان سليمًا.
+ar-SA,BeforeCam: إثبات صور الإقامة,حفظ التأمين وتوثيق الأضرار,"إيجار,شقة,مفروشة,مستأجر,مؤجر,مالك,ضمان,استلام,تسليم,معاينة,محضر,عقار,شاليه,استراحة,فندق,ضرر,تقرير",97,صوّر كل غرفة عند الوصول والمغادرة. تحصل كل صورة على الوقت والموقع وختم على iPhone، جاهزة لأي نزاع على التأمين.,"أثبت أن المكان كان سليمًا.
 
 يحوّل BeforeCam جهاز iPhone إلى كاميرا إثبات لكل إقامة: الفنادق والشقق المفروشة والنُزل والعقارات المؤجرة. تجوّل غرفةً غرفة عند الوصول والمغادرة. تحصل كل صورة وفيديو على الوقت والموقع وبيانات الجهاز ثم تُختم، فيظهر أي تعديل لاحق.
 
@@ -445,7 +445,7 @@ ar-SA,BeforeCam,إثبات بالصور لكل إقامة,"تأمين,إيجار
 خصوصية من الأساس: بلا حساب ولا سحابة. تبقى صورك على iPhone حتى تقرر مشاركتها.
 
 التنزيل مجاني. اشترك شهرياً بحسب عدد العقارات، من عقار واحد إلى محفظتك بالكامل. يمكنك الإلغاء في أي وقت من حساب Apple."
-he,BeforeCam,הוכחה מצולמת לכל שהייה,"פיקדון,שכירות,דירה,נזק,שוכר,משכיר,מלון,צימר,מסירה,פרוטוקול,נכס",62,"צלמו כל חדר בכניסה וביציאה. כל תמונה מקבלת שעה, מיקום וחותם ב‑iPhone, מוכנה לכל מחלוקת על פיקדון.","הוכיחו שהכול היה תקין.
+he,BeforeCam: הוכחת שהייה מצולמת,שמירת פיקדון ותיעוד נזקים,"שכירות,דירה,שוכר,משכיר,דייר,מלון,צימר,נופש,אירוח,מארח,מסירה,פרוטוקול,נכס,השכרה,ביטוח,נזק,חוזה,ראיות",99,"צלמו כל חדר בכניסה וביציאה. כל תמונה מקבלת שעה, מיקום וחותם ב‑iPhone, מוכנה לכל מחלוקת על פיקדון.","הוכיחו שהכול היה תקין.
 
 BeforeCam הופכת את ה‑iPhone למצלמת הוכחות לכל שהייה: מלונות, דירות נופש, צימרים ודירות שכורות. עברו חדר אחר חדר בצ׳ק-אין ובצ׳ק-אאוט. כל תמונה וסרטון מקבלים שעה, מיקום ופרטי מכשיר ונחתמים, כך שכל שינוי מאוחר נראה.
 
@@ -459,7 +459,7 @@ BeforeCam הופכת את ה‑iPhone למצלמת הוכחות לכל שהיי�
 פרטיות כבר בתכנון: בלי חשבון ובלי ענן. התמונות נשארות ב‑iPhone עד שתבחרו לשתף.
 
 ההורדה בחינם. מנויים חודשיים לפי מספר הנכסים, מנכס אחד ועד כל התיק שלך. אפשר לבטל בכל עת בחשבון ה-Apple."
-hi,BeforeCam,हर ठहराव का फ़ोटो सबूत,"सिक्योरिटी,डिपॉज़िट,किराया,फ़्लैट,नुकसान,किरायेदार,मकान मालिक,होटल,पीजी,होमस्टे",79,"चेक-इन और चेक-आउट पर हर कमरे की फ़ोटो लें। हर फ़ोटो को iPhone पर समय, जगह और सील मिलती है, किसी भी विवाद के लिए तैयार।","साबित करें कि जगह ठीक थी।
+hi,BeforeCam: स्टे फ़ोटो सबूत,"डिपॉज़िट, किराया, नुकसान प्रूफ","सिक्योरिटी,डिपॉजिट,फोटो,किरायेदार,मकान,मालिक,फ्लैट,पीजी,होमस्टे,होटल,रेंट,kiraya,kirayedar,makan,pg",99,"चेक-इन और चेक-आउट पर हर कमरे की फ़ोटो लें। हर फ़ोटो को iPhone पर समय, जगह और सील मिलती है, किसी भी विवाद के लिए तैयार।","साबित करें कि जगह ठीक थी।
 
 BeforeCam आपके iPhone को हर ठहराव के लिए सबूत कैमरा बना देता है: होटल, होमस्टे, गेस्टहाउस और किराये के घर। चेक-इन और चेक-आउट पर कमरा-दर-कमरा घूमें। हर फ़ोटो और वीडियो पर समय, जगह और डिवाइस की जानकारी दर्ज होती है और वह सील हो जाता है, ताकि बाद का कोई भी बदलाव दिख जाए।
 
@@ -473,7 +473,7 @@ BeforeCam आपके iPhone को हर ठहराव के लिए स
 शुरू से निजी: न अकाउंट, न क्लाउड। जब तक आप शेयर न करें, फ़ोटो आपके iPhone पर ही रहती हैं।
 
 डाउनलोड मुफ़्त है। संपत्तियों की संख्या के अनुसार मासिक प्लान, एक संपत्ति से लेकर आपके पूरे पोर्टफ़ोलियो तक। अपने Apple खाते से कभी भी रद्द करें।"
-ja,BeforeCam,入居・退去の写真記録で敷金を守る,"原状回復,賃貸,民泊,ホテル,宿泊,旅館,破損,傷,トラブル,立会い,立ち会い,証拠,証明,チェックイン,チェックアウト,大家,管理会社,借主,貸主,オーナー,ゲスト,ホスト,内見,カメラ,報告書",98,チェックインとチェックアウトで全室を撮影。すべての写真に日時・位置・封印がiPhone上で付き、敷金や破損トラブルにすぐ使えます。,"部屋の状態を、確かな証拠に。
+ja,BeforeCam: 入居退去の写真証拠,敷金・原状回復の撮影証明記録,"賃貸,民泊,ホテル,旅館,宿泊,破損,傷,トラブル,立会い,立ち会い,現況確認,チェックリスト,タイムスタンプ,改ざん,大家,管理会社,オーナー,ホスト,ゲスト,チェックイン,カメラ,報告書,引越",98,チェックインとチェックアウトで全室を撮影。すべての写真に日時・位置・封印がiPhone上で付き、敷金や破損トラブルにすぐ使えます。,"部屋の状態を、確かな証拠に。
 
 BeforeCamは、iPhoneをあらゆる滞在の証拠カメラにします。ホテル、民泊、旅館、賃貸住宅に対応。チェックインとチェックアウトで部屋ごとに撮影すると、写真と動画に日時・位置・端末情報が記録され、封印されます。あとからの編集はすぐ分かります。
 
@@ -487,7 +487,7 @@ BeforeCamは、iPhoneをあらゆる滞在の証拠カメラにします。ホ�
 プライバシー重視の設計：アカウントもクラウドも不要。共有するまで写真はiPhoneの中に保存されます。
 
 ダウンロードは無料です。物件数に応じた月額プランをご用意しています(1物件からポートフォリオ全体まで)。解約はAppleアカウントからいつでも可能です。"
-ko,BeforeCam,보증금 분쟁 대비 입주·퇴실 사진 증거,"월세,전세,원룸,파손,세입자,집주인,임대,임차인,숙소,호텔,펜션,민박,체크인,체크아웃,인증,기록,점검,체크리스트,카메라,하자,수리비,청구,환불,아파트,오피스텔,퇴거",91,"체크인과 체크아웃 때 모든 방을 촬영하세요. 모든 사진에 시간, 위치, 봉인이 iPhone에서 더해져 보증금 분쟁에 바로 쓸 수 있습니다.","숙소가 멀쩡했다는 걸 증명하세요.
+ko,BeforeCam: 입주·퇴실 사진 증거,보증금 분쟁 대비 촬영·봉인 기록,"원상복구,월세,전세,원룸,하자,파손,세입자,집주인,임대,숙소,펜션,민박,호텔,체크인,체크아웃,점검,체크리스트,타임스탬프,이사,퇴거,수리비,카메라,오피스텔,인증,기물,숙박,청구",97,"체크인과 체크아웃 때 모든 방을 촬영하세요. 모든 사진에 시간, 위치, 봉인이 iPhone에서 더해져 보증금 분쟁에 바로 쓸 수 있습니다.","숙소가 멀쩡했다는 걸 증명하세요.
 
 BeforeCam은 iPhone을 모든 숙박을 위한 증거 카메라로 바꿔 줍니다. 호텔, 단기 임대, 게스트하우스, 임대 주택 모두 지원합니다. 체크인과 체크아웃 때 방마다 촬영하면 사진과 동영상에 시간, 위치, 기기 정보가 기록되고 봉인되어 이후 수정이 바로 드러납니다.
 
@@ -501,7 +501,7 @@ BeforeCam은 iPhone을 모든 숙박을 위한 증거 카메라로 바꿔 줍니
 개인정보 보호 설계: 계정도 클라우드도 없습니다. 공유하기 전까지 사진은 iPhone에만 저장됩니다.
 
 다운로드는 무료입니다. 숙소 수에 따라 선택하는 월 구독 플랜이 있으며, 1개부터 전체 포트폴리오까지 지원합니다. Apple 계정에서 언제든지 해지할 수 있습니다."
-zh-Hans,BeforeCam,"入住退房拍照取证,押金有保障","租房,租客,房东,民宿,酒店,验房,交房,退租,损坏,赔偿,纠纷,证据,照片,相机,清单,记录,公寓,短租,房屋,房间,退宿,合租,整租,日租,摄影,防纠纷,押金纠纷,电子证据,时间戳",92,入住和退房时拍下每个房间。每张照片都在 iPhone 上加上时间、位置和封印，随时用于押金或损坏纠纷。,"证明房子交还时完好无损。
+zh-Hans,BeforeCam: 入住退房拍照取证,租房押金防纠纷·现场封印留证,"租客,房东,民宿,酒店,验房,交房,交接,退租,损坏,赔偿,索赔,证据,存证,水印,时间戳,相机,清单,公寓,短租,日租,合租,长租,旅馆,客栈,房屋,检查,维权,定损,物业,搬家,合同,验收",96,入住和退房时拍下每个房间。每张照片都在 iPhone 上加上时间、位置和封印，随时用于押金或损坏纠纷。,"证明房子交还时完好无损。
 
 BeforeCam 让你的 iPhone 成为每次入住的取证相机，适用于酒店、民宿、客栈和租房。入住和退房时逐个房间拍摄，每张照片和视频都会记录时间、位置和设备信息并封存，之后的任何修改都会显现。
 
@@ -515,7 +515,7 @@ BeforeCam 让你的 iPhone 成为每次入住的取证相机，适用于酒店�
 隐私优先：无需账户，没有云端。照片会一直保存在 iPhone 上，直到你选择分享。
 
 免费下载。按房源数量选择月度套餐,从1套到整个房产组合。可随时在 Apple 账户中取消。"
-zh-Hant,BeforeCam,入住房況照片證明,"押金,租屋,退房,民宿,飯店,損壞,房客,房東,點交,糾紛,證據,套房,公寓",38,入住和退房時拍下每個房間。每張照片都在 iPhone 上加上時間、位置和封印，隨時用於押金或損壞糾紛。,"證明房子交還時完好無損。
+zh-Hant,BeforeCam: 入住退房拍照舉證,租屋押金防糾紛·現場封存紀錄,"房客,房東,租客,業主,民宿,飯店,旅館,點交,屋況,存證,蒐證,退租,交屋,驗屋,損壞,毀損,賠償,證據,按金,套房,雅房,公寓,短租,日租,合租,包租,代管,住宿,檢查,清單,相機,時間戳,搬家",99,入住和退房時拍下每個房間。每張照片都在 iPhone 上加上時間、位置和封印，隨時用於押金或損壞糾紛。,"證明房子交還時完好無損。
 
 BeforeCam 讓你的 iPhone 成為每次入住的蒐證相機，適用於飯店、民宿、旅店和租屋。入住和退房時逐間拍攝，每張照片和影片都會記錄時間、位置和裝置資訊並封存，之後的任何修改都會顯現。
 
@@ -529,7 +529,7 @@ BeforeCam 讓你的 iPhone 成為每次入住的蒐證相機，適用於飯店�
 隱私優先：無需帳號，沒有雲端。照片會一直保存在 iPhone 上，直到你選擇分享。
 
 免費下載。依房源數量選擇月費方案,從 1 間到整個房產組合。可隨時在 Apple 帳號中取消。"
-id,BeforeCam,Bukti foto untuk tiap menginap,"deposit,sewa,kos,apartemen,kerusakan,penyewa,pemilik,hotel,villa,serah terima,inspeksi,klaim",92,"Foto setiap ruangan saat check-in dan check-out. Setiap foto mendapat waktu, lokasi, dan segel di iPhone, siap untuk sengketa deposit apa pun.","Buktikan semuanya baik-baik saja.
+id,BeforeCam: Bukti Foto Sewa,"Jaga deposit, kos & cek rusak","apartemen,penyewa,pemilik,villa,serah,terima,berita,acara,kontrakan,kerusakan,jaminan,homestay,hotel",100,"Foto setiap ruangan saat check-in dan check-out. Setiap foto mendapat waktu, lokasi, dan segel di iPhone, siap untuk sengketa deposit apa pun.","Buktikan semuanya baik-baik saja.
 
 BeforeCam mengubah iPhone Anda menjadi kamera bukti untuk setiap menginap: hotel, sewa harian, penginapan, dan rumah sewa. Telusuri ruangan demi ruangan saat check-in dan check-out. Setiap foto dan video mendapat waktu, lokasi, dan data perangkat lalu disegel, sehingga setiap perubahan setelahnya terlihat.
 
@@ -543,7 +543,7 @@ BeforeCam mengubah iPhone Anda menjadi kamera bukti untuk setiap menginap: hotel
 Privat sejak awal: tanpa akun, tanpa cloud. Foto tetap di iPhone sampai Anda membagikannya.
 
 Gratis diunduh. Paket bulanan berdasarkan jumlah properti, dari satu properti hingga seluruh portofolio Anda. Batalkan kapan saja di akun Apple Anda."
-ms,BeforeCam,Bukti foto untuk setiap inap,"deposit,sewa,rumah sewa,kondo,kerosakan,penyewa,tuan rumah,hotel,homestay,serahan,pemeriksaan",93,"Ambil gambar setiap bilik semasa daftar masuk dan keluar. Setiap foto mendapat masa, lokasi dan meterai pada iPhone, sedia untuk sebarang pertikaian.","Buktikan semuanya dalam keadaan baik.
+ms,BeforeCam: Bukti Foto Inap,"Jaga deposit, sewa & kerosakan","kondo,penyewa,tuan,rumah,homestay,gambar,inventori,bilik,rosak,check,in,out,owner,hotel,tuntutan",96,"Ambil gambar setiap bilik semasa daftar masuk dan keluar. Setiap foto mendapat masa, lokasi dan meterai pada iPhone, sedia untuk sebarang pertikaian.","Buktikan semuanya dalam keadaan baik.
 
 BeforeCam menjadikan iPhone anda kamera bukti untuk setiap penginapan: hotel, homestay, rumah tumpangan dan rumah sewa. Lalui bilik demi bilik semasa daftar masuk dan daftar keluar. Setiap foto dan video mendapat masa, lokasi dan data peranti, kemudian dimeterai supaya sebarang suntingan kemudian kelihatan.
 
@@ -557,7 +557,7 @@ BeforeCam menjadikan iPhone anda kamera bukti untuk setiap penginapan: hotel, ho
 Peribadi sejak reka bentuk: tiada akaun, tiada awan. Foto kekal pada iPhone sehingga anda berkongsi.
 
 Muat turun percuma. Pelan bulanan mengikut bilangan hartanah, dari satu hartanah hingga seluruh portfolio anda. Batalkan pada bila-bila masa dalam akaun Apple anda."
-th,BeforeCam,หลักฐานภาพถ่ายทุกการเข้าพัก,"เงินประกัน,มัดจำ,เช่า,คอนโด,หอพัก,ความเสียหาย,ผู้เช่า,เจ้าของ,โรงแรม,ตรวจห้อง,ส่งมอบ",84,ถ่ายทุกห้องตอนเช็กอินและเช็กเอาต์ ทุกภาพได้เวลา ตำแหน่ง และตราผนึกบน iPhone พร้อมใช้กับทุกข้อพิพาทเงินประกัน,"พิสูจน์ว่าที่พักอยู่ในสภาพดี
+th,BeforeCam: ภาพหลักฐานเข้าพัก,"ประกันหอ, เช่าห้อง & รอยชำรุด","เงินประกัน,เงินมัดจำ,คอนโด,หอพัก,ผู้เช่า,ตรวจรับห้อง,ย้ายออก,พูลวิลล่า,บ้านเช่า,ค่าเสียหาย,โรงแรม",97,ถ่ายทุกห้องตอนเช็กอินและเช็กเอาต์ ทุกภาพได้เวลา ตำแหน่ง และตราผนึกบน iPhone พร้อมใช้กับทุกข้อพิพาทเงินประกัน,"พิสูจน์ว่าที่พักอยู่ในสภาพดี
 
 BeforeCam เปลี่ยน iPhone ของคุณเป็นกล้องเก็บหลักฐานสำหรับทุกการเข้าพัก ทั้งโรงแรม ที่พักรายวัน เกสต์เฮาส์ และบ้านเช่า เดินถ่ายทีละห้องตอนเช็กอินและเช็กเอาต์ ทุกภาพและวิดีโอจะได้รับเวลา ตำแหน่ง และข้อมูลอุปกรณ์ แล้วถูกผนึกไว้ การแก้ไขภายหลังจะเห็นได้ทันที
 
@@ -571,7 +571,7 @@ BeforeCam เปลี่ยน iPhone ของคุณเป็นกล้�
 ออกแบบมาเพื่อความเป็นส่วนตัว: ไม่มีบัญชี ไม่มีคลาวด์ ภาพจะอยู่บน iPhone จนกว่าคุณจะแชร์
 
 ดาวน์โหลดฟรี มีแพ็กเกจรายเดือนตามจำนวนทรัพย์สิน ตั้งแต่ 1 แห่งไปจนถึงทั้งพอร์ตโฟลิโอ ยกเลิกได้ทุกเมื่อในบัญชี Apple ของคุณ"
-vi,BeforeCam,Bằng chứng ảnh cho mỗi kỳ ở,"tiền cọc,thuê nhà,căn hộ,phòng trọ,hư hỏng,người thuê,chủ nhà,khách sạn,homestay,bàn giao",89,"Chụp mọi phòng khi nhận và trả phòng. Mỗi ảnh có thời gian, vị trí và dấu niêm phong trên iPhone, sẵn sàng cho mọi tranh chấp tiền cọc.","Chứng minh nơi ở vẫn nguyên vẹn.
+vi,BeforeCam: Ảnh Bằng Chứng Thuê,"Giữ tiền cọc, kiểm phòng & hư","căn,hộ,trọ,hỏng,khách,chủ,nhà,sạn,homestay,bàn,giao,biên,bản,hiện,trạng,hoàn,đặt,đền,bù,tranh,chấp",98,"Chụp mọi phòng khi nhận và trả phòng. Mỗi ảnh có thời gian, vị trí và dấu niêm phong trên iPhone, sẵn sàng cho mọi tranh chấp tiền cọc.","Chứng minh nơi ở vẫn nguyên vẹn.
 
 BeforeCam biến iPhone thành máy ảnh thu thập bằng chứng cho mọi kỳ lưu trú: khách sạn, homestay, nhà nghỉ và nhà thuê. Đi qua từng phòng khi nhận và trả phòng. Mỗi ảnh và video được ghi thời gian, vị trí, thông tin thiết bị rồi niêm phong, nên mọi chỉnh sửa sau đó đều lộ rõ.
 
@@ -585,7 +585,7 @@ BeforeCam biến iPhone thành máy ảnh thu thập bằng chứng cho mọi k�
 Riêng tư từ thiết kế: không tài khoản, không đám mây. Ảnh ở lại trên iPhone cho tới khi bạn chia sẻ.
 
 Tải miễn phí. Gói theo tháng tùy số bất động sản, từ một căn đến cả danh mục của bạn. Hủy bất cứ lúc nào trong tài khoản Apple."
-bn-BD,BeforeCam,প্রতিটি থাকার ছবি-প্রমাণ,"জামানত,অগ্রিম,ভাড়া,ফ্ল্যাট,ক্ষতি,ভাড়াটে,বাড়িওয়ালা,হোটেল,হোমস্টে,হস্তান্তর",77,"চেক-ইন ও চেক-আউটে প্রতিটি ঘরের ছবি তুলুন। প্রতিটি ছবি iPhone-এ সময়, অবস্থান ও সিল পায়, যেকোনো জামানত বিরোধের জন্য তৈরি।","প্রমাণ করুন জায়গাটি ঠিক ছিল।
+bn-BD,BeforeCam: থাকার ছবি প্রমাণ,"জামানত, ভাড়া ও ক্ষতির প্রমাণ","অগ্রিম,অ্যাডভান্স,সিকিউরিটি,ভাড়াটিয়া,বাড়িওয়ালা,বাসা,ফ্ল্যাট,হোটেল,রিসোর্ট,হস্তান্তর,চুক্তি,tolet",100,"চেক-ইন ও চেক-আউটে প্রতিটি ঘরের ছবি তুলুন। প্রতিটি ছবি iPhone-এ সময়, অবস্থান ও সিল পায়, যেকোনো জামানত বিরোধের জন্য তৈরি।","প্রমাণ করুন জায়গাটি ঠিক ছিল।
 
 BeforeCam আপনার iPhone-কে প্রতিটি থাকার প্রমাণ-ক্যামেরা বানায়: হোটেল, হোমস্টে, গেস্টহাউস ও ভাড়া বাড়ি। চেক-ইন ও চেক-আউটে ঘরে ঘরে ছবি তুলুন। প্রতিটি ছবি ও ভিডিওতে সময়, অবস্থান ও ডিভাইসের তথ্য যুক্ত হয়ে সিল হয়ে যায়, তাই পরে কোনো পরিবর্তন হলে বোঝা যায়।
 
@@ -597,7 +597,7 @@ BeforeCam আপনার iPhone-কে প্রতিটি থাকার �
 শুরু থেকেই গোপনীয়: কোনো অ্যাকাউন্ট নেই, কোনো ক্লাউড নেই। আপনি শেয়ার না করা পর্যন্ত ছবি iPhone-এই থাকে।
 
 ডাউনলোড বিনামূল্যে। সম্পত্তির সংখ্যা অনুযায়ী মাসিক প্ল্যান, একটি থেকে আপনার পুরো পোর্টফোলিও পর্যন্ত। Apple অ্যাকাউন্ট থেকে যেকোনো সময় বাতিল করুন।"
-gu-IN,BeforeCam,દરેક રોકાણનો ફોટો પુરાવો,"ડિપોઝિટ,ભાડું,ફ્લેટ,નુકસાન,ભાડૂઆત,મકાનમાલિક,હોટેલ,હોમસ્ટે,સોંપણી,તપાસ",69,"ચેક-ઇન અને ચેક-આઉટ વખતે દરેક રૂમનો ફોટો લો. દરેક ફોટાને iPhone પર સમય, સ્થાન અને સીલ મળે છે, કોઈપણ વિવાદ માટે તૈયાર.","સાબિત કરો કે જગ્યા બરાબર હતી.
+gu-IN,BeforeCam: સ્ટે ફોટો પુરાવો,"ડિપોઝિટ, ભાડું અને નુકસાન","ભાડુઆત,ભાડૂત,મકાનમાલિક,ભાડે,કરાર,કબજો,ફ્લેટ,મકાન,હોટેલ,હોમસ્ટે,રૂમ,ચેકઇન,ચેકઆઉટ,રિપોર્ટ,તપાસ,PG,flat",100,"ચેક-ઇન અને ચેક-આઉટ વખતે દરેક રૂમનો ફોટો લો. દરેક ફોટાને iPhone પર સમય, સ્થાન અને સીલ મળે છે, કોઈપણ વિવાદ માટે તૈયાર.","સાબિત કરો કે જગ્યા બરાબર હતી.
 
 BeforeCam તમારા iPhone ને દરેક રોકાણ માટે પુરાવા કૅમેરા બનાવે છે: હોટેલ, હોમસ્ટે, ગેસ્ટહાઉસ અને ભાડાના ઘર. ચેક-ઇન અને ચેક-આઉટ વખતે રૂમે-રૂમ ફોટા લો. દરેક ફોટો અને વીડિયોમાં સમય, સ્થાન અને ડિવાઇસની માહિતી ઉમેરાઈ સીલ થાય છે, તેથી પછીનો કોઈપણ ફેરફાર દેખાય છે.
 
@@ -609,7 +609,7 @@ BeforeCam તમારા iPhone ને દરેક રોકાણ માટ�
 શરૂઆતથી જ ખાનગી: કોઈ એકાઉન્ટ નહીં, કોઈ ક્લાઉડ નહીં. તમે શેર ન કરો ત્યાં સુધી ફોટા iPhone પર જ રહે છે.
 
 ડાઉનલોડ મફત છે. મિલકતોની સંખ્યા મુજબ માસિક પ્લાન, એક મિલકતથી લઈને તમારા આખા પોર્ટફોલિયો સુધી. તમારા Apple એકાઉન્ટમાંથી ગમે ત્યારે રદ કરો."
-kn-IN,BeforeCam,ಪ್ರತಿ ವಾಸ್ತವ್ಯಕ್ಕೂ ಫೋಟೋ ಪುರಾವೆ,"ಠೇವಣಿ,ಬಾಡಿಗೆ,ಫ್ಲಾಟ್,ಹಾನಿ,ಬಾಡಿಗೆದಾರ,ಮಾಲೀಕ,ಹೋಟೆಲ್,ಹೋಮ್‌ಸ್ಟೇ,ಹಸ್ತಾಂತರ,ಪರಿಶೀಲನೆ",75,"ಚೆಕ್-ಇನ್ ಮತ್ತು ಚೆಕ್-ಔಟ್ ವೇಳೆ ಪ್ರತಿ ಕೋಣೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಪ್ರತಿ ಫೋಟೋಗೆ iPhone ನಲ್ಲಿ ಸಮಯ, ಸ್ಥಳ ಮತ್ತು ಮುದ್ರೆ ಸಿಗುತ್ತದೆ.","ಸ್ಥಳ ಸರಿಯಾಗಿತ್ತು ಎಂದು ಸಾಬೀತುಪಡಿಸಿ.
+kn-IN,BeforeCam: ವಾಸ್ತವ್ಯ ಸಾಕ್ಷ್ಯ,"ಠೇವಣಿ, ಬಾಡಿಗೆ & ಹಾನಿ ದಾಖಲೆ","ಅಡ್ವಾನ್ಸ್,ಬಾಡಿಗೆದಾರ,ಮಾಲೀಕ,ಮನೆ,ಫ್ಲಾಟ್,ಹೋಮ್‌ಸ್ಟೇ,ಹೋಟೆಲ್,ಕರಾರು,ಫೋಟೋ,ವರದಿ,rent,advance,owner,flat,pg",96,"ಚೆಕ್-ಇನ್ ಮತ್ತು ಚೆಕ್-ಔಟ್ ವೇಳೆ ಪ್ರತಿ ಕೋಣೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಪ್ರತಿ ಫೋಟೋಗೆ iPhone ನಲ್ಲಿ ಸಮಯ, ಸ್ಥಳ ಮತ್ತು ಮುದ್ರೆ ಸಿಗುತ್ತದೆ.","ಸ್ಥಳ ಸರಿಯಾಗಿತ್ತು ಎಂದು ಸಾಬೀತುಪಡಿಸಿ.
 
 BeforeCam ನಿಮ್ಮ iPhone ಅನ್ನು ಪ್ರತಿ ವಾಸ್ತವ್ಯಕ್ಕೂ ಪುರಾವೆ ಕ್ಯಾಮೆರಾ ಮಾಡುತ್ತದೆ: ಹೋಟೆಲ್, ಹೋಮ್‌ಸ್ಟೇ, ವಸತಿಗೃಹ ಮತ್ತು ಬಾಡಿಗೆ ಮನೆ. ಚೆಕ್-ಇನ್ ಮತ್ತು ಚೆಕ್-ಔಟ್ ವೇಳೆ ಕೋಣೆ ಕೋಣೆಯಾಗಿ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಪ್ರತಿ ಫೋಟೋ ಮತ್ತು ವೀಡಿಯೊಗೆ ಸಮಯ, ಸ್ಥಳ ಮತ್ತು ಸಾಧನದ ಮಾಹಿತಿ ಸೇರಿ ಮುದ್ರೆಯಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ನಂತರದ ಬದಲಾವಣೆ ಕಾಣುತ್ತದೆ.
 
@@ -621,7 +621,7 @@ BeforeCam ನಿಮ್ಮ iPhone ಅನ್ನು ಪ್ರತಿ ವಾಸ್ತ
 ಆರಂಭದಿಂದಲೇ ಖಾಸಗಿ: ಖಾತೆ ಇಲ್ಲ, ಕ್ಲೌಡ್ ಇಲ್ಲ. ನೀವು ಹಂಚುವವರೆಗೆ ಫೋಟೋಗಳು iPhone ನಲ್ಲೇ ಇರುತ್ತವೆ.
 
 ಡೌನ್‌ಲೋಡ್ ಉಚಿತ. ಆಸ್ತಿಗಳ ಸಂಖ್ಯೆಗೆ ಅನುಗುಣವಾಗಿ ಮಾಸಿಕ ಯೋಜನೆಗಳು, ಒಂದು ಆಸ್ತಿಯಿಂದ ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಪೋರ್ಟ್‌ಫೋಲಿಯೊವರೆಗೆ. ನಿಮ್ಮ Apple ಖಾತೆಯಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಮಾಡಿ."
-ml-IN,BeforeCam,ഓരോ താമസത്തിനും ഫോട്ടോ തെളിവ്,"ഡെപ്പോസിറ്റ്,വാടക,ഫ്ലാറ്റ്,കേടുപാട്,വാടകക്കാരൻ,ഉടമ,ഹോട്ടൽ,ഹോംസ്റ്റേ,കൈമാറ്റം",76,"ചെക്ക്-ഇൻ, ചെക്ക്-ഔട്ട് സമയത്ത് ഓരോ മുറിയുടെയും ഫോട്ടോ എടുക്കൂ. ഓരോ ഫോട്ടോയ്ക്കും iPhone-ൽ സമയവും സ്ഥലവും മുദ്രയും ലഭിക്കും.","സ്ഥലം ശരിയായിരുന്നുവെന്ന് തെളിയിക്കൂ.
+ml-IN,BeforeCam: താമസ ഫോട്ടോ തെളിവ്,"ഡെപ്പോസിറ്റ്, വാടക, കേടുപാട്","അഡ്വാൻസ്,വാടകക്കാരൻ,ഉടമ,വീട്,ഫ്ലാറ്റ്,ഹോംസ്റ്റേ,ഹോട്ടൽ,കരാർ,റിപ്പോർട്ട്,rent,advance,owner,flat,pg",98,"ചെക്ക്-ഇൻ, ചെക്ക്-ഔട്ട് സമയത്ത് ഓരോ മുറിയുടെയും ഫോട്ടോ എടുക്കൂ. ഓരോ ഫോട്ടോയ്ക്കും iPhone-ൽ സമയവും സ്ഥലവും മുദ്രയും ലഭിക്കും.","സ്ഥലം ശരിയായിരുന്നുവെന്ന് തെളിയിക്കൂ.
 
 BeforeCam നിങ്ങളുടെ iPhone-നെ ഓരോ താമസത്തിനും തെളിവ് ക്യാമറയാക്കുന്നു: ഹോട്ടൽ, ഹോംസ്റ്റേ, സത്രം, വാടക വീട്. ചെക്ക്-ഇൻ, ചെക്ക്-ഔട്ട് സമയത്ത് ഓരോ മുറിയായി ഫോട്ടോ എടുക്കൂ. ഓരോ ഫോട്ടോയിലും വീഡിയോയിലും സമയം, സ്ഥലം, ഉപകരണ വിവരം എന്നിവ ചേർത്ത് മുദ്രവയ്ക്കും, അതിനാൽ പിന്നീടുള്ള മാറ്റം കാണാം.
 
@@ -633,7 +633,7 @@ BeforeCam നിങ്ങളുടെ iPhone-നെ ഓരോ താമസത്
 തുടക്കം മുതലേ സ്വകാര്യം: അക്കൗണ്ടില്ല, ക്ലൗഡില്ല. നിങ്ങൾ പങ്കിടുന്നതുവരെ ഫോട്ടോകൾ iPhone-ൽ തന്നെ.
 
 ഡൗൺലോഡ് സൗജന്യം. വസ്തുക്കളുടെ എണ്ണം അനുസരിച്ച് പ്രതിമാസ പ്ലാനുകൾ, ഒരു വസ്തുവിൽ തുടങ്ങി നിങ്ങളുടെ മുഴുവൻ പോർട്ട്‌ഫോളിയോ വരെ. നിങ്ങളുടെ Apple അക്കൗണ്ടിൽ നിന്ന് എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം."
-mr-IN,BeforeCam,प्रत्येक मुक्कामाचा पुरावा,"डिपॉझिट,अनामत,भाडे,फ्लॅट,नुकसान,भाडेकरू,घरमालक,हॉटेल,होमस्टे,ताबा,तपासणी",72,"चेक-इन आणि चेक-आउटला प्रत्येक खोलीचा फोटो घ्या. प्रत्येक फोटोला iPhone वर वेळ, ठिकाण आणि शिक्का मिळतो, कोणत्याही वादासाठी तयार.","जागा व्यवस्थित होती हे सिद्ध करा.
+mr-IN,BeforeCam: मुक्काम फोटो पुरावा,"डिपॉझिट, भाडे व नुकसान नोंद","अनामत,भाडेकरू,घरमालक,भाडेकरार,लायसन्स,ताबा,फ्लॅट,घर,खोली,हॉटेल,होमस्टे,तपासणी,चेकइन,चेकआउट,अहवाल,PG",99,"चेक-इन आणि चेक-आउटला प्रत्येक खोलीचा फोटो घ्या. प्रत्येक फोटोला iPhone वर वेळ, ठिकाण आणि शिक्का मिळतो, कोणत्याही वादासाठी तयार.","जागा व्यवस्थित होती हे सिद्ध करा.
 
 BeforeCam तुमच्या iPhone ला प्रत्येक मुक्कामासाठी पुरावा कॅमेरा बनवते: हॉटेल, होमस्टे, धर्मशाळा आणि भाड्याची घरे. चेक-इन आणि चेक-आउटला खोलीनुसार फोटो घ्या. प्रत्येक फोटो आणि व्हिडिओवर वेळ, ठिकाण आणि डिव्हाइसची माहिती जोडून शिक्का बसतो, त्यामुळे नंतरचा कोणताही बदल दिसतो.
 
@@ -645,7 +645,7 @@ BeforeCam तुमच्या iPhone ला प्रत्येक मुक
 सुरुवातीपासूनच खाजगी: खाते नाही, क्लाउड नाही. तुम्ही शेअर करेपर्यंत फोटो iPhone वरच राहतात.
 
 डाउनलोड विनामूल्य आहे. मालमत्तांच्या संख्येनुसार मासिक प्लॅन, एका मालमत्तेपासून तुमच्या संपूर्ण पोर्टफोलिओपर्यंत. तुमच्या Apple खात्यातून कधीही रद्द करा."
-or-IN,BeforeCam,ପ୍ରତି ରହଣିର ଫଟୋ ପ୍ରମାଣ,"ଜମା,ଭଡ଼ା,ଫ୍ଲାଟ,କ୍ଷତି,ଭଡ଼ାଟିଆ,ଘର ମାଲିକ,ହୋଟେଲ,ହୋମଷ୍ଟେ,ହସ୍ତାନ୍ତର,ଯାଞ୍ଚ",67,"ଚେକ୍-ଇନ୍ ଓ ଚେକ୍-ଆଉଟ୍ ସମୟରେ ପ୍ରତି କୋଠରୀର ଫଟୋ ନିଅନ୍ତୁ। ପ୍ରତି ଫଟୋ iPhone ରେ ସମୟ, ସ୍ଥାନ ଓ ମୋହର ପାଏ।","ପ୍ରମାଣ କରନ୍ତୁ ଯେ ଜାଗାଟି ଠିକ୍ ଥିଲା।
+or-IN,BeforeCam: ରହଣି ଫଟୋ ପ୍ରମାଣ,"ଜମା ରାଶି, ଭଡ଼ା ଓ କ୍ଷତି ରେକର୍ଡ","ଅଗ୍ରୀମ,ଭଡ଼ାଟିଆ,ଘରମାଲିକ,ଭଡ଼ାଘର,ଚୁକ୍ତି,ଫ୍ଲାଟ,ଘର,କୋଠରୀ,ମେସ୍,ହୋଟେଲ,ହୋମଷ୍ଟେ,ଚେକ୍ଇନ୍,ଚେକ୍ଆଉଟ୍,ରିପୋର୍ଟ,PG",98,"ଚେକ୍-ଇନ୍ ଓ ଚେକ୍-ଆଉଟ୍ ସମୟରେ ପ୍ରତି କୋଠରୀର ଫଟୋ ନିଅନ୍ତୁ। ପ୍ରତି ଫଟୋ iPhone ରେ ସମୟ, ସ୍ଥାନ ଓ ମୋହର ପାଏ।","ପ୍ରମାଣ କରନ୍ତୁ ଯେ ଜାଗାଟି ଠିକ୍ ଥିଲା।
 
 BeforeCam ଆପଣଙ୍କ iPhone କୁ ପ୍ରତି ରହଣି ପାଇଁ ପ୍ରମାଣ କ୍ୟାମେରା କରେ: ହୋଟେଲ୍, ହୋମଷ୍ଟେ, ଧର୍ମଶାଳା ଓ ଭଡ଼ା ଘର। ଚେକ୍-ଇନ୍ ଓ ଚେକ୍-ଆଉଟ୍ ସମୟରେ କୋଠରୀ ପରେ କୋଠରୀ ଫଟୋ ନିଅନ୍ତୁ। ପ୍ରତି ଫଟୋ ଓ ଭିଡିଓରେ ସମୟ, ସ୍ଥାନ ଓ ଡିଭାଇସ୍ ତଥ୍ୟ ଯୋଡ଼ି ମୋହର ଲାଗେ, ତେଣୁ ପରେ କୌଣସି ପରିବର୍ତ୍ତନ ଦେଖାଯାଏ।
 
@@ -657,7 +657,7 @@ BeforeCam ଆପଣଙ୍କ iPhone କୁ ପ୍ରତି ରହଣି ପା�
 ଆରମ୍ଭରୁ ହିଁ ଗୋପନୀୟ: ଆକାଉଣ୍ଟ୍ ନାହିଁ, କ୍ଲାଉଡ୍ ନାହିଁ। ଆପଣ ସେୟାର କରିବା ପର୍ଯ୍ୟନ୍ତ ଫଟୋ iPhone ରେ ରହେ।
 
 ଡାଉନଲୋଡ୍ ମାଗଣା। ସମ୍ପତ୍ତି ସଂଖ୍ୟା ଅନୁସାରେ ମାସିକ ପ୍ଲାନ୍, ଗୋଟିଏ ସମ୍ପତ୍ତିରୁ ଆପଣଙ୍କ ସମ୍ପୂର୍ଣ୍ଣ ପୋର୍ଟଫୋଲିଓ ପର୍ଯ୍ୟନ୍ତ। ଆପଣଙ୍କ Apple ଆକାଉଣ୍ଟରୁ ଯେକୌଣସି ସମୟରେ ବାତିଲ୍ କରନ୍ତୁ।"
-pa-IN,BeforeCam,ਹਰ ਠਹਿਰਾਅ ਦਾ ਫ਼ੋਟੋ ਸਬੂਤ,"ਜ਼ਮਾਨਤ,ਡਿਪਾਜ਼ਿਟ,ਕਿਰਾਇਆ,ਫ਼ਲੈਟ,ਨੁਕਸਾਨ,ਕਿਰਾਏਦਾਰ,ਮਕਾਨ ਮਾਲਕ,ਹੋਟਲ,ਹੋਮਸਟੇ,ਜਾਂਚ",71,"ਚੈੱਕ-ਇਨ ਅਤੇ ਚੈੱਕ-ਆਊਟ ਵੇਲੇ ਹਰ ਕਮਰੇ ਦੀ ਫ਼ੋਟੋ ਲਓ। ਹਰ ਫ਼ੋਟੋ ਨੂੰ iPhone 'ਤੇ ਸਮਾਂ, ਟਿਕਾਣਾ ਅਤੇ ਮੋਹਰ ਮਿਲਦੀ ਹੈ।","ਸਾਬਤ ਕਰੋ ਕਿ ਜਗ੍ਹਾ ਠੀਕ ਸੀ।
+pa-IN,BeforeCam: ਠਹਿਰਾਅ ਫ਼ੋਟੋ ਸਬੂਤ,"ਡਿਪਾਜ਼ਿਟ, ਕਿਰਾਇਆ, ਨੁਕਸਾਨ ਪਰੂਫ਼","ਸਕਿਓਰਿਟੀ,ਕਿਰਾਏਦਾਰ,ਮਕਾਨ,ਮਾਲਕ,ਕਿਰਾਇਆਨਾਮਾ,ਫ਼ਲੈਟ,ਪੀਜੀ,ਹੋਟਲ,ਹੋਮਸਟੇ,ਕਮਰਾ,ਜਾਂਚ,ਰਿਪੋਰਟ,ਚੈੱਕਇਨ,ਚੈੱਕਆਊਟ,PG",96,"ਚੈੱਕ-ਇਨ ਅਤੇ ਚੈੱਕ-ਆਊਟ ਵੇਲੇ ਹਰ ਕਮਰੇ ਦੀ ਫ਼ੋਟੋ ਲਓ। ਹਰ ਫ਼ੋਟੋ ਨੂੰ iPhone 'ਤੇ ਸਮਾਂ, ਟਿਕਾਣਾ ਅਤੇ ਮੋਹਰ ਮਿਲਦੀ ਹੈ।","ਸਾਬਤ ਕਰੋ ਕਿ ਜਗ੍ਹਾ ਠੀਕ ਸੀ।
 
 BeforeCam ਤੁਹਾਡੇ iPhone ਨੂੰ ਹਰ ਠਹਿਰਾਅ ਲਈ ਸਬੂਤ ਕੈਮਰਾ ਬਣਾ ਦਿੰਦਾ ਹੈ: ਹੋਟਲ, ਹੋਮਸਟੇ, ਸਰਾਂ ਅਤੇ ਕਿਰਾਏ ਦੇ ਘਰ। ਚੈੱਕ-ਇਨ ਅਤੇ ਚੈੱਕ-ਆਊਟ ਵੇਲੇ ਕਮਰਾ-ਦਰ-ਕਮਰਾ ਫ਼ੋਟੋਆਂ ਲਓ। ਹਰ ਫ਼ੋਟੋ ਅਤੇ ਵੀਡੀਓ ਵਿੱਚ ਸਮਾਂ, ਟਿਕਾਣਾ ਅਤੇ ਡਿਵਾਈਸ ਦੀ ਜਾਣਕਾਰੀ ਜੁੜ ਕੇ ਮੋਹਰ ਲੱਗ ਜਾਂਦੀ ਹੈ, ਇਸ ਲਈ ਬਾਅਦ ਦੀ ਕੋਈ ਵੀ ਤਬਦੀਲੀ ਦਿਸਦੀ ਹੈ।
 
@@ -669,7 +669,7 @@ BeforeCam ਤੁਹਾਡੇ iPhone ਨੂੰ ਹਰ ਠਹਿਰਾਅ ਲਈ �
 ਸ਼ੁਰੂ ਤੋਂ ਹੀ ਨਿੱਜੀ: ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਕਲਾਊਡ ਨਹੀਂ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਸਾਂਝਾ ਨਹੀਂ ਕਰਦੇ, ਫ਼ੋਟੋਆਂ iPhone 'ਤੇ ਹੀ ਰਹਿੰਦੀਆਂ ਹਨ।
 
 ਡਾਊਨਲੋਡ ਮੁਫ਼ਤ ਹੈ। ਜਾਇਦਾਦਾਂ ਦੀ ਗਿਣਤੀ ਅਨੁਸਾਰ ਮਹੀਨਾਵਾਰ ਪਲਾਨ, ਇੱਕ ਜਾਇਦਾਦ ਤੋਂ ਲੈ ਕੇ ਤੁਹਾਡੇ ਪੂਰੇ ਪੋਰਟਫੋਲੀਓ ਤੱਕ। ਆਪਣੇ Apple ਖਾਤੇ ਤੋਂ ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ।"
-ta-IN,BeforeCam,ஒவ்வொரு தங்கலுக்கும் பட ஆதாரம்,"வைப்புத்தொகை,அட்வான்ஸ்,வாடகை,பிளாட்,சேதம்,வாடகைதாரர்,உரிமையாளர்,ஹோட்டல்,ஹோம்ஸ்டே",80,"செக்-இன், செக்-அவுட்டின்போது ஒவ்வொரு அறையையும் படம் எடுங்கள். ஒவ்வொரு படத்துக்கும் iPhone-இல் நேரம், இடம், முத்திரை கிடைக்கும்.","இடம் சரியாக இருந்தது என்று நிரூபியுங்கள்.
+ta-IN,BeforeCam: தங்கும் பட ஆதாரம்,"வைப்பு, வாடகை & சேதப் பதிவு","அட்வான்ஸ்,வாடகைதாரர்,உரிமையாளர்,ஓனர்,வீடு,பிளாட்,ஹோம்ஸ்டே,ஹோட்டல்,ஒப்பந்தம்,rent,advance,owner,pg",97,"செக்-இன், செக்-அவுட்டின்போது ஒவ்வொரு அறையையும் படம் எடுங்கள். ஒவ்வொரு படத்துக்கும் iPhone-இல் நேரம், இடம், முத்திரை கிடைக்கும்.","இடம் சரியாக இருந்தது என்று நிரூபியுங்கள்.
 
 BeforeCam உங்கள் iPhone-ஐ ஒவ்வொரு தங்கலுக்குமான ஆதாரக் கேமராவாக மாற்றுகிறது: ஹோட்டல், ஹோம்ஸ்டே, விடுதி, வாடகை வீடு. செக்-இன், செக்-அவுட்டின்போது அறை அறையாகப் படம் எடுங்கள். ஒவ்வொரு படத்திலும் வீடியோவிலும் நேரம், இருப்பிடம், சாதனத் தகவல் சேர்ந்து முத்திரையிடப்படும், எனவே பின்னர் செய்யும் மாற்றம் தெரியும்.
 
@@ -681,7 +681,7 @@ BeforeCam உங்கள் iPhone-ஐ ஒவ்வொரு தங்கலு
 தொடக்கத்திலிருந்தே தனியுரிமை: கணக்கு இல்லை, கிளவுட் இல்லை. நீங்கள் பகிரும் வரை படங்கள் iPhone-இலேயே இருக்கும்.
 
 பதிவிறக்கம் இலவசம். சொத்துகளின் எண்ணிக்கைக்கு ஏற்ப மாதாந்திர திட்டங்கள், ஒரு சொத்திலிருந்து உங்கள் முழு போர்ட்ஃபோலியோ வரை. உங்கள் Apple கணக்கில் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்."
-te-IN,BeforeCam,ప్రతి బసకూ ఫోటో రుజువు,"డిపాజిట్,అడ్వాన్స్,అద్దె,ఫ్లాట్,నష్టం,అద్దెదారు,యజమాని,హోటల్,హోమ్‌స్టే,తనిఖీ",76,"చెక్-ఇన్, చెక్-అవుట్ సమయంలో ప్రతి గది ఫోటో తీయండి. ప్రతి ఫోటోకు iPhoneలో సమయం, స్థానం, ముద్ర లభిస్తాయి.","స్థలం బాగానే ఉందని నిరూపించండి.
+te-IN,BeforeCam: బస ఫోటో రుజువు,"డిపాజిట్, అద్దె, నష్టం ఆధారాలు","అడ్వాన్స్,అద్దెదారు,యజమాని,ఓనర్,ఇల్లు,ఫ్లాట్,హోమ్‌స్టే,హోటల్,ఒప్పందం,నివేదిక,rent,advance,owner,pg",98,"చెక్-ఇన్, చెక్-అవుట్ సమయంలో ప్రతి గది ఫోటో తీయండి. ప్రతి ఫోటోకు iPhoneలో సమయం, స్థానం, ముద్ర లభిస్తాయి.","స్థలం బాగానే ఉందని నిరూపించండి.
 
 BeforeCam మీ iPhoneను ప్రతి బసకూ రుజువు కెమెరాగా మారుస్తుంది: హోటళ్లు, హోమ్‌స్టేలు, సత్రాలు, అద్దె ఇళ్లు. చెక్-ఇన్, చెక్-అవుట్ సమయంలో గది గదికీ ఫోటోలు తీయండి. ప్రతి ఫోటో, వీడియోకు సమయం, స్థానం, పరికర సమాచారం జోడించి ముద్ర వేయబడుతుంది, కాబట్టి తర్వాత చేసే మార్పు కనిపిస్తుంది.
 
@@ -693,7 +693,7 @@ BeforeCam మీ iPhoneను ప్రతి బసకూ రుజువు �
 మొదటి నుంచే ప్రైవేట్: ఖాతా లేదు, క్లౌడ్ లేదు. మీరు షేర్ చేసే వరకు ఫోటోలు iPhoneలోనే ఉంటాయి.
 
 డౌన్‌లోడ్ ఉచితం. ఆస్తుల సంఖ్య ఆధారంగా నెలవారీ ప్లాన్లు, ఒక ఆస్తి నుండి మీ మొత్తం పోర్ట్‌ఫోలియో వరకు. మీ Apple ఖాతా నుండి ఎప్పుడైనా రద్దు చేయవచ్చు."
-ur,BeforeCam,ہر قیام کا تصویری ثبوت,"ڈپازٹ,ایڈوانس,کرایہ,فلیٹ,نقصان,کرایہ دار,مالک مکان,ہوٹل,گیسٹ ہاؤس,معائنہ",72,چیک اِن اور چیک آؤٹ پر ہر کمرے کی تصویر لیں۔ ہر تصویر کو iPhone پر وقت، مقام اور مہر ملتی ہے، ہر تنازع کے لیے تیار۔,"ثابت کریں کہ جگہ ٹھیک تھی۔
+ur,BeforeCam: کرائے کی تصاویر,ہر قیام کا تصویری ثبوت,"ڈپازٹ,ایڈوانس,سیکیورٹی,کرایہ دار,مالک مکان,فلیٹ,نقصان,معائنہ,گیسٹ ہاؤس,ہوٹل,kiraya,kirayedar,makan",98,چیک اِن اور چیک آؤٹ پر ہر کمرے کی تصویر لیں۔ ہر تصویر کو iPhone پر وقت، مقام اور مہر ملتی ہے، ہر تنازع کے لیے تیار۔,"ثابت کریں کہ جگہ ٹھیک تھی۔
 
 BeforeCam آپ کے iPhone کو ہر قیام کے لیے ثبوت کا کیمرا بنا دیتا ہے: ہوٹل، گیسٹ ہاؤس، سرائے اور کرائے کے گھر۔ چیک اِن اور چیک آؤٹ پر کمرہ بہ کمرہ تصاویر لیں۔ ہر تصویر اور ویڈیو میں وقت، مقام اور ڈیوائس کی معلومات شامل ہو کر مہر لگ جاتی ہے، اس لیے بعد کی کوئی بھی تبدیلی نظر آتی ہے۔
 

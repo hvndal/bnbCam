@@ -1,1 +1,1 @@
-huur,huurwoning,huurder,verhuurder,hotel,vakantiehuis,inspectie,appartement,inchecken,uitchecken
+oplevering,opnamestaat,inspectie,huurwoning,huurder,verhuurder,vakantiewoning,vakantiehuis,huur,gast
