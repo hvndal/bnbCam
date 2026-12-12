@@ -28,7 +28,7 @@ struct GettingStartedGuide: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: L("guide.title"))
                         .font(BC.Typeface.display(22))
-                        .foregroundStyle(BC.Color.royal)
+                        .foregroundStyle(BC.Color.brand)
                     Text(verbatim: current > 3 ? L("guide.done") : String(format: L("guide.progress"), locale: activeAppLocale, min(current, 3), 3))
                         .font(.footnote)
                         .foregroundStyle(BC.Color.labelSecondary)
@@ -154,7 +154,7 @@ struct AddPlaceCard: View {
             HStack(spacing: BC.Space.sm) {
                 Image(systemName: "plus")
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(BC.Color.royal)
+                    .foregroundStyle(BC.Color.brand)
                     .frame(width: 40, height: 40)
                     .background(BC.Color.oat, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
