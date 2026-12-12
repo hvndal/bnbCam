@@ -26,6 +26,8 @@ struct StaysListView: View {
     @State private var quickCameraPhase: Phase = .checkIn
     @State private var stayToDelete: Stay?
     @State private var revealed = false
+    @AppStorage("guideHidden_v1") private var guideHidden = false
+    @AppStorage("guideReportOpened_v1") private var guideReportOpened = false
 
     private var filteredStays: [Stay] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -45,6 +47,27 @@ struct StaysListView: View {
                         banner
                             .softReveal(revealed, delay: 0.04, offsetY: 12)
                     }
+                    if !guideHidden {
+                        GettingStartedGuide(
+                            hasPlace: !stays.isEmpty,
+                            hasPhotos: stays.contains { !$0.captures.isEmpty },
+                            reportOpened: guideReportOpened,
+                            onAddPlace: { startNewStay() },
+                            onTakePhotos: {
+                                quickCameraStay = stays.first(where: { $0.bucket() == .now }) ?? stays.first
+                                quickCameraPhase = .checkIn
+                                showingPreviewCamera = true
+                            },
+                            onSendReport: {
+                                if let stay = stays.first(where: { !$0.captures.isEmpty }) {
+                                    guideReportOpened = true
+                                    path.append(StayRoute.export(stay))
+                                }
+                            },
+                            onHide: { withAnimation(BC.Motion.gentleSpring) { guideHidden = true } }
+                        )
+                        .softReveal(revealed, delay: 0.05, offsetY: 14)
+                    }
                     if stays.isEmpty {
                         EmptyStaysView(
                             onNew: { startNewStay() },
@@ -63,6 +86,10 @@ struct StaysListView: View {
                     section(L("stays.section.now"), filteredStays.filter { $0.bucket() == .now })
                     section(L("stays.section.upcoming"), filteredStays.filter { $0.bucket() == .upcoming }.sorted { $0.checkIn < $1.checkIn })
                     section(L("stays.section.past"), filteredStays.filter { $0.bucket() == .past })
+                    if !stays.isEmpty && searchText.isEmpty {
+                        AddPlaceCard { startNewStay() }
+                            .padding(.top, BC.Space.xs)
+                    }
                 }
                 .padding(.horizontal, BC.Space.md)
                 .padding(.top, BC.Space.xs)
@@ -175,6 +202,15 @@ struct StaysListView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                // Press and hold a card for the same Remove as the ··· menu, so it is hard to miss.
+                .contextMenu {
+                    Button(role: .destructive) {
+                        Haptics.warning()
+                        stayToDelete = stay
+                    } label: {
+                        Label(L("stay.delete"), systemImage: "trash")
+                    }
+                }
             }
         }
     }
