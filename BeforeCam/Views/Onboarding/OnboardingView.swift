@@ -5,9 +5,10 @@ import SwiftUI
 /// First-launch onboarding, three screens in the royal blue and oat brand look.
 /// Each Continue turns the page with BC.Motion.page and a soft haptic; nothing snaps.
 /// The three screens:
-/// 1. Welcome / value  (hero screenshot backdrop + the ElevenLabs check-in illustration)
-/// 2. Quick setup      (one tap: 1–2 properties, multi-property manager, guest / tenant)
-/// 3. Permission priming (plain-English why, then the iOS prompts; mirrors screenshot 5)
+/// 1. Welcome / value  (royal backdrop + the painted portrait)
+/// 2. How it works     (three steps: take photos, each is sealed, send one report)
+/// 3. Quick setup      (one tap: 1–2 properties, multi-property manager, guest / tenant)
+/// 4. Permission priming (plain-English why, then the iOS prompts; mirrors screenshot 5)
 /// Gated by @AppStorage("onboarded_v3") in BeforeCamApp; Settings › Developer can replay it.
 struct OnboardingView: View {
     var onFinish: () -> Void
@@ -25,7 +26,7 @@ struct OnboardingView: View {
     @State private var locationGranted = false
     @State private var requesting = false
 
-    private let stepCount = 3
+    private let stepCount = 4
     private var role: UserRole? { UserRole(rawValue: roleRaw) }
 
     var body: some View {
@@ -43,7 +44,8 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case 0: welcome
-                    case 1: quickSetup
+                    case 1: howItWorks
+                    case 2: quickSetup
                     default: permissions
                     }
                 }
@@ -217,7 +219,79 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - 2. Quick setup (one tap)
+    // MARK: - 2. How it works
+
+    private var howItWorks: some View {
+        VStack(spacing: BC.Space.lg) {
+            StoreHeadline(title: L("onb.how.title"), subtitle: L("onb.how.subtitle"), onRoyal: false)
+                .padding(.top, BC.Space.xl)
+                .softReveal(visible, delay: 0.05, offsetY: 12)
+
+            VStack(spacing: 0) {
+                howStep(1, symbol: "camera.viewfinder", title: L("onb.how.step1.title"), detail: L("onb.how.step1.body"), isLast: false)
+                    .softReveal(visible, delay: 0.14, offsetY: 16)
+                howStep(2, symbol: "checkmark.shield.fill", title: L("onb.how.step2.title"), detail: L("onb.how.step2.body"), isLast: false)
+                    .softReveal(visible, delay: 0.30, offsetY: 16)
+                howStep(3, symbol: "doc.richtext.fill", title: L("onb.how.step3.title"), detail: L("onb.how.step3.body"), isLast: true)
+                    .softReveal(visible, delay: 0.46, offsetY: 16)
+            }
+
+            Spacer(minLength: 0)
+
+            Button {
+                Haptics.stepAdvance()
+                go(to: 2)
+            } label: {
+                Text(verbatim: L("onboarding.continue"))
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.bottom, BC.Space.lg)
+            .softReveal(visible, delay: 0.60, offsetY: 12)
+        }
+        .padding(.horizontal, BC.Space.xl)
+    }
+
+    /// One numbered step: a rust number on a rail that runs down to the next step, and a card beside it.
+    private func howStep(_ number: Int, symbol: String, title: String, detail: String, isLast: Bool) -> some View {
+        HStack(alignment: .top, spacing: BC.Space.sm) {
+            VStack(spacing: 0) {
+                Text(verbatim: "\(number)")
+                    .font(BC.Typeface.display(17))
+                    .foregroundStyle(BC.Color.cream)
+                    .frame(width: 34, height: 34)
+                    .background(BC.Color.rust, in: Circle())
+                Rectangle()
+                    .fill(isLast ? Color.clear : BC.Color.oatShadow.opacity(0.7))
+                    .frame(width: 2)
+                    .frame(maxHeight: .infinity)
+            }
+
+            HStack(alignment: .top, spacing: BC.Space.sm) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: title)
+                        .font(BC.Typeface.display(19, weight: .semibold))
+                        .foregroundStyle(BC.Color.labelPrimary)
+                    Text(verbatim: detail)
+                        .font(.subheadline)
+                        .foregroundStyle(BC.Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                IconTile(symbol: symbol, size: 44)
+            }
+            .padding(14)
+            .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                    .stroke(BC.Color.oat, lineWidth: 1.5)
+            )
+            .padding(.bottom, isLast ? 0 : BC.Space.sm)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - 3. Quick setup (one tap)
 
     private var quickSetup: some View {
         VStack(spacing: BC.Space.lg) {
@@ -252,7 +326,7 @@ struct OnboardingView: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(380))
                 Haptics.stepAdvance()
-                go(to: 2)
+                go(to: 3)
             }
         } label: {
             HStack(spacing: BC.Space.sm) {
@@ -286,7 +360,7 @@ struct OnboardingView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - 3. Permission priming (mirrors App Store screenshot 5)
+    // MARK: - 4. Permission priming (mirrors App Store screenshot 5)
 
     private var permissions: some View {
         VStack(spacing: BC.Space.lg) {

@@ -51377,6 +51377,94 @@
           }
         }
       }
+    },
+    "onb.how.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it works"
+          }
+        }
+      }
+    },
+    "onb.how.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three simple steps, every stay."
+          }
+        }
+      }
+    },
+    "onb.how.step1.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photos, room by room"
+          }
+        }
+      }
+    },
+    "onb.how.step1.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before check-in and after check-out. BeforeCam guides you through each room."
+          }
+        }
+      }
+    },
+    "onb.how.step2.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each photo is sealed"
+          }
+        }
+      }
+    },
+    "onb.how.step2.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time, place and device are locked in on your iPhone, so a photo cannot be changed later."
+          }
+        }
+      }
+    },
+    "onb.how.step3.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send one proof report"
+          }
+        }
+      }
+    },
+    "onb.how.step3.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A PDF with every photo and its seal, ready for a damage claim or a deposit dispute."
+          }
+        }
+      }
     }
   }
 }
