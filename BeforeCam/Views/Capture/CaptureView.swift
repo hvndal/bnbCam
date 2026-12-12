@@ -47,7 +47,6 @@ struct CaptureView: View {
     @State private var focusPoint: CGPoint?
     @State private var selectedAngleIndex = 0
     @State private var showingPaywall = false
-    @State private var paywallReason: PaywallReason?
     @State private var showingNewStay = false
     @State private var lockingProof = false
 
@@ -191,7 +190,7 @@ struct CaptureView: View {
             }
         }
         .sheet(isPresented: $showingPaywall) {
-            PaywallView(reason: paywallReason).environmentObject(store)
+            PaywallView().environmentObject(store)
         }
         .sheet(isPresented: $showingNewStay) {
             NewStaySheet { newlyCreated in
@@ -944,10 +943,9 @@ struct CaptureView: View {
     }
 
     private func shutterTapped() {
-        // No plan and the free photo already taken: this is the moment for the plans and the trial.
+        // No plan and the free photo already taken: this is the moment for the plans.
         if !FreeProof.allowsCapture(plan: store.plan) || (store.plan == nil && camera.mode == .video) {
             Haptics.tap()
-            paywallReason = .secondPhoto
             showingPaywall = true
             return
         }
@@ -967,7 +965,6 @@ struct CaptureView: View {
                 try? await Task.sleep(for: .milliseconds(90))
                 withAnimation(.easeIn(duration: 0.2)) { flash = false }
                 if store.plan == nil {
-                    paywallReason = .newProperty
                     showingPaywall = true
                 } else {
                     showingNewStay = true

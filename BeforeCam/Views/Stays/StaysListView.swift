@@ -96,7 +96,7 @@ struct StaysListView: View {
                 }
                 .environmentObject(store)
             }
-            .sheet(isPresented: $showingPaywall) { PaywallView(reason: .newProperty).environmentObject(store) }
+            .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
             .fullScreenCover(isPresented: $showingPreviewCamera, onDismiss: {
                 quickCameraStay = nil
                 quickCameraPhase = .checkIn

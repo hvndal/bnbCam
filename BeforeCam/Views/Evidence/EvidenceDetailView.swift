@@ -267,7 +267,7 @@ struct EvidenceDetailView: View {
             }
         }
         .sheet(isPresented: $showingPaywall) {
-            PaywallView(reason: .export).environmentObject(store)
+            PaywallView().environmentObject(store)
         }
         .task { await load() }
         .onDisappear { try? modelContext.save() }

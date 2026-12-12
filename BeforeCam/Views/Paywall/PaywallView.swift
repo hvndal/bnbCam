@@ -1,23 +1,5 @@
 import SwiftUI
 
-/// Why the paywall opened. Shown as one calm line above the plans.
-enum PaywallReason {
-    /// Tried to save or export the free first proof.
-    case export
-    /// Tried to take a second photo without a plan.
-    case secondPhoto
-    /// Tried to add a property without a plan.
-    case newProperty
-
-    var message: String {
-        switch self {
-        case .export: L("paywall.reason.export")
-        case .secondPhoto: L("paywall.reason.secondPhoto")
-        case .newProperty: L("paywall.reason.newProperty")
-        }
-    }
-}
-
 /// Crafted plan picker with animated Liquid Glass billing selector, tactile haptics,
 /// staggered entrance choreography, and resilient StoreKit 2 purchasing.
 struct PaywallView: View {
@@ -27,14 +9,12 @@ struct PaywallView: View {
 
     /// True when the sheet opened because the current plan is full.
     var reachedLimit = false
-    /// What the person was trying to do when the paywall opened.
-    var reason: PaywallReason? = nil
     /// Set by onboarding, which moves on instead of dismissing a sheet.
     var onDone: (() -> Void)?
 
     @Namespace private var billingNamespace
     @State private var selected: Plan = .single
-    @State private var billing: Billing = .yearly
+    @State private var billing: Billing = .lifetime
     @State private var purchasing = false
     @State private var restoring = false
     @State private var errorMessage: String?
@@ -42,14 +22,6 @@ struct PaywallView: View {
 
     private var selectedOffer: Offer {
         Offer(plan: selected, billing: billing)
-    }
-
-    private var suggestedPlan: Plan? {
-        store.plan == nil ? UserRole.current?.suggestedPlan : nil
-    }
-
-    private var selectedTrialDays: Int? {
-        store.plan == nil ? store.trialDays(for: selectedOffer) : nil
     }
 
     private var isAlreadyCurrent: Bool {
@@ -64,22 +36,6 @@ struct PaywallView: View {
                 VStack(spacing: BC.Space.md) {
                     heroHeader
                         .softReveal(revealed, delay: 0.04, offsetY: 16, scale: 0.94)
-
-                    if let reason, !reachedLimit {
-                        HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: "checkmark.shield.fill")
-                                .foregroundStyle(BC.Color.sealed)
-                            Text(verbatim: reason.message)
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(BC.Color.labelPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(BC.Color.sealedSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .softReveal(revealed, delay: 0.12, offsetY: 12)
-                    }
 
                     if reachedLimit {
                         HStack(spacing: 8) {
@@ -154,35 +110,30 @@ struct PaywallView: View {
 
     // MARK: - Sections
 
-    /// Header in the App Store screenshot language: cobalt-to-navy panel, app icon, white headline.
     private var heroHeader: some View {
         VStack(spacing: BC.Space.sm) {
-            Image("BrandMark")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 60, height: 60)
-                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(.white.opacity(0.35), lineWidth: 1))
-                .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+            ZStack {
+                Circle()
+                    .fill(BC.Color.brandSoft)
+                    .frame(width: 72, height: 72)
+                Image("BrandMark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 58, height: 58)
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .shadow(color: BC.Color.brand.opacity(0.30), radius: 12, y: 6)
+            }
 
-            StoreHeadline(title: L("paywall.title"), subtitle: L("paywall.subtitle"))
+            Text(verbatim: L("paywall.title"))
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(BC.Color.labelPrimary)
 
             HStack(spacing: 8) {
-                SealedBadge(text: L("seal.sealedOnDevice"))
-                if let days = selectedTrialDays {
-                    Text(verbatim: String(format: L("paywall.trialBadge"), locale: activeAppLocale, days))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(BC.Color.brandDeep)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(.white.opacity(0.94), in: Capsule())
-                }
+                featureChip("checkmark.shield.fill", L("seal.sealedOnDevice"), tint: BC.Color.sealed)
+                featureChip("doc.richtext.fill", "PDF + ZIP", tint: BC.Color.brand)
             }
         }
-        .padding(.vertical, BC.Space.xl)
-        .padding(.horizontal, BC.Space.md)
-        .frame(maxWidth: .infinity)
-        .background(BC.Color.storeGradient, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
     }
 
     private func featureChip(_ icon: String, _ text: String, tint: Color) -> some View {
@@ -270,8 +221,6 @@ struct PaywallView: View {
                             .foregroundStyle(BC.Color.labelPrimary)
                         if plan == store.plan && billing == store.activeBilling {
                             StatusPill(verbatim: L("paywall.current"), systemImage: "checkmark", tone: .sealed)
-                        } else if plan == suggestedPlan {
-                            StatusPill(verbatim: L("paywall.suggested"), systemImage: "sparkles", tone: .brand)
                         }
                     }
 
@@ -329,13 +278,6 @@ struct PaywallView: View {
             .buttonStyle(PrimaryButtonStyle())
             .disabled(purchasing || isAlreadyCurrent)
 
-            if selectedTrialDays != nil, let price = store.priceText(for: selectedOffer) {
-                Text(verbatim: String(format: L("paywall.trialThen"), locale: activeAppLocale, price))
-                    .font(.footnote)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .multilineTextAlignment(.center)
-            }
-
             Button {
                 Haptics.selection()
                 finish()
@@ -350,9 +292,6 @@ struct PaywallView: View {
     }
 
     private var primaryButtonTitle: String {
-        if let days = selectedTrialDays {
-            return String(format: L("paywall.startTrial"), locale: activeAppLocale, days)
-        }
         let verb = billing == .lifetime ? L("paywall.buy") : L("paywall.subscribe")
         if let price = store.rawPriceText(for: selectedOffer) {
             return "\(verb) · \(price)"
@@ -406,9 +345,7 @@ struct PaywallView: View {
         if let current = store.plan {
             selected = Plan.allCases.first(where: { $0 > current }) ?? current
         } else {
-            selected = UserRole.current?.suggestedPlan ?? .single
-            // A free trial only exists on subscriptions, so open on yearly; lifetime stays one tap away.
-            billing = .yearly
+            selected = .single
         }
     }
 

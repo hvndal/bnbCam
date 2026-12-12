@@ -136,7 +136,7 @@ struct ExportView: View {
             }
         }
         .sheet(isPresented: $showingPaywall) {
-            PaywallView(reason: .export).environmentObject(store)
+            PaywallView().environmentObject(store)
         }
         .navigationTitle(L("export.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -231,7 +231,7 @@ struct ExportView: View {
 
     private func build() {
         Haptics.tap()
-        // Exporting is where the free first proof meets the plans (with the 7-day trial).
+        // Exporting is where the free first proof meets the plans.
         guard store.plan != nil else {
             showingPaywall = true
             return
