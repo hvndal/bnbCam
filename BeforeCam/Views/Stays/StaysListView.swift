@@ -357,22 +357,17 @@ private struct EmptyStaysView: View {
 
     var body: some View {
         VStack(spacing: BC.Space.md) {
-            // Same panel as the App Store screenshots: cobalt-to-navy, white headline, sealed illustration.
+            // The first thing a new user sees in the app: the mascot on the cream page, no blue panel.
             VStack(spacing: BC.Space.md) {
-                Image("WelcomeArt")
+                Image("WelcomeLady")
                     .resizable()
-                    .scaledToFill()
-                    .frame(height: 190)
+                    .scaledToFit()
+                    .frame(maxHeight: 210)
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md, style: .continuous))
-                    .overlay(alignment: .topTrailing) { SealedBadge().padding(10) }
                     .accessibilityHidden(true)
 
-                StoreHeadline(title: L("stays.empty.title"), subtitle: L("stays.empty.body"))
+                StoreHeadline(title: L("stays.empty.title"), subtitle: L("stays.empty.body"), onRoyal: false)
             }
-            .padding(BC.Space.md)
-            .padding(.bottom, BC.Space.xs)
-            .background(BC.Color.storeGradient, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
             .padding(.top, BC.Space.sm)
 
             VStack(spacing: BC.Space.sm) {
