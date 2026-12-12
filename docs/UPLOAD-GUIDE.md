@@ -18,14 +18,7 @@ This is the one document to follow from "nothing set up" to "submitted for revie
 
 ## 1. Merge order (important)
 
-The pull requests are stacked: each one is built on the one before. Merge them **in this order**, oldest first, and let GitHub retarget the next one to `main` after each merge:
-
-1. PR 1: the full v1 app, fastlane metadata and docs
-2. PR 2: subscriptions, onboarding, TestFlight workflow and README
-3. PR 3: localized product page art (`marketing/product-page-art/`)
-4. PR 4: four plans sold monthly, yearly or lifetime, improved App Store subtitles and keywords for 13 locales, this guide, the screen gallery and the Expo workflows
-
-Do not merge PR 4 first; it would drag the others in unreviewed. After merging, work from `main`. Until then, build from the PR 4 branch `claude/project-thread-643w26`, which contains PRs 1, 2 and 4.
+Everything is on one release branch, `claude/project-thread-82o7xd` (the release pull request, PR 7). Merge that one pull request into `main`, then work from `main`. The six older pull requests (1 to 6) are outdated and closed; their content is inside the release branch, so do not merge them.
 
 ## 2. Set up Apple identifiers
 
@@ -72,7 +65,7 @@ App Store Connect will not let you submit without these two URLs, and both are *
 
 ## 5. Build and send to TestFlight (no Mac)
 
-Signing and archiving only run on macOS, so a hosted Mac does it. **The app has never been compiled**, so run the build check first and fix what it reports.
+Signing and archiving only run on macOS, so a hosted Mac does it. The newest code has not been compiled yet (see "Honest status" in the README), so run the build check first and fix what it reports.
 
 1. App Store Connect › Users and Access › Integrations › App Store Connect API › create a key with the **Admin** role. Download the `.p8` file **once**; you cannot download it again. Note the Key ID and the Issuer ID.
 2. You now have the four values every route needs:
@@ -149,9 +142,9 @@ Press **Add for Review** only when every row below is true:
 
 Review usually takes one to two days. If Apple rejects it, the message appears in the Resolution Center; reply there or fix and upload a new build (re-run step 5).
 
-## Keywords and subtitles (PR 4)
+## Keywords and subtitles
 
-Subtitles and keywords for 13 locales were rewritten for App Store search (en-US/GB/AU/CA, es-ES/MX, de-DE, fr-FR, it, pt-BR, ja, ko, zh-Hans). When you edit them, keep each subtitle at 30 characters or fewer, each keyword field at 100 or fewer, comma-separated with no spaces, and never repeat a word between the name, subtitle and keywords. Do not add Airbnb, Booking or Vrbo to the keywords; the generic words "bnb" and "bed and breakfast" are fine. `docs/app-store-metadata.csv` is the same text as one spreadsheet; the text files are the source of truth.
+Subtitles, keywords and promotional text were written for App Store search in every store language, with local keyword research for the major markets. When you edit them, keep each name and subtitle at 30 characters or fewer, each keyword field at 100 or fewer, comma-separated with no spaces, and never repeat a word between the name, subtitle and keywords. Do not add Airbnb, Booking or Vrbo anywhere in the listing text; the generic words "bnb" and "bed and breakfast" are fine. Run `python3 tools/aso/check_metadata.py --write` after every edit: it checks all of this and rebuilds `docs/app-store-metadata.csv`. The text files are the source of truth.
 
 ## Where to look for more
 

@@ -12,23 +12,30 @@ BeforeCam is a **native Swift app**. It is not React Native, so **Expo Go cannot
 
 ### Where the code is
 
-All work is on GitHub in four open pull requests. They are stacked: each one is built on the one before it.
+Everything is on **one release branch**: `claude/project-thread-82o7xd` (the release pull request, PR 7). It holds the whole app, the new brand, the store listing and the product page art. Build from it, review it, and merge it into `main` when the owner is ready. After the merge, work from `main`.
 
-| PR | Branch | What it holds |
-|---|---|---|
-| 1 | `claude/beforecam-app` | The full v1 app, 52-language strings, fastlane metadata for 50 locales, marketing graphics, docs |
-| 2 | `claude/project-thread-lg2kvg` | First plans and paywall, 7-page onboarding, GitHub TestFlight workflow, camera rotation fix |
-| 3 | `claude/project-thread-ez0zoo` | Localized product page art (`marketing/product-page-art/`) |
-| 4 | `claude/project-thread-643w26` | Four plans sold monthly, yearly or lifetime; App Store keywords and subtitles; upload guide; en-US screenshots; screen gallery; **Expo workflows and this README** |
+The six older pull requests (1 to 6) are **outdated**. Their content is all inside the release branch. They are closed with a note and their branches are kept only as history. Do not build from them and do not merge them.
 
-- **Until the PRs are merged, build from the PR 4 branch** (`claude/project-thread-643w26`). It contains PRs 1, 2 and 4, which is everything the app needs. PR 3 only adds product page images.
-- Merge order when the owner is ready: 1, then 2, then 3, then 4. After that, work from `main`.
+What the release holds:
+
+| Area | What |
+|---|---|
+| App | Full v1 app: guided capture by room, sealed photos, timeline, compare, PDF and ZIP export, 52 languages |
+| Plans | Four plans (1, 2, 3 or unlimited properties), each monthly, yearly or lifetime. The plans screen opens on lifetime. No free trial |
+| Brand | Painted app icon on royal blue with the oat label, royal blue, oat and rust colours, painted pictures in the role picker, plans screen and in-app illustrations |
+| Onboarding | Five screens on cream: welcome, how it works, why the stamp matters, role picker, permissions. Haptics and page-turn transitions |
+| Stays screen | "Your next step" guide card, "Add another place" card, press and hold to delete a stay |
+| Store listing | Name, subtitle, keywords, promotional text and description for 50 locales, with no other company's brand names |
+| Product page art | `marketing/product-page-art/` (painted scenes with translated captions) |
 
 ### Honest status
 
-- **The app has never been compiled.** There is no Mac, and GitHub's macOS runners are blocked by a billing notice on the account. The code was reviewed by reading it, not by building it. Expect the first build to report Swift compile errors that need fixing. That is normal for a first build and is what the build check below is for.
-- The Expo workflows in `.eas/workflows/` were written from Expo's documentation and have **not been run yet**. Expo's validator needs an Expo project, and none exists for this app yet.
-- Still to do by the owner: an Expo project (or GitHub billing), the App Store Connect app record, the twelve in-app purchases, the privacy policy address (`BCPrivacyURL` in `project.yml` is empty), and the review contact details in `fastlane/Deliverfile`.
+- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed in this branch, but the fix has **not been run on a Mac yet**.
+- **Code added after that build has not been compiled**: the new brand, the five-screen onboarding, the Stays guide and the first-photo flow. It passed a Swift syntax check, a missing-asset check and the string catalog check on Linux, and was read line by line. A syntax check cannot catch type errors, so expect the next build check to report a few Swift errors to fix.
+- **Expo's free minutes are used up.** The free plan gives 60 Mac minutes a month and the account `hermanify` has spent them. Expo refuses new runs until 1 January 2027, or until a paid plan is added at expo.dev › Account settings › Billing. GitHub's macOS runners are also blocked by a billing notice on the GitHub account.
+- The Expo project already exists: account `hermanify`, project `beforecam` (its ID is in `app.json`). You do not need to create one.
+- Still to do by the owner: Expo billing (or wait for January), the App Store Connect app record, the twelve in-app purchases, the privacy policy address (`BCPrivacyURL` in `project.yml` is empty), and the review contact details in `fastlane/Deliverfile`.
+- Translations of the newest screens were made and checked by AI, not by native speakers.
 
 ### The steps, in order
 
@@ -36,7 +43,7 @@ All work is on GitHub in four open pull requests. They are stacked: each one is 
    ```
    git clone https://github.com/hvndal/bnbCam.git
    cd bnbCam
-   git checkout claude/project-thread-643w26
+   git checkout claude/project-thread-82o7xd
    ```
 2. **Set up Expo once**: "Build and TestFlight with Expo", one-time setup, steps 1 to 4.
 3. **Run the build check** and fix compile errors until it passes: "Run the build check".
@@ -51,7 +58,7 @@ Rules for this repo: edit `project.yml`, never the generated `.xcodeproj` (git i
 
 ## Build and TestFlight with Expo (no Mac)
 
-Two workflow files live in `.eas/workflows/`. Both run on an Expo-hosted Mac (`macos-medium`, image `macos-tahoe-26.5-xcode-26.6`, which has Xcode 26.6). Both are **manual only**: they have no `on:` trigger, so a push never starts one.
+Two workflow files live in `.eas/workflows/`. Both run on an Expo-hosted Mac (`macos-medium`, image `latest`, which had Xcode 27.1 on the last run). Both are **manual only**: they have no `on:` trigger, so a push never starts one.
 
 | Workflow | File | Needs | What it does |
 |---|---|---|---|
@@ -65,7 +72,7 @@ The workflows only call three scripts, so the same commands work on any Mac: `to
 ### One-time setup
 
 1. **Expo account.** Sign in at [expo.dev](https://expo.dev). Mac workers are billed to the account, so check Billing first (see "What a run costs").
-2. **Create the Expo project.** On expo.dev choose **Create a project** and name it `beforecam` (or let `eas init` in step 4 create it). Write down its full name (`@your-account/beforecam`) and its project ID. If the owner already has a project for this app, use that one and skip this step.
+2. **The Expo project already exists.** It is `@hermanify/beforecam`, and its project ID is already in `app.json` (`extra.eas.projectId`). Only create a new one (expo.dev › **Create a project**) if you are building under a different Expo account; then use that project's name and ID everywhere below.
 3. **Connect the GitHub repo.** expo.dev › the project › **GitHub** (in project settings) › install the Expo GitHub app › pick `hvndal/bnbCam` › **Connect**. Leave the base directory as the repo root. This is what lets Expo, and the Expo connector in Claude, read a branch of this repo.
 4. **Link the folder (only if you will use the command line).** On any computer with a current Node.js LTS release:
    ```
@@ -86,7 +93,7 @@ The workflows only call three scripts, so the same commands work on any Mac: `to
 
 Pick one way. All three start the same run.
 
-- **Ask Claude (Expo connector).** Say: "Run the Expo workflow `build-check.yml` for `@your-account/beforecam` on branch `claude/project-thread-643w26`." Claude needs the project's full name and steps 1 to 3 done. It reads the logs back and can fix compile errors and run it again.
+- **Ask Claude (Expo connector).** Say: "Run the Expo workflow `build-check.yml` for `@hermanify/beforecam` on branch `claude/project-thread-82o7xd`." Claude needs the project's full name and steps 1 to 3 done. It reads the logs back and can fix compile errors and run it again.
 - **Command line.** From the repo folder, after step 4:
   ```
   npx eas-cli@latest workflow:run .eas/workflows/build-check.yml --wait
@@ -105,14 +112,14 @@ Once it passes, the simulator app can be opened in an Expo-hosted iPhone simulat
 
 Do this only after the build check passes and "Apple keys" plus step 5 are done.
 
-- **Ask Claude**: "Run the Expo workflow `testflight.yml` for `@your-account/beforecam` on branch `claude/project-thread-643w26`."
+- **Ask Claude**: "Run the Expo workflow `testflight.yml` for `@hermanify/beforecam` on branch `claude/project-thread-82o7xd`."
 - **Command line**: `npx eas-cli@latest workflow:run .eas/workflows/testflight.yml --wait`
 
 When the log ends with `Uploaded build <number>`, Apple processes the build for 5 to 30 minutes. It then shows in App Store Connect › TestFlight. Add yourself as an internal tester and install it with the TestFlight app on an iPhone.
 
 ### What a run costs
 
-Runs are billed to the Expo account that owns the project. Expo's published examples price an iOS build on a medium Mac at 2 USD and on a large Mac at 4 USD, and the Starter plan (19 USD a month) includes 45 USD of build credit. Expo does not publish a separate price for a custom workflow job like these, so check expo.dev › Billing › Usage after the first run. Expect a first build to take roughly 10 to 20 minutes; that is an estimate, nothing has been measured yet.
+Runs are billed to the Expo account that owns the project. Expo's published examples price an iOS build on a medium Mac at 2 USD and on a large Mac at 4 USD, and the Starter plan (19 USD a month) includes 45 USD of build credit. Expo does not publish a separate price for a custom workflow job like these, so check expo.dev › Billing › Usage after the first run. The free plan includes 60 Mac minutes a month. A build check that passes takes a few minutes. The runs on 12 December 2026 took about 11 minutes each because one test crashed and Xcode then waited 10 minutes collecting diagnostics; `tools/ci/build-check.sh` now sets test timeouts and skips that collection, so a crash fails fast.
 
 ### If a run fails
 
@@ -215,6 +222,17 @@ Product IDs, exactly as they must be created in App Store Connect (`<plan>` is `
 | Review notes, privacy answers, checklist | `fastlane/review_notes.txt`, `docs/APP-STORE-SUBMISSION.md`, `docs/legal/PRIVACY-POLICY.md` |
 
 All listing text is within Apple's limits (name and subtitle 30, keywords 100, promotional text 170, description 4000 characters) in every locale.
+
+Check the listing text after every edit:
+
+```
+python3 tools/aso/check_metadata.py           # limits, keyword format, repeated words, other companies' brand names
+python3 tools/aso/check_metadata.py --write   # the same, and rebuilds docs/app-store-metadata.csv
+```
+
+Rules for the text: never name Airbnb, Booking.com, Vrbo or any competitor in the name, subtitle, keywords, promotional text or description (Apple rejects keyword use of other brands, and those companies object). The generic words "bnb" and "bed and breakfast" are fine. Keywords were researched per language for the major markets; Indian languages and smaller markets have working text but got no extra keyword research yet.
+
+Product page art (painted scenes, 4:5 and 16:9, captions in every store language) is in `marketing/product-page-art/`. `captions.en.json` and `captions.i18n.json` hold the caption text; `tools/make_art.py` and `tools/make_localized_art.py` rebuild the images.
 
 Upload the text and screenshots from any computer, including Windows (needs Ruby and `bundle install`; no Mac required):
 
