@@ -86,7 +86,8 @@ struct OnboardingView: View {
 
     // MARK: - Chrome
 
-    private var onBlue: Bool { step < 1 }
+    /// Every onboarding screen sits on cream now; the royal blue is kept for buttons and headlines.
+    private var onBlue: Bool { false }
 
     /// Every move between screens goes through here so direction, timing and feel stay the same.
     private func go(to newStep: Int) {
@@ -148,21 +149,37 @@ struct OnboardingView: View {
     // MARK: - 1. Welcome / value
 
     private var welcome: some View {
-        VStack(spacing: BC.Space.lg) {
-            StoreHeadline(title: L("onb.welcome.title"), subtitle: L("onb.welcome.subtitle"))
-                .padding(.top, BC.Space.lg)
-                .softReveal(visible, delay: 0.05, offsetY: 12)
+        VStack(spacing: BC.Space.md) {
+            // Quiet signature, like a label: the name and what it is for, nothing else.
+            VStack(spacing: 4) {
+                Text(verbatim: "BeforeCam")
+                    .font(BC.Typeface.display(22))
+                    .foregroundStyle(BC.Color.royal)
+                Text(verbatim: L("onb.welcome.tagline"))
+                    .font(.caption2.weight(.heavy))
+                    .tracking(2.4)
+                    .foregroundStyle(BC.Color.rust)
+            }
+            .padding(.top, BC.Space.sm)
+            .softReveal(visible, delay: 0.10, offsetY: 8)
 
             heroCard
-                .softReveal(visible, delay: 0.14, offsetY: 18, scale: 0.96)
+                .softReveal(visible, delay: 0.35, offsetY: 22, scale: 0.97)
 
-            VStack(alignment: .leading, spacing: 10) {
+            StoreHeadline(title: L("onb.welcome.title"), subtitle: L("onb.welcome.subtitle"), onRoyal: false)
+                .softReveal(visible, delay: 0.70, offsetY: 12)
+
+            VStack(alignment: .leading, spacing: 0) {
                 outcomeRow("checkmark.shield.fill", L("onb.welcome.point1"))
+                    .softReveal(visible, delay: 1.00, offsetY: 10)
+                hairline
                 outcomeRow("wand.and.stars.inverse", L("onb.welcome.point2"))
+                    .softReveal(visible, delay: 1.18, offsetY: 10)
+                hairline
                 outcomeRow("doc.richtext.fill", L("onb.welcome.point3"))
+                    .softReveal(visible, delay: 1.36, offsetY: 10)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .softReveal(visible, delay: 0.24, offsetY: 12)
 
             Spacer(minLength: 0)
 
@@ -172,55 +189,44 @@ struct OnboardingView: View {
             } label: {
                 Text(verbatim: L("onboarding.start"))
             }
-            .buttonStyle(OnBlueButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
             .padding(.bottom, BC.Space.lg)
-            .softReveal(visible, delay: 0.30, offsetY: 12)
+            .softReveal(visible, delay: 1.60, offsetY: 12)
         }
         .padding(.horizontal, BC.Space.xl)
     }
 
-    /// The check-in illustration from the product page, finished like the camera screenshot:
-    /// green Sealed pill top-right, live time / GPS / device stamp bottom-left.
+    private var hairline: some View {
+        Rectangle()
+            .fill(BC.Color.oatShadow.opacity(0.55))
+            .frame(height: 0.5)
+            .padding(.leading, 40)
+    }
+
+    /// The mascot, cut out of her blue background so she sits directly on the cream page
+    /// and fades into it at the bottom. No box, no border, no shadow.
     private var heroCard: some View {
-        Image("WelcomeArt")
+        Image("WelcomeLady")
             .resizable()
-            .scaledToFill()
+            .scaledToFit()
             .frame(maxWidth: .infinity)
-            .frame(maxHeight: 330)
-            .clipShape(RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
-            .overlay(alignment: .topTrailing) {
-                SealedBadge().padding(12)
-            }
-            .overlay(alignment: .bottomLeading) {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    ProofStampStrip(lines: [
-                        Formatters.hudStamp(context.date, timeZoneID: TimeZone.current.identifier),
-                        "GPS ✓ · \(DeviceInfo.marketingName) · BeforeCam"
-                    ])
-                }
-                .padding(12)
-            }
-            .overlay(
-                RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
-                    .stroke(BC.Color.oat, lineWidth: 2)
-            )
-            .shadow(color: .black.opacity(0.28), radius: 24, y: 14)
+            .frame(maxHeight: 250)
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: L("onb.welcome.heroA11y")))
     }
 
     private func outcomeRow(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .foregroundStyle(BC.Color.royal)
+                .frame(width: 28)
             Text(verbatim: text)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(BC.Color.labelPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, 10)
     }
 
     // MARK: - 2. How it works

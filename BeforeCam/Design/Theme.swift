@@ -72,11 +72,11 @@ enum BC {
 
     enum Motion {
         /// Unhurried editorial reveal curve used across splash, language, onboarding, and paywall.
-        static let slowReveal = Animation.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.78)
+        static let slowReveal = Animation.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.95)
         static let gentleSpring = Animation.spring(response: 0.56, dampingFraction: 0.84)
         static let snappySpring = Animation.spring(response: 0.34, dampingFraction: 0.78)
         /// Screen-to-screen move after Continue: slow enough to read as a page turning, never a snap.
-        static let page = Animation.spring(response: 0.62, dampingFraction: 0.86)
+        static let page = Animation.spring(response: 0.78, dampingFraction: 0.88)
     }
 
     enum Typeface {

@@ -51252,7 +51252,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A guest photographing the living room at check-in. The photo is sealed with the time and place."
+            "value": "A painted woman with wavy blonde hair holding up her phone to take a photo."
           }
         }
       }
@@ -51594,6 +51594,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "When a guest, a host or an insurer says “prove it”, you can. Sealed before and after photos help you win damage claims and keep deposits. One dispute settled your way can cover years of BeforeCam."
+          }
+        }
+      }
+    },
+    "onb.welcome.tagline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FOR RENTAL PROOFS"
           }
         }
       }
