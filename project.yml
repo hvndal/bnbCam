@@ -7,6 +7,9 @@ options:
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: en
+# Shown in the Xcode navigator only; not copied into the app.
+fileGroups:
+  - StoreKit
 settings:
   base:
     BUNDLE_ID: com.beforecam.app
@@ -46,7 +49,7 @@ targets:
         NSCameraUsageDescription: BeforeCam uses the camera to take sealed photos and videos of your stay.
         NSMicrophoneUsageDescription: BeforeCam records sound with walkthrough videos.
         NSLocationWhenInUseUsageDescription: BeforeCam adds where each photo was taken to its sealed record. It never leaves your iPhone unless you export a report.
-        NSPhotoLibraryAddUsageDescription: BeforeCam saves sealed photos with embedded cryptographic proof and metadata to your Photos library when you choose Save to Photos.
+        NSPhotoLibraryAddUsageDescription: BeforeCam saves sealed photos to your Photos library when you choose Save to Photos.
         # Reports show up in Files › On My iPhone › BeforeCam.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
@@ -74,5 +77,10 @@ schemes:
       targets:
         BeforeCam: all
         BeforeCamTests: [test]
+    run:
+      config: Debug
+      # Local StoreKit testing: Run from Xcode shows the 12 products without App Store Connect.
+      # It does not affect Archive or TestFlight builds, which use the real products.
+      storeKitConfiguration: StoreKit/BeforeCam.storekit
     test:
       targets: [BeforeCamTests]

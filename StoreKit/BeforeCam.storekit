@@ -1,0 +1,253 @@
+{
+  "identifier" : "315EDEE4",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "39.99",
+      "familyShareable" : false,
+      "internalID" : "66FAD1D3",
+      "localizations" : [
+        {
+          "description" : "Pay once. Sealed photo proof for 1 property.",
+          "displayName" : "1 property · Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.beforecam.app.lifetime.single",
+      "referenceName" : "1 property Lifetime",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "79.99",
+      "familyShareable" : false,
+      "internalID" : "ADC90A1A",
+      "localizations" : [
+        {
+          "description" : "Pay once. Sealed photo proof for 2 properties.",
+          "displayName" : "2 properties · Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.beforecam.app.lifetime.duo",
+      "referenceName" : "2 properties Lifetime",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "84BA9C04",
+      "localizations" : [
+        {
+          "description" : "Pay once. Sealed photo proof for 3 properties.",
+          "displayName" : "3 properties · Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.beforecam.app.lifetime.trio",
+      "referenceName" : "3 properties Lifetime",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "399.99",
+      "familyShareable" : false,
+      "internalID" : "9E9D639D",
+      "localizations" : [
+        {
+          "description" : "Pay once. Sealed photo proof for unlimited properties.",
+          "displayName" : "Unlimited properties · Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.beforecam.app.lifetime.portfolio",
+      "referenceName" : "Unlimited properties Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "70434D64",
+      "localizations" : [],
+      "name" : "BeforeCam Plans",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "1.99",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "8BCFF2B4",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for 1 property.",
+              "displayName" : "1 property · Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.single.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "1 property Monthly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "8D33A26A",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for 1 property.",
+              "displayName" : "1 property · Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.single.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "1 property Yearly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "3.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "8DE35D81",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for 2 properties.",
+              "displayName" : "2 properties · Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.duo.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "2 properties Monthly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "39.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "26C0EA52",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for 2 properties.",
+              "displayName" : "2 properties · Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.duo.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "2 properties Yearly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "7A057F9B",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for 3 properties.",
+              "displayName" : "3 properties · Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.trio.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "3 properties Monthly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "99.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "C0ED5DB5",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for 3 properties.",
+              "displayName" : "3 properties · Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.trio.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "3 properties Yearly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "BF8AE27A",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for unlimited properties.",
+              "displayName" : "Unlimited properties · Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.portfolio.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Unlimited properties Monthly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "199.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "7E70080F",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Sealed photo proof for unlimited properties.",
+              "displayName" : "Unlimited properties · Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.beforecam.app.sub.portfolio.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Unlimited properties Yearly",
+          "subscriptionGroupID" : "70434D64",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
