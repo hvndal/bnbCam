@@ -12,9 +12,9 @@ BeforeCam is a **native Swift app**. It is not React Native, so **Expo Go cannot
 
 ### Where the code is
 
-Everything is on **one release branch**: `claude/project-thread-82o7xd` (the release pull request, PR 7). It holds the whole app, the new brand, the store listing and the product page art. Build from it, review it, and merge it into `main` when the owner is ready. After the merge, work from `main`.
+Everything is on **`main`**. The release (PR 7) was merged on 12 December 2026 and holds the whole app, the new brand, the store listing and the product page art. Clone the repo and you have it all.
 
-The six older pull requests (1 to 6) are **outdated**. Their content is all inside the release branch. They are closed with a note and their branches are kept only as history. Do not build from them and do not merge them.
+The six older pull requests (1 to 6) are **outdated** and closed. Their content is all in `main`. Their branches are kept only as history. Do not build from them and do not merge them.
 
 What the release holds:
 
@@ -30,7 +30,7 @@ What the release holds:
 
 ### Honest status
 
-- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed in this branch, but the fix has **not been run on a Mac yet**.
+- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed in `main`, but the fix has **not been run on a Mac yet**.
 - **Code added after that build has not been compiled**: the new brand, the five-screen onboarding, the Stays guide and the first-photo flow. It passed a Swift syntax check, a missing-asset check and the string catalog check on Linux, and was read line by line. A syntax check cannot catch type errors, so expect the next build check to report a few Swift errors to fix.
 - **Expo's free minutes are used up.** The free plan gives 60 Mac minutes a month and the account `hermanify` has spent them. Expo refuses new runs until 1 January 2027, or until a paid plan is added at expo.dev › Account settings › Billing. GitHub's macOS runners are also blocked by a billing notice on the GitHub account.
 - The Expo project already exists: account `hermanify`, project `beforecam` (its ID is in `app.json`). You do not need to create one.
@@ -43,7 +43,6 @@ What the release holds:
    ```
    git clone https://github.com/hvndal/bnbCam.git
    cd bnbCam
-   git checkout claude/project-thread-82o7xd
    ```
 2. **Set up Expo once**: "Build and TestFlight with Expo", one-time setup, steps 1 to 4.
 3. **Run the build check** and fix compile errors until it passes: "Run the build check".
@@ -93,7 +92,7 @@ The workflows only call three scripts, so the same commands work on any Mac: `to
 
 Pick one way. All three start the same run.
 
-- **Ask Claude (Expo connector).** Say: "Run the Expo workflow `build-check.yml` for `@hermanify/beforecam` on branch `claude/project-thread-82o7xd`." Claude needs the project's full name and steps 1 to 3 done. It reads the logs back and can fix compile errors and run it again.
+- **Ask Claude (Expo connector).** Say: "Run the Expo workflow `build-check.yml` for `@hermanify/beforecam` on branch `main`." Claude needs the project's full name and steps 1 to 3 done. It reads the logs back and can fix compile errors and run it again.
 - **Command line.** From the repo folder, after step 4:
   ```
   npx eas-cli@latest workflow:run .eas/workflows/build-check.yml --wait
@@ -112,7 +111,7 @@ Once it passes, the simulator app can be opened in an Expo-hosted iPhone simulat
 
 Do this only after the build check passes and "Apple keys" plus step 5 are done.
 
-- **Ask Claude**: "Run the Expo workflow `testflight.yml` for `@hermanify/beforecam` on branch `claude/project-thread-82o7xd`."
+- **Ask Claude**: "Run the Expo workflow `testflight.yml` for `@hermanify/beforecam` on branch `main`."
 - **Command line**: `npx eas-cli@latest workflow:run .eas/workflows/testflight.yml --wait`
 
 When the log ends with `Uploaded build <number>`, Apple processes the build for 5 to 30 minutes. It then shows in App Store Connect › TestFlight. Add yourself as an internal tester and install it with the TestFlight app on an iPhone.
@@ -213,26 +212,48 @@ Product IDs, exactly as they must be created in App Store Connect (`<plan>` is `
 
 ## Product page (App Store listing)
 
-| Asset | Where |
-|---|---|
-| Name, subtitle, keywords, promotional text, description, 50 locales | `fastlane/metadata/<locale>/*.txt` (the same text as one spreadsheet: `docs/app-store-metadata.csv`) |
-| Screenshots (6.9-inch, 5 per locale) | en-US is exported in `fastlane/screenshots/en-US/`. The rest are in Figma file `UMXOue1AAXoBUvdNKETNMI`, page "App Store Screenshots"; export steps in `fastlane/screenshots/README.md` |
-| App icon (light, dark, tinted) | `BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset` |
-| Header, banner and logo graphics | `marketing/` |
-| Review notes, privacy answers, checklist | `fastlane/review_notes.txt`, `docs/APP-STORE-SUBMISSION.md`, `docs/legal/PRIVACY-POLICY.md` |
+Everything Apple shows on the store page, where it lives, and whether it is on the new brand (painted icon, royal blue, oat, rust, Bogart serif headlines).
 
-All listing text is within Apple's limits (name and subtitle 30, keywords 100, promotional text 170, description 4000 characters) in every locale.
+| Asset | Where | Languages | New brand? |
+|---|---|---|---|
+| Name, subtitle, keywords, promotional text, description | `fastlane/metadata/<locale>/*.txt` (same text as one spreadsheet: `docs/app-store-metadata.csv`) | All 50 store locales | Text only, nothing to restyle |
+| App icon (light, dark, tinted) | `BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset`, copy in `marketing/app-icon-1024.png` | Same everywhere | Yes |
+| Banner, headers, social card, logo lockups | `marketing/*.png`, rebuilt by `node tools/make_brand_graphics.js` | English | Yes |
+| Painted product page art (4 scenes, 4:5 and 16:9) | `marketing/product-page-art/`, one folder per store locale in `localized/` | All 50 store locales (45 caption languages) | Painting style matches. Captions are still in the older sans-serif font |
+| App Store screenshots (6.9-inch, 1320 x 2868) | `fastlane/screenshots/<locale>/`, built by `python3 tools/make_store_screenshots.py` | Tool makes all 50 locales | **Not yet.** Only en-US is committed and it is the old blue design. See below |
+| App preview video | Not made | | Must be real app footage, so it waits for a build |
+| Review notes, privacy answers, checklist | `fastlane/review_notes.txt`, `docs/APP-STORE-SUBMISSION.md`, `docs/legal/PRIVACY-POLICY.md` | English | Not applicable |
 
-Check the listing text after every edit:
+The 50 store locales: ar-SA, bn-BD, ca, cs, da, de-DE, el, en-AU, en-CA, en-GB, en-US, es-ES, es-MX, fi, fr-CA, fr-FR, gu-IN, he, hi, hr, hu, id, it, ja, kn-IN, ko, ml-IN, mr-IN, ms, nl-NL, no, or-IN, pa-IN, pl, pt-BR, pt-PT, ro, ru, sk, sl, sv, ta-IN, te-IN, th, tr, uk, ur, vi, zh-Hans, zh-Hant. The app itself has 52 languages. Keyword research went into the major markets (English, German, French, Spanish, Italian, Dutch, Portuguese, Japanese, Korean, Chinese, Nordics, Polish, Turkish, Russian). Indian languages and smaller markets have working text and are parked for now.
+
+### Screenshots: the one piece still on the old design
+
+Apple wants screenshots of the real app, so new ones need real captures, and those need a build. The fast route, with no Figma export and no manual design work:
+
+1. Get a build check to pass on Expo (see "Run the build check"). It produces the simulator app.
+2. Open that app in Expo's hosted iPhone simulator (Claude can do this through the Expo connector) and capture four screens: Stays home, the camera, before/after compare, export proof.
+3. Save them as `fastlane/screenshots/raw/1.png` to `4.png`.
+4. Run the tool. It frames each capture in the new brand and writes the translated caption for every store locale, 200 images in about half a minute:
+   ```
+   python3 tools/make_store_screenshots.py --fetch-fonts   # once, downloads Noto fonts for non-Latin scripts
+   python3 tools/make_store_screenshots.py                 # writes fastlane/screenshots/<locale>/1..4_iphone69.jpg
+   ```
+5. Delete the old `fastlane/screenshots/en-US/5_iphone69.jpg`, then upload with `bundle exec fastlane metadata`.
+
+To see the layout today without a build: `python3 tools/make_store_screenshots.py --standin` writes previews to `build/screenshots-preview/` using the older design mock-ups inside the phone. Those previews are for looking at only; do not upload them. The phone screen text stays English in every locale; only the caption is translated. More detail: `fastlane/screenshots/README.md`.
+
+### Checking the listing text
+
+All listing text is within Apple's limits (name and subtitle 30, keywords 100, promotional text 170, description 4000 characters) in every locale. Check it after every edit:
 
 ```
 python3 tools/aso/check_metadata.py           # limits, keyword format, repeated words, other companies' brand names
 python3 tools/aso/check_metadata.py --write   # the same, and rebuilds docs/app-store-metadata.csv
 ```
 
-Rules for the text: never name Airbnb, Booking.com, Vrbo or any competitor in the name, subtitle, keywords, promotional text or description (Apple rejects keyword use of other brands, and those companies object). The generic words "bnb" and "bed and breakfast" are fine. Keywords were researched per language for the major markets; Indian languages and smaller markets have working text but got no extra keyword research yet.
+Never name Airbnb, Booking.com, Vrbo or any competitor in the name, subtitle, keywords, promotional text or description. The generic words "bnb" and "bed and breakfast" are fine.
 
-Product page art (painted scenes, 4:5 and 16:9, captions in every store language) is in `marketing/product-page-art/`. `captions.en.json` and `captions.i18n.json` hold the caption text; `tools/make_art.py` and `tools/make_localized_art.py` rebuild the images.
+### Uploading
 
 Upload the text and screenshots from any computer, including Windows (needs Ruby and `bundle install`; no Mac required):
 

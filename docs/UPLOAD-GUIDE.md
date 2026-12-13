@@ -18,7 +18,7 @@ This is the one document to follow from "nothing set up" to "submitted for revie
 
 ## 1. Merge order (important)
 
-Everything is on one release branch, `claude/project-thread-82o7xd` (the release pull request, PR 7). Merge that one pull request into `main`, then work from `main`. The six older pull requests (1 to 6) are outdated and closed; their content is inside the release branch, so do not merge them.
+Everything is on `main`. The release (PR 7) is merged. The six older pull requests (1 to 6) are outdated and closed; their content is in `main`, so do not merge them.
 
 ## 2. Set up Apple identifiers
 
