@@ -29,7 +29,7 @@ Local-only: no account, no login, no server, no analytics, no paid services. The
 | Store text, 50 locales | Done, passes `tools/aso/check_metadata.py` | Nobody |
 | Icon, banner, headers, logo lockups | Done in the new brand | Nobody |
 | Painted product page art, 50 locales | Done | Nobody |
-| **App Store screenshots** | **Old design. Must be redone** from four real captures with `tools/make_store_screenshots.py` | You, after the first passing build |
+| **App Store screenshots** | Done in the new brand for 50 locales (designed screens in the phones). Optional: swap in real captures with `tools/make_store_screenshots.py` | Nobody, unless you want real captures |
 | A Mac to build on | Expo project exists (`@hermanify/beforecam`) but its free minutes are used up until 1 January 2027 | Owner: add an Expo plan or wait |
 | App Store Connect app record, twelve in-app purchases | Not created | Owner |
 | Privacy policy link (`BCPrivacyURL` in `project.yml`) | Set. The published page must be updated to match `docs/legal/PRIVACY-POLICY.md` (it now mentions the time and address requests to Apple) | Owner |
@@ -328,27 +328,29 @@ Everything Apple shows on the store page, where it lives, and whether it is on t
 | App icon (light, dark, tinted) | `BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset`, copy in `marketing/app-icon-1024.png` | Same everywhere | Yes |
 | Banner, headers, social card, logo lockups | `marketing/*.png`, rebuilt by `node tools/make_brand_graphics.js` | English | Yes |
 | Painted product page art (4 scenes, 4:5 and 16:9) | `marketing/product-page-art/`, one folder per store locale in `localized/` | All 50 store locales (45 caption languages) | Painting style matches. Captions are still in the older sans-serif font |
-| App Store screenshots (6.9-inch, 1320 x 2868) | `fastlane/screenshots/<locale>/`, built by `python3 tools/make_store_screenshots.py` | Tool makes all 50 locales | **Not yet.** Only en-US is committed and it is the old blue design. See below |
+| App Store screenshots (6.9-inch, 1320 x 2868) | `fastlane/screenshots/<locale>/`, built by `python3 tools/make_store_screenshots.py` | All 50 store locales, 5 per locale | Yes. Phones show the designed screens until real captures replace `raw/1..4.png`; number 5 is a "How it works" panel |
+| 35mm film strip cover (2400 x 1260, plus 1920 x 1080 English) | `marketing/cover-35mm/<locale>.jpg`, built by `python3 tools/make_cover_35mm.py` | All 50 store locales | Yes |
 | App preview video | Not made | | Must be real app footage, so it waits for a build |
 | Review notes, privacy answers, checklist | `fastlane/review_notes.txt`, `docs/APP-STORE-SUBMISSION.md`, `docs/legal/PRIVACY-POLICY.md` | English | Not applicable |
 
 The 50 store locales: ar-SA, bn-BD, ca, cs, da, de-DE, el, en-AU, en-CA, en-GB, en-US, es-ES, es-MX, fi, fr-CA, fr-FR, gu-IN, he, hi, hr, hu, id, it, ja, kn-IN, ko, ml-IN, mr-IN, ms, nl-NL, no, or-IN, pa-IN, pl, pt-BR, pt-PT, ro, ru, sk, sl, sv, ta-IN, te-IN, th, tr, uk, ur, vi, zh-Hans, zh-Hant. The app itself has 52 languages. Keyword research went into the major markets (English, German, French, Spanish, Italian, Dutch, Portuguese, Japanese, Korean, Chinese, Nordics, Polish, Turkish, Russian). Indian languages and smaller markets have working text and are parked for now.
 
-### Screenshots: the one piece still on the old design
+### Screenshots and the 35mm cover
 
-Apple wants screenshots of the real app, so new ones need real captures, and those need a build. The fast route, with no Figma export and no manual design work:
+Both are done in the new brand for all 50 store locales:
 
-1. Get a build check to pass on Expo (see "Run the build check"). It produces the simulator app.
-2. Open that app in Expo's hosted iPhone simulator (Claude can do this through the Expo connector) and capture four screens: Stays home, the camera, before/after compare, export proof.
-3. Save them as `fastlane/screenshots/raw/1.png` to `4.png`.
-4. Run the tool. It frames each capture in the new brand and writes the translated caption for every store locale, 200 images in about half a minute:
-   ```
-   python3 tools/make_store_screenshots.py --fetch-fonts   # once, downloads Noto fonts for non-Latin scripts
-   python3 tools/make_store_screenshots.py                 # writes fastlane/screenshots/<locale>/1..4_iphone69.jpg
-   ```
-5. Delete the old `fastlane/screenshots/en-US/5_iphone69.jpg`, then upload with `bundle exec fastlane metadata`.
+- **Screenshots:** five per locale in `fastlane/screenshots/<locale>/`. Numbers 1 to 4 show a phone (Stays, camera, before/after, export proof) with a translated caption; number 5 is a "How it works" panel with the three painted steps, translated from the app's own strings.
+- **35mm cover:** a film strip with the four painted scenes, in `marketing/cover-35mm/<locale>.jpg` (2400 x 1260) and `marketing/cover-35mm-1920x1080.jpg` (English). Use it for the website header, social posts and press. It is not an App Store upload slot.
 
-To see the layout today without a build: `python3 tools/make_store_screenshots.py --standin` writes previews to `build/screenshots-preview/` using the older design mock-ups inside the phone. Those previews are for looking at only; do not upload them. The phone screen text stays English in every locale; only the caption is translated. More detail: `fastlane/screenshots/README.md`.
+The phones currently show the **designed screens**, not captures of a running build, and the text inside the phone is English in every locale. Apple expects screenshots to match the real app, so once a build runs, compare the app with these and, if it looks different, save real captures over `fastlane/screenshots/raw/1.png` to `4.png` and render again:
+
+```
+python3 tools/make_store_screenshots.py --fetch-fonts   # once, downloads Noto fonts for non-Latin scripts
+python3 tools/make_store_screenshots.py                 # 250 screenshots, about half a minute
+python3 tools/make_cover_35mm.py                        # 51 covers
+```
+
+Upload with `bundle exec fastlane metadata`. More detail: `fastlane/screenshots/README.md`.
 
 ### Checking the listing text
 

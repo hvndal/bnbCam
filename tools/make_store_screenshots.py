@@ -9,6 +9,8 @@ Run from the repo root:
 
 Inputs : fastlane/screenshots/raw/1.png..4.png  (optional per-locale override raw/<locale>/<n>.png)
 Captions: marketing/product-page-art/captions.i18n.json (scene1..scene4 = screenshots 1..4)
+Screenshot 5 is a "How it works" panel without a phone: three painted steps (HowCapture/HowSeal/HowReport
+         imagesets) with the app's own translated onb.how.* strings from Localizable.xcstrings.
 Fonts  : Bogart (Adobe Fonts kit rgw3psa, Latin only, family "bogart") for headlines; scripts it lacks
          fall back to Noto fonts from --fonts DIR (default: /tmp/fonts, then build/fonts), the same
          NotoSans<Script>-Bold/Medium files tools/make_localized_art.py uses.
@@ -186,6 +188,97 @@ fit();
 </script></body></html>"""
 
 
+# --- screenshot 5: "How it works" panel (no phone; three painted steps) ---------------------------
+STRINGS = "BeforeCam/Resources/Localizable.xcstrings"
+HOW_ART = ["HowCapture", "HowSeal", "HowReport"]
+XC_ALIAS = {"en-US": "en", "no": "nb", "es-MX": "es-419", "es-ES": "es", "fr-FR": "fr", "de-DE": "de", "nl-NL": "nl"}
+
+
+def how_strings(loc):
+    """Texts for the panel from the app's string catalog, or None when a language is missing."""
+    cat = json.load(open(STRINGS, encoding="utf-8"))["strings"]
+    langs = cat["onb.how.title"]["localizations"]
+    code = next((c for c in (loc, XC_ALIAS.get(loc), loc.split("-")[0]) if c and c in langs), None)
+    if not code:
+        return None
+
+    def t(key):
+        u = cat[key]["localizations"].get(code) or cat[key]["localizations"]["en"]
+        return u["stringUnit"]["value"]
+    return {"title": t("onb.how.title"), "sub": t("onb.how.subtitle"),
+            "steps": [(t("onb.how.step1.title"), [t("onb.how.step1.body")]),
+                      (t("onb.how.step2.title"), [t("onb.how.stamp.when"), t("onb.how.stamp.where"), t("onb.how.stamp.device")]),
+                      (t("onb.how.step3.title"), [t("onb.how.step3.body")])]}
+
+
+def how_art():
+    out = []
+    for name in HOW_ART:
+        d = f"BeforeCam/Resources/Assets.xcassets/{name}.imageset"
+        f = sorted(x for x in os.listdir(d) if x.lower().endswith((".jpg", ".jpeg", ".png")))
+        out.append(os.path.abspath(f"{d}/{f[0]}"))
+    return out
+
+
+def build_how_html(lang, texts, art, bogart_css, noto_css, stack_h):
+    rtl = lang in RTL
+    tall = lang in TALL
+    wb = 'auto-phrase' if lang in NOSPACE else ('keep-all' if lang == 'ko' else 'normal')
+    cards = ""
+    for i, (title, lines) in enumerate(texts["steps"]):
+        body = "".join(f'<div class="l{" many" if len(lines) > 1 else ""}">{esc(x)}</div>' for x in lines)
+        cards += (f'<div class="card"><div class="pic"><img src="file://{art[i]}"><div class="n">{i + 1}</div></div>'
+                  f'<div class="tx"><div class="in"><div class="t">{esc(title)}</div><div class="b">{body}</div></div></div></div>')
+    return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8">
+<style>
+{bogart_css}
+{noto_css}
+*{{box-sizing:border-box;margin:0;padding:0}}
+html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{CREAM};font-family:{stack_h};text-align:start}}
+#txt{{position:absolute;left:110px;right:110px;top:150px;height:560px;overflow:hidden}}
+#rule{{width:120px;height:14px;background:{RUST};border-radius:7px;margin-bottom:46px}}
+#h{{font-weight:700;font-size:132px;line-height:{1.42 if tall else 1.1};letter-spacing:-0.01em;color:{ROYAL};text-wrap:balance;overflow-wrap:break-word;word-break:{wb};line-break:strict}}
+#s{{font-weight:400;font-size:56px;line-height:{1.5 if tall else 1.32};margin-top:38px;color:{INK};overflow-wrap:break-word;text-wrap:balance}}
+#cards{{position:absolute;left:80px;right:80px;top:770px;bottom:110px;display:flex;flex-direction:column;gap:46px}}
+.card{{flex:1;min-height:0;display:flex;align-items:stretch;gap:52px;background:#FFFDF8;border:3px solid {OAT};border-radius:72px;padding:48px;box-shadow:0 18px 0 -6px {OAT}}}
+.pic{{position:relative;flex:none;align-self:center;width:440px;height:440px}}
+.pic img{{width:100%;height:100%;object-fit:cover;border-radius:52px;border:3px solid {OAT_SHADOW};display:block}}
+.n{{position:absolute;top:-26px;inset-inline-start:-26px;width:104px;height:104px;border-radius:52px;background:{RUST};color:{CREAM};
+  font-family:"Bogart",serif;font-weight:700;font-size:58px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px #FFFDF8}}
+.tx{{flex:1;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}}
+.in{{min-width:0;hyphens:auto}}
+.t{{font-weight:700;font-size:68px;line-height:{1.4 if tall else 1.12};color:{INK};text-wrap:balance;overflow-wrap:break-word;word-break:{wb}}}
+.b{{margin-top:26px;font-weight:400;font-size:40px;line-height:{1.5 if tall else 1.34};color:#4B5068;overflow-wrap:break-word;word-break:{wb}}}
+.l.many{{padding-inline-start:34px;position:relative;margin-top:10px}}
+.l.many::before{{content:"";position:absolute;inset-inline-start:0;top:.58em;width:14px;height:14px;border-radius:7px;background:{RUST}}}
+</style></head><body>
+<div id="txt"><div id="rule"></div><div id="h">{esc(texts["title"])}</div><div id="s">{esc(texts["sub"])}</div></div>
+<div id="cards">{cards}</div>
+<script>
+async function fit(){{
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.decode().catch(()=>0)));
+  const box=document.getElementById('txt'),h=document.getElementById('h'),s=document.getElementById('s');
+  const top=()=>box.scrollHeight<=box.clientHeight && h.scrollWidth<=h.clientWidth+1;
+  for(let hs=132;hs>=48;hs-=4){{ h.style.fontSize=hs+'px'; s.style.fontSize=Math.min(56,Math.round(hs*0.46))+'px'; if(top()) break; }}
+  let ok=top();
+  // one size for all three cards, the largest that fits every card
+  const tx=[...document.querySelectorAll('.tx')];
+  const fits=()=>tx.every(x=>x.firstElementChild.offsetHeight<=x.clientHeight+1 && x.firstElementChild.scrollWidth<=x.clientWidth+1);
+  let ts=78;
+  for(;ts>=30;ts-=2){{
+    document.querySelectorAll('.t').forEach(e=>e.style.fontSize=ts+'px');
+    document.querySelectorAll('.b').forEach(e=>e.style.fontSize=Math.round(ts*0.6)+'px');
+    if(fits()) break;
+  }}
+  ok=ok&&fits();
+  window.__fit={{h:h.style.fontSize,s:s.style.fontSize,t:ts+'px',ok:ok}};
+  window.__ready=true;
+}}
+fit();
+</script></body></html>"""
+
+
 RENDER_JS = r"""
 const {chromium} = require('playwright');
 const fs = require('fs');
@@ -206,7 +299,7 @@ const fs = require('fs');
         const fit = await page.evaluate('window.__fit');
         if (!fit.ok) { console.log('WARN text does not fit: ' + j.out + ' ' + JSON.stringify(fit)); }
         fs.mkdirSync(require('path').dirname(j.out), {recursive:true});
-        await page.screenshot({path:j.out, type:'jpeg', quality:90, clip:{x:0,y:0,width:1320,height:2868}});
+        await page.screenshot({path:j.out, type:'jpeg', quality:86, clip:{x:0,y:0,width:1320,height:2868}});
         if (fit.h && parseInt(fit.h) < 80) console.log('NOTE shrunk to ' + fit.h + ': ' + j.out);
       } catch (e) { bad++; console.log('FAIL ' + j.out + ': ' + e.message); }
     }
@@ -223,6 +316,7 @@ def main():
     ap.add_argument("--locales", help="comma separated store locales, e.g. en-US,de-DE (default: all in fastlane/metadata)")
     ap.add_argument("--raw", default="fastlane/screenshots/raw", help="folder with 1.png..4.png")
     ap.add_argument("--fonts", help="folder with NotoSans<Script>-Bold/Medium files (default /tmp/fonts, build/fonts)")
+    ap.add_argument("--no-how", action="store_true", help="skip screenshot 5, the 'How it works' panel")
     ap.add_argument("--fetch-fonts", action="store_true", help="download Noto fallback fonts into build/fonts and exit")
     a = ap.parse_args()
 
@@ -275,6 +369,7 @@ def main():
     warned = set()
     os.makedirs("build/store-html", exist_ok=True)
     jobs = []
+    art = how_art()
     for loc in locs:
         lang = lang_of(loc, T)
         if lang not in T:
@@ -289,6 +384,11 @@ def main():
             hp = os.path.abspath(f"build/store-html/{loc}-{i + 1}.html")
             open(hp, "w", encoding="utf-8").write(html)
             jobs.append({"html": hp, "out": os.path.abspath(f"{out_root}/{loc}/{i + 1}_iphone69.jpg")})
+        texts = None if a.no_how else how_strings(loc)
+        if texts:
+            hp = os.path.abspath(f"build/store-html/{loc}-5.html")
+            open(hp, "w", encoding="utf-8").write(build_how_html(lang, texts, art, bogart_css, noto_css, stack(lang)))
+            jobs.append({"html": hp, "out": os.path.abspath(f"{out_root}/{loc}/5_iphone69.jpg")})
     for w in sorted(warned):
         print(f"WARNING: no Noto font file for {w}; falling back to system fonts (run --fetch-fonts or pass --fonts DIR)")
 
