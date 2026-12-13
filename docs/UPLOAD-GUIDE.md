@@ -56,11 +56,11 @@ For each product add a display name, a description and a review screenshot of th
 
 ## 4. Publish the privacy policy and support pages
 
-App Store Connect will not let you submit without these two URLs, and both are **currently empty**.
+App Store Connect will not let you submit without these two URLs. `BCPrivacyURL` is already set in `project.yml`; the page at that address must show the current text of `docs/legal/PRIVACY-POLICY.md`, which changed on 13 December 2026 (it now explains the time and address requests to Apple).
 
 1. Publish `docs/legal/PRIVACY-POLICY.md` at a public web address (GitHub Pages, Notion page or the owner's domain).
 2. Make a simple support page with a contact email.
-3. Set `BCPrivacyURL` in `project.yml` to the privacy policy address. Apple requires that link on the plans screen inside the app.
+3. Check that `BCPrivacyURL` in `project.yml` is the privacy policy address. Apple requires that link on the plans screen inside the app.
 4. Paste both URLs into App Store Connect › App Information (Privacy Policy URL) and the version page (Support URL).
 
 ## 5. Build and send to TestFlight (no Mac)

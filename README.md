@@ -1,8 +1,8 @@
 # BeforeCam (iOS)
 
-Sealed check-in and check-out photos for any stay: hotels, rentals, inns and long-term lets, for guests and hosts alike. Each photo and video is hashed with its time, place and device the moment it is taken, and every seal links to the one before it, so any later edit or deletion shows. Reports export as a PDF plus a ZIP of the originals through the share sheet (Gmail, Mail, Files, Drive, Dropbox).
+Sealed check-in and check-out photos for any stay: hotels, rentals, inns and long-term lets, for guests and hosts alike. Every shutter press saves two files: the untouched original straight from the camera and a separate watermarked proof copy. The original is fingerprinted (SHA-256) the moment it is taken, sealed with its time, place and device, and every seal links to the one before it, so any later edit or deletion shows. A claim packet exports as a PDF report, the untouched originals and a `manifest.json`, through Files, Google Drive or the share sheet.
 
-Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built with Xcode 26 (SwiftUI, SwiftData, AVFoundation, CryptoKit). 52 languages in the app, 50 App Store locales.
+Local-only: no account, no login, no server, no analytics, no paid services. The only network use is asking Apple for the time and a street name while the camera is open (see "How a photo is proven"). iPhone, iOS 18 and later, built with Xcode 26 (SwiftUI, SwiftData, AVFoundation, CryptoKit). 52 languages in the app, 50 App Store locales.
 
 ## Read this first (junior dev or AI assistant)
 
@@ -32,7 +32,7 @@ Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built
 | **App Store screenshots** | **Old design. Must be redone** from four real captures with `tools/make_store_screenshots.py` | You, after the first passing build |
 | A Mac to build on | Expo project exists (`@hermanify/beforecam`) but its free minutes are used up until 1 January 2027 | Owner: add an Expo plan or wait |
 | App Store Connect app record, twelve in-app purchases | Not created | Owner |
-| Privacy policy link (`BCPrivacyURL` in `project.yml`) | Empty | Owner |
+| Privacy policy link (`BCPrivacyURL` in `project.yml`) | Set. The published page must be updated to match `docs/legal/PRIVACY-POLICY.md` (it now mentions the time and address requests to Apple) | Owner |
 | Review contact details (`fastlane/Deliverfile`) | Empty | Owner |
 
 **The order to work in:** build check, fix errors, TestFlight, test on a real iPhone, capture four screens, make the screenshots, upload text and screenshots, submit. Each step is spelled out under "The steps, in order" below, and the store side continues in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). Designed screens are in [docs/SCREENS.md](docs/SCREENS.md) (older colours, same layouts).
@@ -54,7 +54,8 @@ What the release holds:
 | App | Full v1 app: guided capture by room, sealed photos, timeline, compare, PDF and ZIP export, 52 languages |
 | Plans | Four plans (1, 2, 3 or unlimited properties), each monthly, yearly or lifetime. The plans screen opens on lifetime. No free trial |
 | Brand | Painted app icon on royal blue with the oat label, royal blue, oat and rust colours, painted pictures in the role picker, plans screen and in-app illustrations |
-| Onboarding | Five screens on cream: welcome, how it works, why the stamp matters, role picker, permissions. Haptics and page-turn transitions |
+| Onboarding | Three screens, no typing, under 20 seconds: the problem, a ghost overlay preview, and "how many places?" whose answer pre-selects the plan on the plans screen. Camera and location are asked for by the camera screen on the first photo |
+| Proof | Dual-file capture, SHA-256 of the original, ten verification signals, claim packet with PDF, originals and manifest. See "How a photo is proven" |
 | Stays screen | "Your next step" guide card, "Add another place" card, press and hold to delete a stay |
 | Store listing | Name, subtitle, keywords, promotional text and description for 50 locales, with no other company's brand names |
 | Product page art | `marketing/product-page-art/` (painted scenes with translated captions) |
@@ -65,8 +66,9 @@ What the release holds:
 - **Code added after that build has not been compiled**: the new brand, the five-screen onboarding, the Stays guide and the first-photo flow. It passed a Swift syntax check, a missing-asset check and the string catalog check on Linux, and was read line by line. A syntax check cannot catch type errors, so expect the next build check to report a few Swift errors to fix.
 - **Expo's free minutes are used up.** The free plan gives 60 Mac minutes a month and the account `hermanify` has spent them. Expo refuses new runs until 1 January 2027, or until a paid plan is added at expo.dev › Account settings › Billing. GitHub's macOS runners are also blocked by a billing notice on the GitHub account.
 - The Expo project already exists: account `hermanify`, project `beforecam` (its ID is in `app.json`). You do not need to create one.
-- Still to do by the owner: Expo billing (or wait for January), the App Store Connect app record, the twelve in-app purchases, the privacy policy address (`BCPrivacyURL` in `project.yml` is empty), and the review contact details in `fastlane/Deliverfile`.
-- Translations of the newest screens were made and checked by AI, not by native speakers.
+- Still to do by the owner: Expo billing (or wait for January), the App Store Connect app record, the twelve in-app purchases, republishing the privacy policy (`docs/legal/PRIVACY-POLICY.md` changed on 13 December 2026), and the review contact details in `fastlane/Deliverfile`.
+- **The 13 December 2026 proof update has not been compiled either**: dual-file capture, seal format 2, the clock checks, the new report and manifest, the export sheet, the three-screen onboarding and 24 new unit tests in `BeforeCamTests/VerificationTests.swift`. It passed the same Linux syntax check and the string catalog check. No Mac build was possible.
+- Translations of the newest screens were made and checked by AI, not by native speakers. The 227 strings added on 13 December are translated for English, French, German, Spanish, Italian, Brazilian Portuguese and Japanese. The other languages show English for those strings and are marked `needs_review` in the catalog.
 
 ### The steps, in order
 
@@ -79,7 +81,7 @@ What the release holds:
 3. **Run the build check** and fix compile errors until it passes: "Run the build check".
 4. **Set up Apple once**: "Apple keys" below.
 5. **Create the twelve in-app purchases**: [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md) step 3. A TestFlight build cannot create a stay until they exist.
-6. **Publish the privacy policy** and set `BCPrivacyURL`: upload guide step 4.
+6. **Republish the privacy policy** from `docs/legal/PRIVACY-POLICY.md` at the address in `BCPrivacyURL`: upload guide step 4.
 7. **Send a build to TestFlight**: "Run the TestFlight upload".
 8. **Test on a real iPhone**: upload guide step 6. The simulator has no camera.
 9. **Upload the listing text and screenshots**, answer Apple's questions and submit: upload guide steps 7 to 9.
@@ -218,6 +220,78 @@ bash tools/ci/testflight.sh
 
 The simulator has no camera, so the capture screen shows an "unavailable" state there. Test capture on a real iPhone.
 
+## How a photo is proven
+
+Everything below happens on the iPhone. There is no backend, no login and nothing to pay for.
+
+### Two files per shutter press
+
+| File | Name in the app's storage | What it is |
+|---|---|---|
+| Untouched original | `<id>-original.heic` (or `.jpg`) | The bytes the camera produced, written straight to disk. Never re-encoded, cropped, filtered or drawn on. EXIF intact |
+| Proof copy | `<id>-proof.jpg` | A separate JPEG with the watermark: date, time, time zone, GPS coordinates, property and room, and the first characters of the original's SHA-256 |
+
+The SHA-256 of the original is computed at capture and sealed into the hash chain (seal format `v2`). Photos sealed by earlier builds (format `v1`) still verify. Code: `Services/CaptureRecorder.swift`, `Services/ForensicImagePackager.swift`, `Services/Sealer.swift`.
+
+### The ten signals
+
+| # | Signal | Where it shows |
+|---|---|---|
+| 1 | Bit-for-bit original in every claim packet | Packet folders |
+| 2 | SHA-256 of the original, taken at capture | Photo details, PDF, manifest |
+| 3 | "Captured live in camera" or "Imported". Imports are never called live | Photo details, PDF, manifest |
+| 4 | Clock checks: UTC and local time zone, a rollback check against the uptime counter, and "Network-Verified Time" or "Device Time (Offline)" | Photo details, PDF, manifest |
+| 5 | Device model, iOS version, lens, ISO, shutter speed, pixel size | Photo details, manifest |
+| 6 | GPS, accuracy radius, altitude, street and city when online | Watermark, PDF, manifest |
+| 7 | Compass heading, pitch and roll at the shutter press | Photo details, PDF, manifest |
+| 8 | Walkthrough log: "Shot 01/12 at 14:02:11", elapsed time between shots | Camera, PDF, manifest |
+| 9 | `manifest.json` and a matching "Verification summary and hash table" page | Packet, last pages of the PDF |
+| 10 | Vector PDF with Title, Author, Creator and creation date set | The report |
+
+**The time check** (`Services/TimeAuthority.swift`): while the camera is open the app sends one `HEAD` request to an Apple test page and reads the `Date` header. Nothing about the user or the photo is sent. Offline, photos are tagged "Device Time (Offline)" and everything else works. If the clock is set back during a walkthrough, every later photo of that walkthrough is flagged.
+
+### Stays, checklist, ghost overlay, deadlines
+
+- A stay has an optional guest or reference label. Exports are filed as `Property / YYYY-MM-DD_Guest / Check-In (Before)` and `Check-Out (After)`.
+- "Quick turnover" when adding a stay creates seven areas: kitchen, bathroom, bedroom, living area, floors and walls, appliances, exterior.
+- At check-out, the camera shows the check-in photos of the same room. Tap one to lay it over the viewfinder at 30% (slider and on/off button) to match the angle.
+- Recent stays show two small countdowns after check-out: a 14-day guest claim window and a 30-day host damage protection deadline. The wording is generic on purpose and names no platform.
+- Settings has an optional 60 or 90 day clean-up reminder per stay (a local notification).
+
+### Export
+
+The export screen has two buttons:
+
+- **Export full claim packet**: PDF report, untouched originals in the folders above, `manifest.json`, all inside one ZIP.
+- **Export PDF report only**.
+
+Then **Save to Files or Drive** opens Apple's document picker (Google Drive, Dropbox and iCloud Drive appear there when their apps are installed; no Google sign-in in BeforeCam), and **Share** opens the share sheet.
+
+The PDF has a cover block (property, stay dates, guest label, first and last capture times, photo count), before and after pages by room with captions (time, GPS accuracy, heading, short hash), the walkthrough log, and the verification summary and hash table. Code: `Services/ReportBuilder.swift`, `Views/Export/ExportView.swift`.
+
+To check a packet by hand: `shasum -a 256 <original file>` must equal `original_sha256` for that file in `manifest.json` and the hash printed in the PDF.
+
+## Xcode Archive to TestFlight checklist
+
+For anyone with a Mac. Without a Mac, use the Expo route above; it runs the same steps.
+
+1. **Generate the project.** `brew install xcodegen`, then `xcodegen generate`, then open `BeforeCam.xcodeproj`.
+2. **Build and test first.** Pick an iPhone simulator, press Cmd+U. All tests in `BeforeCamTests` must pass. Fix compile errors before going on: the newest code has only had a syntax check.
+3. **Try the plans screen.** Press Run. The scheme loads `StoreKit/BeforeCam.storekit`, so all twelve products show with prices. Buy one, then test Restore Purchases.
+4. **Run on a real iPhone.** The simulator has no camera. Take a check-in and a check-out photo, try the ghost overlay, export a full claim packet to Files, unzip it and compare one original's SHA-256 with the manifest.
+5. **Check signing.** Target BeforeCam › Signing & Capabilities: Team `UM7HFC7Z5H` (or yours), bundle id `com.beforecam.app`, automatic signing.
+6. **Set the version.** In `project.yml`: `MARKETING_VERSION` (1.0.0) and `CURRENT_PROJECT_VERSION` (raise by one for every upload; Apple refuses a repeated build number). Run `xcodegen generate` again.
+7. **Confirm the pre-flight items** (already true in this repo, re-check after edits):
+   - Usage texts for camera, microphone, location and saving to Photos are in `project.yml` and translated in `Resources/InfoPlist.xcstrings`.
+   - `Resources/PrivacyInfo.xcprivacy` declares no tracking, no collected data and three required-reason APIs: UserDefaults `CA92.1`, file timestamps `C617.1`, system boot time `35F9.1` (used by the clock rollback check).
+   - `ITSAppUsesNonExemptEncryption` is `false`: the app only uses Apple's built-in hashing and signing, which is exempt, so TestFlight does not ask the export question.
+   - App icon is 1024 by 1024 with no transparency. The launch screen is set in `project.yml`.
+8. **Archive.** Choose the destination "Any iOS Device (arm64)", then Product › Archive.
+9. **Upload.** In the Organizer: Distribute App › TestFlight & App Store › Distribute. Wait for the "ready" email (10 to 30 minutes).
+10. **Create the products before testing purchases on TestFlight.** The twelve products must exist in App Store Connect (see "Plans and subscriptions"); TestFlight uses the sandbox, so buying is free for testers.
+11. **Internal testing.** App Store Connect › TestFlight › Internal Testing › add a group, add yourself, pick the build. Install it from the TestFlight app on the iPhone.
+12. **Test on the phone:** onboarding (three screens), plans screen and Restore, first photo and permission prompts, denying camera or location (the app must explain and offer Settings, not crash), check-out with ghost overlay, export to Files and to Drive, the rating prompt appearing only after an export.
+
 ## Plans and subscriptions
 
 BeforeCam is paid through four plans, each sold monthly, yearly or once (lifetime). Monthly and yearly are auto-renewable subscriptions (StoreKit 2); lifetime is a one-time non-consumable purchase. The app download itself stays free in App Store Connect; the plans are in-app purchases. The paywall opens on Lifetime with a "Best value" badge.
@@ -238,8 +312,11 @@ Product IDs, exactly as they must be created in App Store Connect (`<plan>` is `
 - Create all twelve products with exactly these IDs. Until they exist, a TestFlight build cannot create a stay.
 - A property is a stay name. It counts against the plan only while it has a current or upcoming stay, so past stays never block anything.
 - Without a plan, nothing new can be added, but existing photos, seal checks and exports keep working.
-- Set `BCPrivacyURL` in `project.yml` to the privacy policy address. Apple requires that link on the plans screen. Terms of Use points to Apple's standard licence.
+- `BCPrivacyURL` in `project.yml` holds the privacy policy address. Apple requires that link on the plans screen. Terms of Use points to Apple's standard licence.
 - Code: `BeforeCam/Models/Plan.swift` (plans and limits), `BeforeCam/Services/SubscriptionStore.swift`, `BeforeCam/Views/Paywall/PaywallView.swift`. Debug builds with no products behave as the unlimited lifetime plan.
+- **Testing purchases without App Store Connect:** `StoreKit/BeforeCam.storekit` holds the same twelve products and prices. The `BeforeCam` scheme uses it when you press Run in Xcode, so the plans screen, buying, restoring and renewals can be tried in the simulator (Xcode › Debug › StoreKit › Manage Transactions). It has no effect on Archive or TestFlight builds, which read the real products.
+- The plans screen shows the App Store's own localized prices, has Restore Purchases, Terms of Use and Privacy Policy links, and no free trial or trial switch.
+- The App Store rating prompt appears only after a claim packet or report has been exported and the share sheet closed, at most once per app version. Never on first launch.
 
 ## Product page (App Store listing)
 
@@ -305,7 +382,8 @@ Fill in `app_identifier`/`team_id` in `fastlane/Appfile` and the review contact 
 | `BeforeCam/Services` | Camera, capture recorder, sealing (SHA-256 chain), location, report builder (PDF + ZIP), subscriptions |
 | `BeforeCam/Views` | Stays, capture, evidence detail, compare, export, timeline, reports, settings, onboarding, paywall |
 | `BeforeCam/Resources` | Assets, `Localizable.xcstrings` and `InfoPlist.xcstrings`, privacy manifest |
-| `BeforeCamTests` | Sealing unit tests |
+| `BeforeCamTests` | Unit tests: sealing, plans, clock checks, deadlines, export naming |
+| `StoreKit/` | Local StoreKit testing file with the twelve products |
 | `project.yml` | XcodeGen project definition: bundle id, version, permissions text |
 | `.eas/workflows/` | Expo Workflows: build check and TestFlight |
 | `app.json`, `eas.json`, `package.json` | Only there so Expo recognises the project. No JavaScript |

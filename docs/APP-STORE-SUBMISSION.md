@@ -39,7 +39,7 @@ App Store Connect requires a **Privacy Policy URL** and a **Support URL**. The p
 
 ## 5. Answers for App Store Connect
 
-- **App Privacy**: "Data Not Collected". The app has no server, analytics or ads. `PrivacyInfo.xcprivacy` declares no tracking, no collected data, and the required-reason APIs it uses (UserDefaults CA92.1, file timestamps C617.1, system boot time 35F9.1).
+- **App Privacy**: "Data Not Collected". The app has no server, analytics or ads. Its only network use is two requests to Apple while the camera is open: one for the time (an HTTP `Date` header) and, when location is allowed, one to Apple's geocoder for a street name. The developer receives nothing. `PrivacyInfo.xcprivacy` declares no tracking, no collected data, and the required-reason APIs it uses (UserDefaults CA92.1, file timestamps C617.1, system boot time 35F9.1).
 - **Encryption / export compliance**: `ITSAppUsesNonExemptEncryption` is `NO`. The app only uses Apple's CryptoKit SHA-256 for hashing, which is exempt.
 - **Age rating**: answer "None" to every content question, giving 4+.
 - **Category**: Productivity (primary), Utilities (secondary).
