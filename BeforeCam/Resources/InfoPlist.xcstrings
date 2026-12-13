@@ -953,6 +953,323 @@
         }
       }
     },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ BeforeCam الصور المختومة في مكتبة الصور عندما تختار «حفظ في الصور»."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam desa les fotos segellades a la teva fototeca quan tries Desa a Fotos."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ukládá zapečetěné fotky do vaší knihovny fotek, když zvolíte Uložit do Fotek."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam gemmer forseglede fotos i dit fotobibliotek, når du vælger Gem i Fotos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam sichert versiegelte Fotos in deiner Fotomediathek, wenn du „In Fotos sichern“ wählst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το BeforeCam αποθηκεύει σφραγισμένες φωτογραφίες στη βιβλιοθήκη φωτογραφιών σας όταν επιλέγετε «Αποθήκευση στις Φωτογραφίες»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam guarda las fotos selladas en tu fototeca cuando eliges Guardar en Fotos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam guarda las fotos selladas en tu fototeca cuando eliges Guardar en Fotos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam tallentaa sinetöidyt kuvat kuvakirjastoosi, kun valitset Tallenna Kuviin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistre les photos scellées dans votre photothèque lorsque vous choisissez Enregistrer dans Photos."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistre les photos scellées dans votre photothèque lorsque vous choisissez Enregistrer dans Photos."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam שומר תמונות חתומות בספריית התמונות שלך כשבוחרים ״שמירה בתמונות״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam sprema zapečaćene fotografije u vašu medijateku fotografija kada odaberete Spremi u Foto."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A BeforeCam a lepecsételt fotókat a fotókönyvtáradba menti, amikor a Mentés a Fotókba lehetőséget választod."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menyimpan foto tersegel ke perpustakaan Foto Anda saat Anda memilih Simpan ke Foto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam salva le foto sigillate nella tua libreria foto quando scegli Salva in Foto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「写真に保存」を選ぶと、BeforeCamは封印済みの写真を写真ライブラリに保存します。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Фотоларға сақтау» таңдалғанда, BeforeCam мөрленген фотоларды фото кітапханаңызға сақтайды."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'사진에 저장'을 선택하면 BeforeCam이 봉인된 사진을 사진 보관함에 저장합니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„BeforeCam“ išsaugo užantspauduotas nuotraukas jūsų nuotraukų bibliotekoje, kai pasirenkate „Išsaugoti nuotraukose“."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menyimpan foto termeterai ke pustaka Foto anda apabila anda memilih Simpan ke Foto."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam lagrer forseglede bilder i bildebiblioteket ditt når du velger Lagre i Bilder."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam bewaart verzegelde foto's in je fotobibliotheek wanneer je Bewaar in Foto's kiest."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam zapisuje zapieczętowane zdjęcia w Twojej bibliotece zdjęć, gdy wybierzesz Zachowaj w Zdjęciach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam salva as fotos seladas na sua fototeca quando você escolhe Salvar em Fotos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam guarda as fotografias seladas na sua fototeca quando escolhe Guardar em Fotografias."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam salvează fotografiile sigilate în biblioteca ta foto atunci când alegi Salvează în Poze."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam сохраняет запечатанные фото в вашу медиатеку, когда вы выбираете «Сохранить в Фото»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ukladá zapečatené fotky do vašej knižnice fotiek, keď zvolíte Uložiť do Fotiek."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam shrani zapečatene fotografije v vašo knjižnico fotografij, ko izberete Shrani v Fotografije."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam sparar förseglade bilder i ditt bildbibliotek när du väljer Spara i Bilder."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam จะบันทึกรูปภาพที่ปิดผนึกแล้วลงในคลังรูปภาพของคุณเมื่อคุณเลือก “บันทึกไปยังรูปภาพ”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraflar'a Kaydet'i seçtiğinizde BeforeCam mühürlü fotoğrafları fotoğraf arşivinize kaydeder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam зберігає запечатані фото у вашій фототеці, коли ви вибираєте «Зберегти у Фото»."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam lưu ảnh đã niêm phong vào thư viện Ảnh của bạn khi bạn chọn Lưu vào Ảnh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你选择“存储到照片”时，BeforeCam 会将已封存的照片存入你的照片图库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當你選擇「儲存到照片」時，BeforeCam 會將已封存的照片存入你的照片圖庫。"
+          }
+        }
+      }
+    },
     "CFBundleDisplayName": {
       "extractionState": "manual",
       "shouldTranslate": false
