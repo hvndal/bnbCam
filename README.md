@@ -406,3 +406,8 @@ Fill in `app_identifier`/`team_id` in `fastlane/Appfile` and the review contact 
 | `tools/l10n` | String catalog checker (also run in the build check) |
 | `fastlane/` | Product page text, screenshots, `beta`/`text`/`metadata` lanes |
 | `docs/` | Upload guide, screen gallery, submission checklist, privacy policy, design references |
+
+## Store screenshots and 35mm cover (2026-12-13)
+
+- `fastlane/screenshots/<locale>/1..5_iphone69.jpg`: five screenshots per store locale. Numbers 1 to 4 are the Stays, camera, compare and export screens with captions; number 5 is the "How it works" panel. The phones show the designed screens, not captures of a build.
+- `marketing/cover-35mm/<locale>.jpg` (2400 x 1260) and `marketing/cover-35mm-1920x1080.jpg`: the 35mm film cover, rebuilt by `python3 tools/make_cover_35mm.py`.
