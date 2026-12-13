@@ -4,12 +4,6 @@ import Foundation
 func L(_ key: String) -> String {
     let saved = UserDefaults.standard.string(forKey: "appLanguageCode") ?? ""
     if !saved.isEmpty {
-        let locale = Locale(identifier: saved)
-        let localized = String(localized: String.LocalizationValue(key), table: nil, bundle: .main, locale: locale, comment: "")
-        if localized != key {
-            return localized
-        }
-        // Fallback through exact .lproj bundle if String(localized:locale:) fell back
         let candidates = [
             saved,
             saved.replacingOccurrences(of: "-", with: "_"),
@@ -18,9 +12,16 @@ func L(_ key: String) -> String {
         for candidate in candidates {
             if let path = Bundle.main.path(forResource: candidate, ofType: "lproj"),
                let bundle = Bundle(path: path) {
-                let value = bundle.localizedString(forKey: key, value: nil, table: nil)
-                if value != key { return value }
+                let value = bundle.localizedString(forKey: key, value: "__MISSING__", table: nil)
+                if value != "__MISSING__" {
+                    return value
+                }
             }
+        }
+        let locale = Locale(identifier: saved)
+        let localized = String(localized: String.LocalizationValue(key), table: nil, bundle: .main, locale: locale, comment: "")
+        if localized != key {
+            return localized
         }
     }
     return String(localized: String.LocalizationValue(key))
