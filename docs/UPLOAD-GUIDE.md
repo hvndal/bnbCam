@@ -18,7 +18,7 @@ This is the one document to follow from "nothing set up" to "submitted for revie
 
 ## 1. Merge order (important)
 
-Everything is on one release branch, `claude/project-thread-82o7xd` (PR 7). Build and upload from that branch. The owner is keeping it as a pull request for now, so do not merge it into `main` without asking. The six older pull requests (1 to 6) are outdated and closed; their content is inside the release branch, so do not merge them.
+Merge **pull request 8 only** (`claude/project-thread-h2ad86`) into `main`. It contains everything from PR 7 plus the proof upgrade and the TestFlight pre-flight. After that, build and upload from `main`, and close PR 7, which has nothing left. Pull requests 1 to 6 are outdated and closed; do not merge them.
 
 ## 2. Set up Apple identifiers
 
