@@ -169,7 +169,7 @@ enum ReportBuilder {
     }
 
     /// The hash of the untouched original (for older captures, of the stored file).
-    static func originalHash(_ capture: Capture) -> String { capture.originalHash ?? capture.fileHash }
+    nonisolated static func originalHash(_ capture: Capture) -> String { capture.originalHash ?? capture.fileHash }
 
     static func shortHash(_ capture: Capture) -> String { String(originalHash(capture).prefix(12)) }
 
@@ -191,7 +191,7 @@ enum ReportBuilder {
         var elapsed: TimeInterval { (shots.last?.capturedAt ?? start).timeIntervalSince(start) }
     }
 
-    static func walkthroughs(in captures: [Capture]) -> [Walkthrough] {
+    nonisolated static func walkthroughs(in captures: [Capture]) -> [Walkthrough] {
         let grouped = Dictionary(grouping: captures.filter { $0.sessionID != nil }, by: { $0.sessionID ?? "" })
         return grouped.map { id, shots in
             Walkthrough(id: id, shots: shots.sorted { ($0.sessionShot ?? 0, $0.capturedAt) < ($1.sessionShot ?? 0, $1.capturedAt) })
@@ -199,7 +199,7 @@ enum ReportBuilder {
         .sorted { $0.start < $1.start }
     }
 
-    static func clock(_ date: Date, timeZoneID: String) -> String {
+    nonisolated static func clock(_ date: Date, timeZoneID: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: timeZoneID) ?? .current
