@@ -1,1 +1,1 @@
-bnb,bed,breakfast,proof,photo,damage,claim,landlord,tenant,guest,hotel,checkin,checkout,property,log
+condition,report,proof,photo,claim,landlord,tenant,guest,cottage,bnb,hotel,checkin,checkout,suite
