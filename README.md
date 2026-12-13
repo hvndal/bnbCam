@@ -4,7 +4,38 @@ Sealed check-in and check-out photos for any stay: hotels, rentals, inns and lon
 
 Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built with Xcode 26 (SwiftUI, SwiftData, AVFoundation, CryptoKit). 52 languages in the app, 50 App Store locales.
 
-**New here? Read "Start here" below.** It is written for a junior developer and lists every step from a fresh clone to a build on TestFlight. The App Store listing steps continue in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). To see the designed screens, open [docs/SCREENS.md](docs/SCREENS.md).
+## Read this first (junior dev or AI assistant)
+
+**The branch to build and upload to the App Store is `main`.** Nothing else. The six older pull requests are closed and outdated.
+
+**What is in it:** the complete app, the new brand, the store text for 50 locales, the product page art, the build scripts and this guide.
+
+**The brand, in one glance**
+
+| Thing | Value |
+|---|---|
+| Name and subtitle in the logo | BeforeCam, "For rental proofs" |
+| App icon | Painted woman in side profile with a phone, flat royal blue, oat label at the bottom. `marketing/app-icon-1024.png` |
+| Colours | Royal `#1B2C85`, ink `#101A4D`, oat `#E9DFC9`, cream `#F8F2E4`, oat shadow `#CDB98F`, rust `#B5562B` |
+| Headline font | Bogart Bold in graphics (Adobe Fonts). In the app, the system serif, because Bogart cannot be shipped inside an app |
+| Pictures | Painted gouache scenes. No flat vector drawings of the woman, no gradients, no glass |
+| In code | `BeforeCam/Design/Theme.swift` (`BC.Color`, `BC.Typeface`, `BC.Motion`) |
+
+**What is done and what is left**
+
+| Piece | State | Who |
+|---|---|---|
+| App code | Written. Last real build compiled; newer screens are checked by reading only | Run the build check, fix what it reports |
+| Store text, 50 locales | Done, passes `tools/aso/check_metadata.py` | Nobody |
+| Icon, banner, headers, logo lockups | Done in the new brand | Nobody |
+| Painted product page art, 50 locales | Done | Nobody |
+| **App Store screenshots** | **Old design. Must be redone** from four real captures with `tools/make_store_screenshots.py` | You, after the first passing build |
+| A Mac to build on | Expo project exists (`@hermanify/beforecam`) but its free minutes are used up until 1 January 2027 | Owner: add an Expo plan or wait |
+| App Store Connect app record, twelve in-app purchases | Not created | Owner |
+| Privacy policy link (`BCPrivacyURL` in `project.yml`) | Empty | Owner |
+| Review contact details (`fastlane/Deliverfile`) | Empty | Owner |
+
+**The order to work in:** build check, fix errors, TestFlight, test on a real iPhone, capture four screens, make the screenshots, upload text and screenshots, submit. Each step is spelled out under "The steps, in order" below, and the store side continues in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). Designed screens are in [docs/SCREENS.md](docs/SCREENS.md) (older colours, same layouts).
 
 ## Start here (junior dev)
 
