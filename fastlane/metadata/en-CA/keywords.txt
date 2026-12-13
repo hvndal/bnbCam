@@ -1,1 +1,1 @@
-inspection,move,condition,report,landlord,tenant,hotel,host,guest,bnb,bed,breakfast,checklist,exit
+condition,report,proof,photo,claim,landlord,tenant,guest,cottage,bnb,hotel,checkin,checkout,suite

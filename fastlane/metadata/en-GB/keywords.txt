@@ -1,1 +1,1 @@
-rental,inspection,landlord,tenant,letting,hotel,holiday,bnb,bed,breakfast,inventory,checkout,move
+rental,inspection,tenancy,landlord,tenant,proof,photo,damage,claim,bnb,turnover,flat,checkout,report
