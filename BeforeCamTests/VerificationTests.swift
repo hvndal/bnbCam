@@ -3,6 +3,7 @@ import XCTest
 
 /// Clock checks, seal format v2, claim deadlines, export naming and the review prompt rule.
 /// All pure logic: no camera, network or StoreKit needed.
+@MainActor
 final class VerificationTests: XCTestCase {
     private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
