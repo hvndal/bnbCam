@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'marketing');
-const ART = '/mnt/project-files/beforecam-design/brand/art/';
+const ART = path.join(__dirname, '..', 'marketing', 'brand-art') + path.sep;
 const ICON = path.join(OUT, 'app-icon-1024.png');
 const KIT = 'https://use.typekit.net/rgw3psa.css';
 
