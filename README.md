@@ -6,7 +6,7 @@ Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built
 
 ## Read this first (junior dev or AI assistant)
 
-**The branch to build and upload to the App Store is `main`.** Nothing else. The six older pull requests are closed and outdated. (If `main` holds only a couple of early commits, release PR 7 has not been merged yet: merge it, or use its branch `claude/project-thread-82o7xd`, which is identical.)
+**The branch to build and upload to the App Store is `claude/project-thread-82o7xd`** (release pull request 7). Not `main`: `main` holds only two early commits, and the owner chose to keep the release on PR 7 for now. The six older pull requests are closed and outdated.
 
 **What is in it:** the complete app, the new brand, the store text for 50 locales, the product page art, the build scripts and this guide.
 
@@ -54,9 +54,9 @@ BeforeCam is a **native Swift app**. It is not React Native, so **Expo Go cannot
 
 ### Where the code is
 
-Everything is on **`main`**. The release (PR 7) was merged on 12 December 2026 and holds the whole app, the new brand, the store listing and the product page art. Clone the repo and you have it all.
+Everything is on **one release branch**: `claude/project-thread-82o7xd` (PR 7). It holds the whole app, the new brand, the store listing and the product page art. Build from it and upload from it. The owner decided on 13 December 2026 to keep it as a pull request instead of merging into `main`, so do not merge it without asking.
 
-The six older pull requests (1 to 6) are **outdated** and closed. Their content is all in `main`. Their branches are kept only as history. Do not build from them and do not merge them.
+The six older pull requests (1 to 6) are **outdated** and closed. Their content is all inside the release branch. Their branches are kept only as history. Do not build from them and do not merge them.
 
 What the release holds:
 
@@ -72,7 +72,7 @@ What the release holds:
 
 ### Honest status
 
-- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed in `main`, but the fix has **not been run on a Mac yet**.
+- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed on the release branch, but the fix has **not been run on a Mac yet**.
 - **Code added after that build has not been compiled**: the new brand, the five-screen onboarding, the Stays guide and the first-photo flow. It passed a Swift syntax check, a missing-asset check and the string catalog check on Linux, and was read line by line. A syntax check cannot catch type errors, so expect the next build check to report a few Swift errors to fix.
 - **Expo's free minutes are used up.** The free plan gives 60 Mac minutes a month and the account `hermanify` has spent them. Expo refuses new runs until 1 January 2027, or until a paid plan is added at expo.dev › Account settings › Billing. GitHub's macOS runners are also blocked by a billing notice on the GitHub account.
 - The Expo project already exists: account `hermanify`, project `beforecam` (its ID is in `app.json`). You do not need to create one.
@@ -85,6 +85,7 @@ What the release holds:
    ```
    git clone https://github.com/hvndal/bnbCam.git
    cd bnbCam
+   git checkout claude/project-thread-82o7xd
    ```
 2. **Set up Expo once**: "Build and TestFlight with Expo", one-time setup, steps 1 to 4.
 3. **Run the build check** and fix compile errors until it passes: "Run the build check".
@@ -134,7 +135,7 @@ The workflows only call three scripts, so the same commands work on any Mac: `to
 
 Pick one way. All three start the same run.
 
-- **Ask Claude (Expo connector).** Say: "Run the Expo workflow `build-check.yml` for `@hermanify/beforecam` on branch `main`." Claude needs the project's full name and steps 1 to 3 done. It reads the logs back and can fix compile errors and run it again.
+- **Ask Claude (Expo connector).** Say: "Run the Expo workflow `build-check.yml` for `@hermanify/beforecam` on branch `claude/project-thread-82o7xd`." Claude needs the project's full name and steps 1 to 3 done. It reads the logs back and can fix compile errors and run it again.
 - **Command line.** From the repo folder, after step 4:
   ```
   npx eas-cli@latest workflow:run .eas/workflows/build-check.yml --wait
@@ -153,7 +154,7 @@ Once it passes, the simulator app can be opened in an Expo-hosted iPhone simulat
 
 Do this only after the build check passes and "Apple keys" plus step 5 are done.
 
-- **Ask Claude**: "Run the Expo workflow `testflight.yml` for `@hermanify/beforecam` on branch `main`."
+- **Ask Claude**: "Run the Expo workflow `testflight.yml` for `@hermanify/beforecam` on branch `claude/project-thread-82o7xd`."
 - **Command line**: `npx eas-cli@latest workflow:run .eas/workflows/testflight.yml --wait`
 
 When the log ends with `Uploaded build <number>`, Apple processes the build for 5 to 30 minutes. It then shows in App Store Connect › TestFlight. Add yourself as an internal tester and install it with the TestFlight app on an iPhone.
