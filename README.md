@@ -6,7 +6,7 @@ Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built
 
 ## Read this first (junior dev or AI assistant)
 
-**The branch to build and upload to the App Store is `main`.** Nothing else. The six older pull requests are closed and outdated.
+**The branch to build and upload to the App Store is `main`.** Nothing else. The six older pull requests are closed and outdated. (If `main` holds only a couple of early commits, release PR 7 has not been merged yet: merge it, or use its branch `claude/project-thread-82o7xd`, which is identical.)
 
 **What is in it:** the complete app, the new brand, the store text for 50 locales, the product page art, the build scripts and this guide.
 
@@ -35,7 +35,18 @@ Local-only: no account, no server, no analytics. iPhone, iOS 18 and later, built
 | Privacy policy link (`BCPrivacyURL` in `project.yml`) | Empty | Owner |
 | Review contact details (`fastlane/Deliverfile`) | Empty | Owner |
 
-**The order to work in:** build check, fix errors, TestFlight, test on a real iPhone, capture four screens, make the screenshots, upload text and screenshots, submit. Each step is spelled out under "The steps, in order" below, and the store side continues in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). Designed screens are in [docs/SCREENS.md](docs/SCREENS.md) (older colours, same layouts).
+**What to do next, in order**
+
+1. Owner: add an Expo plan (or wait for 1 January 2027), so a Mac can build the app.
+2. Run the build check and fix any Swift errors it reports. Repeat until it prints `BUILD CHECK PASSED`.
+3. Owner: create the App Store Connect app record and the twelve in-app purchases, publish the privacy policy and set `BCPrivacyURL`, fill in `fastlane/Deliverfile`.
+4. Add the four Apple values to Expo and run the TestFlight workflow. Test on a real iPhone.
+5. Capture four screens from the running app, drop them in `fastlane/screenshots/raw/`, run `python3 tools/make_store_screenshots.py`.
+6. Upload text and screenshots with `bundle exec fastlane metadata`, answer Apple's questions, submit.
+
+**Where every store asset is:** [marketing/README.md](marketing/README.md) lists each image, its size and the command that rebuilds it. Store text is in `fastlane/metadata/`.
+
+Each step is spelled out under "The steps, in order" below, and the store side continues in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). Designed screens are in [docs/SCREENS.md](docs/SCREENS.md) (older colours, same layouts).
 
 ## Start here (junior dev)
 
@@ -249,7 +260,7 @@ Everything Apple shows on the store page, where it lives, and whether it is on t
 |---|---|---|---|
 | Name, subtitle, keywords, promotional text, description | `fastlane/metadata/<locale>/*.txt` (same text as one spreadsheet: `docs/app-store-metadata.csv`) | All 50 store locales | Text only, nothing to restyle |
 | App icon (light, dark, tinted) | `BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset`, copy in `marketing/app-icon-1024.png` | Same everywhere | Yes |
-| Banner, headers, social card, logo lockups | `marketing/*.png`, rebuilt by `node tools/make_brand_graphics.js` | English | Yes |
+| Banner, headers, social card, logo lockups, source paintings | `marketing/*.png` and `marketing/brand-art/` (map in `marketing/README.md`), rebuilt by `node tools/make_brand_graphics.js` | English | Yes |
 | Painted product page art (4 scenes, 4:5 and 16:9) | `marketing/product-page-art/`, one folder per store locale in `localized/` | All 50 store locales (45 caption languages) | Painting style matches. Captions are still in the older sans-serif font |
 | App Store screenshots (6.9-inch, 1320 x 2868) | `fastlane/screenshots/<locale>/`, built by `python3 tools/make_store_screenshots.py` | Tool makes all 50 locales | **Not yet.** Only en-US is committed and it is the old blue design. See below |
 | App preview video | Not made | | Must be real app footage, so it waits for a build |
