@@ -26,6 +26,6 @@ workflows:
       - name: Generate Xcode project
         script: bash tools/ci/generate-project.sh
       - name: Archive, sign and upload to TestFlight
-        script: bash tools/ci/testflight.sh
+        script: unset BUILD_NUMBER && bash tools/ci/testflight.sh
     artifacts:
       - build/logs/*

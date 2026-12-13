@@ -33,10 +33,11 @@ struct BeforeCamApp: App {
                             onboarded = true
                         }
                     }
+                    .id("onboarding-\(languageManager.effectiveCode)-\(languageManager.revision)")
                     .transition(.stageChange)
                 } else {
                     RootView()
-                        .id("root-\(languageManager.effectiveCode)")
+                        .id("root-\(languageManager.effectiveCode)-\(languageManager.revision)")
                         .transition(.stageChange)
                 }
             }

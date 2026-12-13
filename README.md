@@ -6,7 +6,7 @@ Local-only: no account, no login, no server, no analytics, no paid services. The
 
 ## Read this first (junior dev or AI assistant)
 
-**The branch to build and upload to the App Store is `main`.** Nothing else. The six older pull requests are closed and outdated.
+**The branch to build and upload to the App Store is `main`, once pull request 8 is merged into it.** PR 8 (`claude/project-thread-h2ad86`) is the final release: it contains everything from PR 7 plus the proof upgrade and the TestFlight pre-flight. Merge PR 8 only. PR 7 then has nothing left and can be closed. Until PR 8 is merged, build from PR 8's branch. Pull requests 1 to 6 are closed and outdated.
 
 **What is in it:** the complete app, the new brand, the store text for 50 locales, the product page art, the build scripts and this guide.
 
@@ -35,7 +35,18 @@ Local-only: no account, no login, no server, no analytics, no paid services. The
 | Privacy policy link (`BCPrivacyURL` in `project.yml`) | Set. The published page must be updated to match `docs/legal/PRIVACY-POLICY.md` (it now mentions the time and address requests to Apple) | Owner |
 | Review contact details (`fastlane/Deliverfile`) | Empty | Owner |
 
-**The order to work in:** build check, fix errors, TestFlight, test on a real iPhone, capture four screens, make the screenshots, upload text and screenshots, submit. Each step is spelled out under "The steps, in order" below, and the store side continues in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). Designed screens are in [docs/SCREENS.md](docs/SCREENS.md) (older colours, same layouts).
+**What to do next, in order**
+
+1. Owner: add an Expo plan (or wait for 1 January 2027), so a Mac can build the app.
+2. Run the build check and fix any Swift errors it reports. Repeat until it prints `BUILD CHECK PASSED`.
+3. Owner: create the App Store Connect app record and the twelve in-app purchases, publish the privacy policy and set `BCPrivacyURL`, fill in `fastlane/Deliverfile`.
+4. Add the four Apple values to Expo and run the TestFlight workflow. Test on a real iPhone.
+5. Capture four screens from the running app, drop them in `fastlane/screenshots/raw/`, run `python3 tools/make_store_screenshots.py`.
+6. Upload text and screenshots with `bundle exec fastlane metadata`, answer Apple's questions, submit.
+
+**Where every store asset is:** [marketing/README.md](marketing/README.md) lists each image, its size and the command that rebuilds it. Store text is in `fastlane/metadata/`.
+
+Each step is spelled out under "The steps, in order" below, and the store side continues in [docs/UPLOAD-GUIDE.md](docs/UPLOAD-GUIDE.md). Designed screens are in [docs/SCREENS.md](docs/SCREENS.md) (older colours, same layouts).
 
 ## Start here (junior dev)
 
@@ -43,9 +54,9 @@ BeforeCam is a **native Swift app**. It is not React Native, so **Expo Go cannot
 
 ### Where the code is
 
-Everything is on **`main`**. The release (PR 7) was merged on 12 December 2026 and holds the whole app, the new brand, the store listing and the product page art. Clone the repo and you have it all.
+The final release is **pull request 8** (`claude/project-thread-h2ad86`, into `main`). It holds everything from PR 7 (the whole app, the new brand, the store listing, the product page art and the store assets) plus the proof upgrade and the TestFlight pre-flight. The owner merges PR 8 into `main`; after that, `main` is the only branch to build and upload, and PR 7 can be closed.
 
-The six older pull requests (1 to 6) are **outdated** and closed. Their content is all in `main`. Their branches are kept only as history. Do not build from them and do not merge them.
+The six older pull requests (1 to 6) are **outdated** and closed. Their content is all inside the release. Their branches are kept only as history. Do not build from them and do not merge them.
 
 What the release holds:
 
@@ -62,7 +73,7 @@ What the release holds:
 
 ### Honest status
 
-- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed in `main`, but the fix has **not been run on a Mac yet**.
+- **Last real build: passed compiling.** On 12 December 2026 an Expo build check on Xcode 27.1 compiled the app and ran 16 unit tests. 15 passed and one crashed (`testExecutivePDFReportRendersValidPDF`, a Swift exclusive-access error in `ReportBuilder.swift`). That crash is fixed in the release, but the fix has **not been run on a Mac yet**.
 - **Code added after that build has not been compiled**: the new brand, the five-screen onboarding, the Stays guide and the first-photo flow. It passed a Swift syntax check, a missing-asset check and the string catalog check on Linux, and was read line by line. A syntax check cannot catch type errors, so expect the next build check to report a few Swift errors to fix.
 - **Expo's free minutes are used up.** The free plan gives 60 Mac minutes a month and the account `hermanify` has spent them. Expo refuses new runs until 1 January 2027, or until a paid plan is added at expo.dev › Account settings › Billing. GitHub's macOS runners are also blocked by a billing notice on the GitHub account.
 - The Expo project already exists: account `hermanify`, project `beforecam` (its ID is in `app.json`). You do not need to create one.
@@ -76,6 +87,7 @@ What the release holds:
    ```
    git clone https://github.com/hvndal/bnbCam.git
    cd bnbCam
+   git checkout main    # or claude/project-thread-h2ad86 until PR 8 is merged
    ```
 2. **Set up Expo once**: "Build and TestFlight with Expo", one-time setup, steps 1 to 4.
 3. **Run the build check** and fix compile errors until it passes: "Run the build check".
@@ -326,7 +338,7 @@ Everything Apple shows on the store page, where it lives, and whether it is on t
 |---|---|---|---|
 | Name, subtitle, keywords, promotional text, description | `fastlane/metadata/<locale>/*.txt` (same text as one spreadsheet: `docs/app-store-metadata.csv`) | All 50 store locales | Text only, nothing to restyle |
 | App icon (light, dark, tinted) | `BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset`, copy in `marketing/app-icon-1024.png` | Same everywhere | Yes |
-| Banner, headers, social card, logo lockups | `marketing/*.png`, rebuilt by `node tools/make_brand_graphics.js` | English | Yes |
+| Banner, headers, social card, logo lockups, source paintings | `marketing/*.png` and `marketing/brand-art/` (map in `marketing/README.md`), rebuilt by `node tools/make_brand_graphics.js` | English | Yes |
 | Painted product page art (4 scenes, 4:5 and 16:9) | `marketing/product-page-art/`, one folder per store locale in `localized/` | All 50 store locales (45 caption languages) | Painting style matches. Captions are still in the older sans-serif font |
 | App Store screenshots (6.9-inch, 1320 x 2868) | `fastlane/screenshots/<locale>/`, built by `python3 tools/make_store_screenshots.py` | All 50 store locales, 5 per locale | Yes. Phones show the designed screens until real captures replace `raw/1..4.png`; number 5 is a "How it works" panel |
 | 35mm film strip cover (2400 x 1260, plus 1920 x 1080 English) | `marketing/cover-35mm/<locale>.jpg`, built by `python3 tools/make_cover_35mm.py` | All 50 store locales | Yes |
