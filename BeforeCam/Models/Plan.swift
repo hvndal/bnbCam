@@ -8,6 +8,13 @@ enum Plan: String, CaseIterable, Identifiable, Comparable {
 
     var id: String { rawValue }
 
+    /// Where onboarding's "how many places" answer is kept. It only pre-selects a plan on the paywall.
+    static let suggestedKey = "suggestedPlan_v1"
+
+    static var suggested: Plan? {
+        UserDefaults.standard.string(forKey: suggestedKey).flatMap(Plan.init(rawValue:))
+    }
+
     /// How many properties can have a current or upcoming stay at once. nil means no limit.
     var propertyLimit: Int? {
         switch self {

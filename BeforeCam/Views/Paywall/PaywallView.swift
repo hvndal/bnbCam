@@ -72,7 +72,7 @@ struct PaywallView: View {
                                 Haptics.tap()
                                 Task { await store.loadProducts() }
                             } label: {
-                                Label("Retry", systemImage: "arrow.clockwise")
+                                Label(L("action.retry"), systemImage: "arrow.clockwise")
                                     .font(.caption.weight(.semibold))
                             }
                             .buttonStyle(.bordered)
@@ -131,7 +131,7 @@ struct PaywallView: View {
 
             HStack(spacing: 8) {
                 featureChip("checkmark.shield.fill", L("seal.sealedOnDevice"), tint: BC.Color.sealed)
-                featureChip("doc.richtext.fill", "PDF + ZIP", tint: BC.Color.brand)
+                featureChip("doc.richtext.fill", L("paywall.chip.export"), tint: BC.Color.brand)
             }
         }
     }
@@ -334,7 +334,8 @@ struct PaywallView: View {
         if let current = store.plan {
             selected = Plan.allCases.first(where: { $0 > current }) ?? current
         } else {
-            selected = .single
+            // The plan that matches the property count picked in onboarding, else the smallest.
+            selected = Plan.suggested ?? .single
         }
     }
 

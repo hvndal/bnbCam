@@ -21,17 +21,17 @@ struct VerifyPhotoView: View {
                 VStack(spacing: BC.Space.md) {
                     IllustrationStage(imageName: "IllustrationSealChain", size: 140)
 
-                    Text(verbatim: "Verify Any Photo")
+                    Text(verbatim: L("verify.title"))
                         .font(.title3.bold())
 
-                    Text(verbatim: "Check if a photo was captured with BeforeCam hardware signing or edited/generated elsewhere.")
+                    Text(verbatim: L("verify.intro"))
                         .font(.footnote)
                         .foregroundStyle(BC.Color.labelSecondary)
                         .multilineTextAlignment(.center)
 
                     HStack(spacing: BC.Space.sm) {
                         PhotosPicker(selection: $pickerItem, matching: .images) {
-                            Label("Choose Photo", systemImage: "photo.on.rectangle")
+                            Label(L("verify.choosePhoto"), systemImage: "photo.on.rectangle")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                         }
@@ -41,7 +41,7 @@ struct VerifyPhotoView: View {
                             Haptics.tap()
                             showingFileImporter = true
                         } label: {
-                            Label("Choose File", systemImage: "folder")
+                            Label(L("verify.chooseFile"), systemImage: "folder")
                         }
                         .buttonStyle(SecondaryPillButtonStyle())
                     }
@@ -55,7 +55,7 @@ struct VerifyPhotoView: View {
                 Section {
                     HStack(spacing: BC.Space.sm) {
                         ProgressView()
-                        Text(verbatim: "Checking SHA-256 and hardware ECDSA P-256 signature...")
+                        Text(verbatim: L("verify.checking"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -81,60 +81,60 @@ struct VerifyPhotoView: View {
                 }
 
                 if let proof = inspection.proof {
-                    Section("Embedded Forensic Proof") {
-                        detailRow("Stay", proof.stayName)
-                        detailRow("Room / Area", proof.room)
-                        detailRow("Phase", proof.phase)
-                        detailRow("Chain Sequence", "#\(proof.sequence)")
-                        detailRow("UTC Time", proof.capturedAtUTC)
-                        detailRow("System Uptime", String(format: "%.3f s", locale: Locale(identifier: "en_US_POSIX"), proof.systemUptimeSeconds))
+                    Section(L("verify.section.proof")) {
+                        detailRow(L("verify.row.stay"), proof.stayName)
+                        detailRow(L("evidence.room"), proof.room)
+                        detailRow(L("evidence.phase"), proof.phase)
+                        detailRow(L("evidence.sequence"), "#\(proof.sequence)")
+                        detailRow("UTC", proof.capturedAtUTC)
+                        detailRow(L("evidence.uptime"), String(format: "%.3f s", locale: Locale(identifier: "en_US_POSIX"), proof.systemUptimeSeconds))
                         if let addr = proof.address, !addr.isEmpty {
-                            detailRow("Address", addr)
+                            detailRow(L("evidence.address"), addr)
                         }
                         if let lat = proof.latitude, let lon = proof.longitude {
                             detailRow("GPS", Formatters.coordinateDMS(lat, lon)
                                 + (proof.horizontalAccuracyMeters.map { String(format: " ±%.1fm", locale: Locale(identifier: "en_US_POSIX"), $0) } ?? ""))
                         }
                         if let alt = proof.altitudeMeters {
-                            detailRow("Altitude", String(format: "%.1f m", locale: Locale(identifier: "en_US_POSIX"), alt))
+                            detailRow(L("report.altitude"), String(format: "%.1f m", locale: Locale(identifier: "en_US_POSIX"), alt))
                         }
                         if let hdg = proof.headingDegrees {
-                            detailRow("Heading", Formatters.heading(hdg))
+                            detailRow(L("meta.heading"), Formatters.heading(hdg))
                         }
-                        detailRow("Device", "\(proof.deviceMarketingName) (\(proof.deviceModelID)) · \(proof.systemVersion)")
-                        detailRow("Hardware Key", proof.hardwareBackedKey ? "Apple Secure Enclave (P-256)" : "Device Keychain (P-256)")
+                        detailRow(L("meta.device"), "\(proof.deviceMarketingName) (\(proof.deviceModelID)) · \(proof.systemVersion)")
+                        detailRow(L("verify.row.key"), proof.hardwareBackedKey ? "Apple Secure Enclave (P-256)" : "Device Keychain (P-256)")
                         if !proof.optics.conciseLine.isEmpty {
-                            detailRow("Optics", proof.optics.conciseLine)
+                            detailRow(L("evidence.optics"), proof.optics.conciseLine)
                         }
                         if let lens = proof.optics.lensModel, !lens.isEmpty {
-                            detailRow("Lens", lens)
+                            detailRow(L("evidence.lens"), lens)
                         }
-                        monoRow("Raw Sensor SHA-256", proof.rawSensorSHA256)
-                        monoRow("Public Key Fingerprint", String(proof.publicKeyX963.prefix(40)) + "…")
+                        monoRow(L("evidence.originalHash"), proof.rawSensorSHA256)
+                        monoRow(L("verify.row.pubkey"), String(proof.publicKeyX963.prefix(40)) + "…")
                     }
                 } else if !inspection.optics.conciseLine.isEmpty || inspection.optics.make != nil {
-                    Section("Standard Image EXIF (Unsealed)") {
+                    Section(L("verify.section.exif")) {
                         if let make = inspection.optics.make {
-                            detailRow("Camera Make", make)
+                            detailRow(L("verify.row.make"), make)
                         }
                         if let model = inspection.optics.model {
-                            detailRow("Camera Model", model)
+                            detailRow(L("verify.row.model"), model)
                         }
                         if !inspection.optics.conciseLine.isEmpty {
-                            detailRow("Optics", inspection.optics.conciseLine)
+                            detailRow(L("evidence.optics"), inspection.optics.conciseLine)
                         }
                     }
                 }
 
                 if let fileSHA256 {
-                    Section("Inspected File") {
-                        detailRow("Size", ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file))
-                        monoRow("File SHA-256", fileSHA256)
+                    Section(L("verify.section.file")) {
+                        detailRow(L("verify.row.size"), ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file))
+                        monoRow(L("meta.hash") + " SHA-256", fileSHA256)
                     }
                 }
             }
         }
-        .navigationTitle("Verify Photo")
+        .navigationTitle(L("verify.title"))
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -163,12 +163,12 @@ struct VerifyPhotoView: View {
                     .font(.title)
                     .foregroundStyle(BC.Color.sealed)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "Authentic & Hardware Signed")
+                    Text(verbatim: L("verify.result.ok"))
                         .font(.headline)
                         .foregroundStyle(BC.Color.sealed)
                     Text(verbatim: proof.hardwareBackedKey
-                         ? "Secure Enclave ECDSA P-256 signature matches embedded EXIF, GPS, optics, and timestamp."
-                         : "Device ECDSA P-256 signature matches embedded EXIF, GPS, optics, and timestamp.")
+                         ? L("verify.result.ok.enclave")
+                         : L("verify.result.ok.device"))
                         .font(.caption)
                         .foregroundStyle(BC.Color.labelSecondary)
                 }
@@ -180,10 +180,10 @@ struct VerifyPhotoView: View {
                     .font(.title)
                     .foregroundStyle(BC.Color.danger)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "Signature Invalid · Metadata Altered")
+                    Text(verbatim: L("verify.result.bad"))
                         .font(.headline)
                         .foregroundStyle(BC.Color.danger)
-                    Text(verbatim: "BeforeCam proof metadata was modified or forged after capture.")
+                    Text(verbatim: L("verify.result.bad.body"))
                         .font(.caption)
                         .foregroundStyle(BC.Color.labelSecondary)
                 }
@@ -195,10 +195,10 @@ struct VerifyPhotoView: View {
                     .font(.title)
                     .foregroundStyle(BC.Color.warning)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "Unverified · No BeforeCam Seal")
+                    Text(verbatim: L("verify.result.none"))
                         .font(.headline)
                         .foregroundStyle(BC.Color.warning)
-                    Text(verbatim: "This image has no cryptographic hardware seal (standard photo, screenshot, re-compressed copy, or AI-generated image).")
+                    Text(verbatim: L("verify.result.none.body"))
                         .font(.caption)
                         .foregroundStyle(BC.Color.labelSecondary)
                 }

@@ -123,7 +123,7 @@ struct EvidenceTimelineView: View {
                 Haptics.selection()
                 selectedStayID = nil
             } label: {
-                Label("All Stays", systemImage: selectedStayID == nil ? "checkmark" : "square.stack")
+                Label(L("timeline.allStays"), systemImage: selectedStayID == nil ? "checkmark" : "square.stack")
             }
             Divider()
             ForEach(stays) { stay in
@@ -139,7 +139,7 @@ struct EvidenceTimelineView: View {
                 Image(systemName: "house")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(BC.Color.brand)
-                Text(verbatim: selectedStayID.flatMap { id in stays.first { $0.id == id }?.name } ?? "All Stays")
+                Text(verbatim: selectedStayID.flatMap { id in stays.first { $0.id == id }?.name } ?? L("timeline.allStays"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BC.Color.labelPrimary)
                 Image(systemName: "chevron.forward")
@@ -159,10 +159,10 @@ struct EvidenceTimelineView: View {
                 .foregroundStyle(BC.Color.warning)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(count) incident\(count == 1 ? "" : "s") logged")
+                Text(verbatim: "\(L("timeline.incident")): \(Formatters.count(count))")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(BC.Color.labelPrimary)
-                Text(verbatim: "Compare with check-in photos")
+                Text(verbatim: L("timeline.compare.sub"))
                     .font(.caption)
                     .foregroundStyle(BC.Color.labelSecondary)
             }
@@ -172,7 +172,7 @@ struct EvidenceTimelineView: View {
             NavigationLink {
                 CompareView(stay: stay)
             } label: {
-                Text(verbatim: "Compare")
+                Text(verbatim: L("timeline.compare"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(BC.Color.labelPrimary)
                     .padding(.horizontal, 12)
@@ -199,9 +199,9 @@ struct EvidenceTimelineView: View {
         let videoCount = group.captures.filter { $0.kind == .video }.count
 
         var subParts: [String] = []
-        if photoCount > 0 { subParts.append("\(photoCount) photo\(photoCount == 1 ? "" : "s")") }
-        if videoCount > 0 { subParts.append("\(videoCount) video\(videoCount == 1 ? "" : "s")") }
-        if group.hasGPS { subParts.append("GPS verified") }
+        if photoCount > 0 { subParts.append("\(L("report.cover.photos")): \(Formatters.count(photoCount))") }
+        if videoCount > 0 { subParts.append("\(L("capture.video")): \(Formatters.count(videoCount))") }
+        if group.hasGPS { subParts.append("GPS ✓") }
 
         let headingTitle: String = {
             if let note = group.notePreview, group.hasDamage {

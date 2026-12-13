@@ -63,9 +63,9 @@ struct CompareView: View {
     private var controlsBar: some View {
         VStack(spacing: BC.Space.xs) {
             HStack(spacing: BC.Space.sm) {
-                Picker("View", selection: $mode) {
-                    Text(verbatim: "Slider").tag(ViewMode.slider)
-                    Text(verbatim: "Side by side").tag(ViewMode.sideBySide)
+                Picker(L("compare.mode"), selection: $mode) {
+                    Text(verbatim: L("compare.mode.slider")).tag(ViewMode.slider)
+                    Text(verbatim: L("compare.mode.side")).tag(ViewMode.sideBySide)
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: mode) { _, _ in Haptics.selection() }
@@ -300,7 +300,7 @@ private struct BeforeAfterCurtain: View {
                             Image(systemName: "rectangle.split.2x1")
                                 .font(.largeTitle)
                                 .foregroundStyle(.white.opacity(0.45))
-                            Text(verbatim: "Capture check-in and check-out photos to slide-compare")
+                            Text(verbatim: L("compare.empty.hint"))
                                 .font(.footnote)
                                 .foregroundStyle(.white.opacity(0.7))
                                 .multilineTextAlignment(.center)

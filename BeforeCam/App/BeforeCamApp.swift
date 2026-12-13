@@ -25,7 +25,7 @@ struct BeforeCamApp: App {
                     }
                     .transition(.stageChange)
                 } else if !onboarded {
-                    // Three screens; the language follows the iPhone and can be changed from the globe on screen 1.
+                    // Three screens, no typing; the language follows the iPhone and can be changed from the globe.
                     OnboardingView {
                         // Straight on to one real sealed photo (the free "aha"), not to a paywall.
                         pendingFirstProof = !FreeProof.isUsed

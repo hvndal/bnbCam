@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage("appAppearance") private var appearanceRaw = AppAppearance.automatic.rawValue
     @AppStorage("burnInTime") private var burnInTime = true
     @AppStorage("burnInLocation") private var burnInLocation = true
+    @AppStorage(ReminderScheduler.cleanupKey) private var cleanupDays = 0
     @AppStorage(CaptureRecorder.autoSaveKey) private var autoSaveToPhotos = false
     @AppStorage(ReminderScheduler.storageKey) private var remindersEnabled = false
     @AppStorage("inspectorName") private var inspectorName = ""
@@ -65,7 +66,7 @@ struct SettingsView: View {
                         }
                     } label: {
                         Label {
-                            Text(verbatim: "Appearance")
+                            Text(verbatim: L("settings.appearance"))
                         } icon: {
                             SettingsIconBadge(symbol: "sparkles", tint: BC.Color.brand)
                         }
@@ -135,18 +136,9 @@ struct SettingsView: View {
 
                 // CAPTURE
                 Section {
-                    Toggle(isOn: $burnInTime) {
-                        Label {
-                            Text(verbatim: L("settings.burnInTime"))
-                        } icon: {
-                            SettingsIconBadge(symbol: "clock.fill", tint: BC.Color.brand)
-                        }
-                    }
-                    .onChange(of: burnInTime) { _, _ in Haptics.selection() }
-
                     Toggle(isOn: $burnInLocation) {
                         Label {
-                            Text(verbatim: "Burn-in location")
+                            Text(verbatim: L("settings.burnInLocation"))
                         } icon: {
                             SettingsIconBadge(symbol: "location.fill", tint: BC.Color.brand)
                         }
@@ -155,7 +147,7 @@ struct SettingsView: View {
 
                     Toggle(isOn: $autoSaveToPhotos) {
                         Label {
-                            Text(verbatim: "Auto-save sealed photos to Photos")
+                            Text(verbatim: L("settings.autoSave"))
                         } icon: {
                             SettingsIconBadge(symbol: "photo.on.rectangle.angled", tint: BC.Color.sealed)
                         }
@@ -164,18 +156,31 @@ struct SettingsView: View {
 
                     Toggle(isOn: $remindersEnabled) {
                         Label {
-                            Text(verbatim: "Check-in & check-out reminders")
+                            Text(verbatim: L("settings.reminders"))
                         } icon: {
                             SettingsIconBadge(symbol: "bell.badge.fill", tint: BC.Color.warning)
                         }
                     }
                     .onChange(of: remindersEnabled) { _, _ in Haptics.selection() }
 
+                    Picker(selection: $cleanupDays) {
+                        Text(verbatim: L("settings.cleanup.off")).tag(0)
+                        Text(verbatim: Formatters.days(60)).tag(60)
+                        Text(verbatim: Formatters.days(90)).tag(90)
+                    } label: {
+                        Label {
+                            Text(verbatim: L("settings.cleanup"))
+                        } icon: {
+                            SettingsIconBadge(symbol: "archivebox.fill", tint: BC.Color.rust)
+                        }
+                    }
+                    .onChange(of: cleanupDays) { _, _ in Haptics.selection() }
+
                     NavigationLink {
                         RoomTemplatesSettingsView(roomTemplatesRaw: $roomTemplatesRaw)
                     } label: {
                         LabeledContent {
-                            Text(verbatim: "\(selectedTemplateCount) selected")
+                            Text(verbatim: Formatters.count(selectedTemplateCount))
                                 .foregroundStyle(.secondary)
                         } label: {
                             Label {
@@ -186,18 +191,18 @@ struct SettingsView: View {
                         }
                     }
                 } footer: {
-                    Text(verbatim: L("settings.burnInTime.footer"))
+                    Text(verbatim: L("settings.capture.footer"))
                 }
 
                 // REPORT BRANDING
                 Section {
                     HStack(spacing: 12) {
                         SettingsIconBadge(symbol: "building.2.fill", tint: BC.Color.brand)
-                        TextField("Inspector or company name (for PDF reports)", text: $inspectorName)
+                        TextField(L("settings.inspector.placeholder"), text: $inspectorName)
                             .textInputAutocapitalization(.words)
                     }
                 } header: {
-                    Text(verbatim: "Report Branding")
+                    Text(verbatim: L("settings.branding"))
                 }
 
                 // PRIVACY & VERIFICATION
@@ -213,7 +218,7 @@ struct SettingsView: View {
                         VerifyPhotoView()
                     } label: {
                         Label {
-                            Text(verbatim: "Verify any photo")
+                            Text(verbatim: L("settings.verifyPhoto"))
                         } icon: {
                             SettingsIconBadge(symbol: "checkmark.shield.fill", tint: BC.Color.sealed)
                         }
@@ -312,7 +317,7 @@ struct RoomTemplatesSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Area category", selection: $category) {
+                Picker(L("roomcat.picker"), selection: $category) {
                     ForEach(RoomCategory.allCases) { cat in
                         Text(verbatim: cat.title).tag(cat)
                     }

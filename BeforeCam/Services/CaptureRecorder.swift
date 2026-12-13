@@ -15,6 +15,14 @@ enum CaptureRecorder {
         var address: String? = nil
         var burnInStamp: Bool = true
         var burnInLocation: Bool = true
+        /// Device attitude at the shutter press.
+        var pitchDegrees: Double? = nil
+        var rollDegrees: Double? = nil
+        /// Clock verdict at the shutter press (network check and rollback check).
+        var clock: ClockReading? = nil
+        /// One camera session and this shot's position in it, for the walkthrough log.
+        var sessionID: String? = nil
+        var sessionShot: Int? = nil
     }
 
     enum PhotoSaveError: LocalizedError {
@@ -29,8 +37,11 @@ enum CaptureRecorder {
         }
     }
 
-    /// Packages the photo with real sensor EXIF optics, burned-in forensic stamp (when enabled),
-    /// full EXIF/IPTC/GPS metadata, and a Secure Enclave P-256 hardware signature, then hashes and chains it.
+    /// Saves every photo as TWO files and seals both:
+    /// a) the untouched original: the camera's own HEIC/JPEG bytes written bit for bit, EXIF intact,
+    ///    never re-encoded, cropped, filtered or drawn on;
+    /// b) the watermarked proof copy: a separate JPEG with the evidence stamp burned in, full
+    ///    EXIF/IPTC/GPS metadata and a Secure Enclave P-256 signature over the original's SHA-256.
     @discardableResult
     static func recordPhoto(_ data: Data, stay: Stay, room: Room, phase: Phase,
                             context: Context, in modelContext: ModelContext,
@@ -75,15 +86,31 @@ enum CaptureRecorder {
                 systemVersion: osVer,
                 appVersion: appVer,
                 previousSeal: prevSeal,
-                burnInStamp: context.burnInStamp,
-                burnInLocation: context.burnInLocation
+                burnInStamp: true,
+                burnInLocation: context.burnInLocation,
+                proofCopyAsJPEG: true
             )
         )
 
-        capture.fileName = "\(capture.id.uuidString).\(packaged.fileExtension)"
+        // a) Untouched original first: exactly the bytes the camera handed over.
+        let originalName = "\(capture.id.uuidString)-original.\(imageExtension(for: data))"
+        try store.write(data, fileName: originalName)
+        capture.originalFileName = originalName
+        capture.originalHash = packaged.proof.rawSensorSHA256
+        capture.originalByteCount = data.count
+
+        // b) Watermarked proof copy.
+        capture.fileName = "\(capture.id.uuidString)-proof.\(packaged.fileExtension)"
         try store.write(packaged.data, fileName: capture.fileName)
         capture.byteCount = packaged.data.count
         capture.fileHash = Sealer.sha256(packaged.data)
+
+        let optics = packaged.proof.optics
+        capture.lensLabel = optics.lensModel
+        capture.isoValue = optics.iso.map(Double.init)
+        capture.exposureSeconds = optics.exposureTime
+        capture.pixelWidth = optics.pixelWidth
+        capture.pixelHeight = optics.pixelHeight
 
         try seal(
             capture,
@@ -217,6 +244,20 @@ enum CaptureRecorder {
         capture.deviceModel = DeviceInfo.modelIdentifier
         capture.systemVersion = DeviceInfo.systemVersion
         capture.appVersion = DeviceInfo.appVersion
+
+        // Signals sealed by format v2.
+        let clock = context.clock ?? .offline
+        capture.timeSourceRaw = clock.source.rawValue
+        capture.clockOffsetSeconds = clock.offsetSeconds
+        capture.clockRollbackDetected = clock.rollbackDetected
+        capture.pitchDegrees = context.pitchDegrees
+        capture.rollDegrees = context.rollDegrees
+        if let address = context.address, !address.isEmpty {
+            capture.placeLabel = address
+        }
+        capture.sessionID = context.sessionID
+        capture.sessionShot = context.sessionShot
+        capture.sealVersion = 2
 
         capture.sequence = sequence
         capture.previousSeal = previousSeal

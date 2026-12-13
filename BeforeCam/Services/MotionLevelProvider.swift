@@ -9,6 +9,9 @@ final class MotionLevelProvider: ObservableObject {
     @Published private(set) var rollDegrees: Double = 0
     @Published private(set) var isLevel: Bool = false
     @Published private(set) var isAvailable: Bool = false
+    /// Device attitude at the latest sample, saved with each capture. Not published: nothing draws from them.
+    private(set) var attitudePitchDegrees: Double?
+    private(set) var attitudeRollDegrees: Double?
 
     private let manager = CMMotionManager()
     private var wasLevel = false
@@ -31,6 +34,10 @@ final class MotionLevelProvider: ObservableObject {
                 Haptics.selection()
             }
             self.wasLevel = nowLevel
+            if let attitude = motion?.attitude {
+                self.attitudePitchDegrees = attitude.pitch * 180.0 / .pi
+                self.attitudeRollDegrees = attitude.roll * 180.0 / .pi
+            }
             self.rollDegrees = smoothed
             self.isLevel = nowLevel
         }
@@ -40,5 +47,7 @@ final class MotionLevelProvider: ObservableObject {
         manager.stopDeviceMotionUpdates()
         wasLevel = false
         isLevel = false
+        attitudePitchDegrees = nil
+        attitudeRollDegrees = nil
     }
 }

@@ -28,6 +28,7 @@ struct StaysListView: View {
     @State private var revealed = false
     @AppStorage("guideHidden_v1") private var guideHidden = false
     @AppStorage("guideReportOpened_v1") private var guideReportOpened = false
+    @AppStorage(ReminderScheduler.cleanupKey) private var cleanupDays = 0
 
     private var filteredStays: [Stay] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -97,7 +98,7 @@ struct StaysListView: View {
             }
             .background(BC.Color.bgPrimary)
             .navigationTitle(L("tab.stays"))
-            .searchable(text: $searchText, prompt: Text(verbatim: "Search stays or areas"))
+            .searchable(text: $searchText, prompt: Text(verbatim: L("stays.search")))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { startNewStay() } label: {
@@ -132,6 +133,7 @@ struct StaysListView: View {
                 CaptureView(stay: targetStay, phase: quickCameraPhase, startRoom: targetStay?.orderedRooms.first)
                     .environmentObject(store)
             }
+            .task(id: cleanupDays) { await ReminderScheduler.resync(stays) }
             .navigationDestination(for: Stay.self) { StayDetailView(stay: $0) }
             .navigationDestination(for: StayRoute.self) { route in
                 switch route {
@@ -165,7 +167,7 @@ struct StaysListView: View {
 
     private func deleteStay(_ stay: Stay) {
         ReminderScheduler.cancel(for: stay.id)
-        for capture in stay.captures { EvidenceStore.shared.delete(fileName: capture.fileName) }
+        for capture in stay.captures { EvidenceStore.shared.deleteFiles(of: capture) }
         modelContext.delete(stay)
         try? modelContext.save()
         Haptics.warning()
@@ -279,7 +281,7 @@ struct StayCard: View {
                             .glassCard(radius: 14)
 
                         if stay.scope == .specificArea {
-                            Label("Specific Area", systemImage: "scope")
+                            Label(L("scope.area"), systemImage: "scope")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(BC.Color.brand)
                                 .padding(.horizontal, 10)
@@ -295,12 +297,12 @@ struct StayCard: View {
                             Button {
                                 onLaunchCamera?(.checkIn)
                             } label: {
-                                Label("Check-in Camera", systemImage: "camera.fill")
+                                Label(L("stays.camera.checkin"), systemImage: "camera.fill")
                             }
                             Button {
                                 onLaunchCamera?(.checkOut)
                             } label: {
-                                Label("Check-out Camera", systemImage: "checkmark.circle")
+                                Label(L("stays.camera.checkout"), systemImage: "checkmark.circle")
                             }
                             Button {
                                 onCompare?()
@@ -338,7 +340,9 @@ struct StayCard: View {
                     Image(systemName: "calendar")
                     Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
                     if nights > 0 {
-                        Text(verbatim: "· \(nights) night\(nights == 1 ? "" : "s")")
+                        Image(systemName: "moon")
+                            .accessibilityLabel(Text(verbatim: L("stays.nights")))
+                        Text(verbatim: Formatters.count(nights))
                     }
                 }
                 .font(.footnote)
@@ -350,15 +354,14 @@ struct StayCard: View {
                     }
                     StatusPill(verbatim: L(stay.role.labelKey), systemImage: "person", tone: .neutral)
                     StatusPill(
-                        verbatim: "\(stay.captures.count) photo\(stay.captures.count == 1 ? "" : "s")",
+                        verbatim: Formatters.count(stay.captures.count),
                         systemImage: "photo",
                         tone: .neutral
                     )
-                    if let days = stay.claimWindowDaysRemaining() {
-                        StatusPill(verbatim: "\(days)d claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
-                    }
                 }
                 .padding(.top, 2)
+
+                DeadlineBadges(stay: stay, compact: true)
             }
             .padding(BC.Space.md)
         }
@@ -422,5 +425,28 @@ private struct EmptyStaysView: View {
         .padding(.horizontal, BC.Space.lg)
         .padding(.vertical, BC.Space.xl)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Countdown badges for the two claim deadlines after check-out: the 14-day guest claim window and the
+/// 30-day host damage-protection deadline. Wording is generic; no booking platform is named.
+struct DeadlineBadges: View {
+    let stay: Stay
+    var compact = false
+
+    var body: some View {
+        let open = stay.openDeadlines()
+        if !open.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(open, id: \.deadline.rawValue) { item in
+                    StatusPill(
+                        verbatim: "\(L(compact ? item.deadline.labelKey + ".short" : item.deadline.labelKey)) · \(Formatters.days(item.days))",
+                        systemImage: item.deadline == .guestWindow ? "clock.badge.exclamationmark" : "shield.lefthalf.filled",
+                        tone: item.days <= 3 ? .danger : (item.deadline == .guestWindow ? .warning : .brand)
+                    )
+                }
+            }
+            .padding(.top, 2)
+        }
     }
 }

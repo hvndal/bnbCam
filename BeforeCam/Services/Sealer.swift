@@ -28,6 +28,9 @@ enum Sealer {
         var appVersion: String
         var stayID: UUID
         var captureID: UUID
+        /// Extra sealed lines for format v2 (original file hash, clock checks, attitude, optics, session).
+        /// Nil keeps the v1 form, so every seal made before build 2 still verifies.
+        var extras: [String]? = nil
 
         /// Language-neutral, stable text form. Never localized.
         var canonical: String {
@@ -35,8 +38,8 @@ enum Sealer {
                 guard let value else { return "-" }
                 return String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
             }
-            return [
-                "v1",
+            let base = [
+                extras == nil ? "v1" : "v2",
                 "stay=\(stayID.uuidString)",
                 "capture=\(captureID.uuidString)",
                 "seq=\(sequence)",
@@ -53,7 +56,8 @@ enum Sealer {
                 "device=\(deviceModel)",
                 "os=\(systemVersion)",
                 "app=\(appVersion)",
-            ].joined(separator: "\n")
+            ]
+            return (base + (extras ?? [])).joined(separator: "\n")
         }
     }
 
@@ -110,7 +114,37 @@ extension Sealer {
                  systemVersion: capture.systemVersion,
                  appVersion: capture.appVersion,
                  stayID: stayID,
-                 captureID: capture.id)
+                 captureID: capture.id,
+                 extras: capture.sealVersion >= 2 ? extraLines(for: capture) : nil)
+    }
+
+    /// The v2 lines, in a fixed order and locale-independent form.
+    static func extraLines(for capture: Capture) -> [String] {
+        func num(_ value: Double?, _ digits: Int) -> String {
+            guard let value else { return "-" }
+            return String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
+        }
+        func text(_ value: String?) -> String {
+            guard let value, !value.isEmpty else { return "-" }
+            return value.replacingOccurrences(of: "\n", with: " ")
+        }
+        func whole(_ value: Int?) -> String { value.map(String.init) ?? "-" }
+        return [
+            "original=\(text(capture.originalHash))",
+            "source=\(capture.imported ? "imported" : "live")",
+            "timesrc=\(text(capture.timeSourceRaw))",
+            "clockoffset=\(num(capture.clockOffsetSeconds, 1))",
+            "rollback=\(capture.clockRollbackDetected ? "1" : "0")",
+            "pitch=\(num(capture.pitchDegrees, 1))",
+            "roll=\(num(capture.rollDegrees, 1))",
+            "place=\(text(capture.placeLabel))",
+            "lens=\(text(capture.lensLabel))",
+            "iso=\(num(capture.isoValue, 0))",
+            "exposure=\(num(capture.exposureSeconds, 6))",
+            "px=\(whole(capture.pixelWidth))x\(whole(capture.pixelHeight))",
+            "session=\(text(capture.sessionID))",
+            "shot=\(whole(capture.sessionShot))",
+        ]
     }
 
     /// Checks one capture: its file bytes and its own seal.
@@ -120,6 +154,11 @@ extension Sealer {
         let url = capture.fileURL
         guard FileManager.default.fileExists(atPath: url.path) else { return .fileMissing }
         guard let hash = try? sha256(fileAt: url), hash == capture.fileHash else { return .fileChanged }
+        // The untouched original is checked as well: it must still be there, bit for bit.
+        if let originalURL = capture.originalURL, let originalHash = capture.originalHash {
+            guard FileManager.default.fileExists(atPath: originalURL.path) else { return .fileMissing }
+            guard let found = try? sha256(fileAt: originalURL), found == originalHash else { return .fileChanged }
+        }
         let expected = seal(previous: capture.previousSeal, metadata: metadata(for: capture, stayID: stayID), fileHash: hash)
         return expected == capture.seal ? .valid : .chainBroken
     }

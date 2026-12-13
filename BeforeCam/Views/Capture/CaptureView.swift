@@ -52,16 +52,20 @@ struct CaptureView: View {
 
     // Check-Out Ghost Overlay state
     @State private var ghostEnabled = true
-    @State private var ghostOpacity: Double = 0.32
+    @State private var ghostOpacity: Double = 0.30
     @State private var ghostIndex: Int = 0
     @State private var ghostImage: UIImage?
+
+    // One camera session = one walkthrough. Shots are numbered inside it for the session log.
+    @State private var sessionID = UUID().uuidString
+    @State private var sessionShotCount = 0
 
     private var effectiveStay: Stay? {
         createdStay ?? stay
     }
 
     private var shotAngles: [String] {
-        room?.suggestedShots ?? ["Wide", "Floor", "Walls", "Furniture", "Close-ups"]
+        room?.suggestedShots ?? [L("shot.wide"), L("shot.floor"), L("shot.walls"), L("shot.furniture"), L("shot.close_up")]
     }
 
     private var currentRoomCaptures: Int {
@@ -128,6 +132,11 @@ struct CaptureView: View {
                         ghostControlPill
                             .padding(.top, 6)
                             .transition(.opacity)
+                        if ghostEnabled && checkInReferencePhotos.count > 1 {
+                            ghostReferenceStrip
+                                .padding(.top, 6)
+                                .transition(.opacity)
+                        }
                     }
                 }
 
@@ -161,6 +170,7 @@ struct CaptureView: View {
             }
             location.start()
             level.start()
+            TimeAuthority.shared.beginSession()
             await camera.start()
         }
         .task(id: activeGhostCapture?.id) {
@@ -475,7 +485,7 @@ struct CaptureView: View {
                                     Image(systemName: "plus")
                                         .font(.caption2.weight(.bold))
                                     Image(systemName: template.symbol)
-                                    Text(verbatim: template.fallbackTitle)
+                                    Text(verbatim: template.localizedTitle)
                                 }
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.white)
@@ -541,7 +551,7 @@ struct CaptureView: View {
                     Image(systemName: ghostEnabled ? "eye.fill" : "eye.slash")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(ghostEnabled ? BC.Color.brand : .white.opacity(0.75))
-                    Text(verbatim: "Ghost")
+                    Text(verbatim: L("ghost.label"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
                 }
@@ -575,15 +585,43 @@ struct CaptureView: View {
                     }
                 }
 
-                Slider(value: $ghostOpacity, in: 0.15...0.65)
+                Slider(value: $ghostOpacity, in: 0.10...0.70)
                     .tint(BC.Color.brand)
                     .frame(width: 78)
+                    .accessibilityLabel(Text(verbatim: L("ghost.opacity")))
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
         .background(.black.opacity(0.55), in: Capsule())
         .overlay(Capsule().stroke(ghostEnabled ? BC.Color.brand.opacity(0.7) : .white.opacity(0.2), lineWidth: 1))
+    }
+
+    /// The matching "Before" photos of this room. Tap one to lay it over the live viewfinder.
+    private var ghostReferenceStrip: some View {
+        let refs = checkInReferencePhotos
+        let clamped = max(0, min(ghostIndex, max(0, refs.count - 1)))
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(Array(refs.enumerated()), id: \.element.id) { index, reference in
+                    Button {
+                        Haptics.selection()
+                        ghostIndex = index
+                    } label: {
+                        CaptureThumb(capture: reference, size: 44)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(index == clamped ? BC.Color.oat : Color.clear, lineWidth: 2.5)
+                            )
+                            .opacity(index == clamped ? 1 : 0.7)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: "\(L("ghost.pick")) \(index + 1)"))
+                }
+            }
+            .padding(.horizontal, BC.Space.md)
+        }
+        .frame(height: 50)
     }
 
     private var hintPill: some View {
@@ -925,8 +963,13 @@ struct CaptureView: View {
             ghostImage = nil
             return
         }
-        let img = await Task.detached(priority: .userInitiated) {
-            Thumbnails.image(for: target, maxPixel: 1200)
+        // Prefer the untouched original, so the overlay shows the room and not the evidence stamp.
+        let cleanURL = target.originalURL
+        let img = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            if let cleanURL, let clean = Thumbnails.photo(at: cleanURL, maxPixel: 1200) {
+                return clean
+            }
+            return Thumbnails.image(for: target, maxPixel: 1200)
         }.value
         ghostImage = img
     }
@@ -978,7 +1021,12 @@ struct CaptureView: View {
             heading: location.heading,
             address: location.address,
             burnInStamp: burnInTime,
-            burnInLocation: burnInLocation
+            burnInLocation: burnInLocation,
+            pitchDegrees: level.attitudePitchDegrees,
+            rollDegrees: level.attitudeRollDegrees,
+            clock: TimeAuthority.shared.reading(),
+            sessionID: sessionID,
+            sessionShot: sessionShotCount + 1
         )
         switch camera.mode {
         case .photo:
@@ -1043,6 +1091,7 @@ struct CaptureView: View {
 
     private func handleCaptureSealed(_ capture: Capture) {
         lastCapture = capture
+        sessionShotCount += 1
         Haptics.sealConfirmed()
         let prefix = String(capture.fileHash.prefix(6))
         let suffix = String(capture.fileHash.suffix(4))

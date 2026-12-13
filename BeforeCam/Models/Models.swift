@@ -43,15 +43,15 @@ enum CaptureScope: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .wholeProperty: "Whole Property"
-        case .specificArea: "Specific Area"
+        case .wholeProperty: L("scope.whole")
+        case .specificArea: L("scope.area")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .wholeProperty: "Full room-by-room checklist"
-        case .specificArea: "One focused room, space, or item"
+        case .wholeProperty: L("scope.whole.sub")
+        case .specificArea: L("scope.area.sub")
         }
     }
 
@@ -70,8 +70,8 @@ enum RoomCategory: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .core: "Core Rooms"
-        case .other: "Other Areas"
+        case .core: L("roomcat.core")
+        case .other: L("roomcat.other")
         }
     }
 
@@ -115,24 +115,20 @@ enum CaptureKind: String, Codable {
 
 /// Built-in room & area templates split into Core Rooms and Other Areas.
 enum RoomTemplate: String, CaseIterable, Identifiable {
-    // Core Rooms (first 5 have full 52-language keys in Localizable.xcstrings)
-    case entrance, living, bedroom, kitchen, bathroom, dining, hallway
+    // Core Rooms
+    case entrance, living, bedroom, kitchen, bathroom, dining, hallway, floors
     // Other Areas
     case balcony, exterior, garage, pool, laundry, meters, keys, appliances, storage
 
     var id: String { rawValue }
     var key: String { "room.\(rawValue)" }
 
-    var hasCatalogKey: Bool {
-        switch self {
-        case .entrance, .living, .bedroom, .kitchen, .bathroom: return true
-        default: return false
-        }
-    }
+    /// Every template has a key in Localizable.xcstrings ("room.<name>").
+    var hasCatalogKey: Bool { true }
 
     var category: RoomCategory {
         switch self {
-        case .entrance, .living, .bedroom, .kitchen, .bathroom, .dining, .hallway:
+        case .entrance, .living, .bedroom, .kitchen, .bathroom, .dining, .hallway, .floors:
             return .core
         case .balcony, .exterior, .garage, .pool, .laundry, .meters, .keys, .appliances, .storage:
             return .other
@@ -141,6 +137,11 @@ enum RoomTemplate: String, CaseIterable, Identifiable {
 
     static var coreDefaults: [RoomTemplate] {
         [.entrance, .living, .bedroom, .kitchen, .bathroom]
+    }
+
+    /// One-tap turnover checklist: the seven areas a changeover has to cover, in walking order.
+    static var quickTurnover: [RoomTemplate] {
+        [.kitchen, .bathroom, .bedroom, .living, .floors, .appliances, .exterior]
     }
 
     static var coreTemplates: [RoomTemplate] {
@@ -160,6 +161,7 @@ enum RoomTemplate: String, CaseIterable, Identifiable {
         case .bathroom: "Bathroom"
         case .dining: "Dining Room"
         case .hallway: "Hallway"
+        case .floors: "Floors & Walls"
         case .balcony: "Balcony / Patio"
         case .exterior: "Exterior / Yard"
         case .garage: "Garage / Parking"
@@ -185,6 +187,7 @@ enum RoomTemplate: String, CaseIterable, Identifiable {
         case .bathroom: "shower"
         case .dining: "chair.lounge"
         case .hallway: "rectangle.split.3x1"
+        case .floors: "square.split.bottomrightquarter"
         case .balcony: "sun.horizon"
         case .exterior: "tree"
         case .garage: "car"
@@ -201,35 +204,37 @@ enum RoomTemplate: String, CaseIterable, Identifiable {
     var suggestedShots: [String] {
         switch self {
         case .kitchen:
-            return ["Counters", "Stove & Oven", "Fridge", "Sink & Pipes", "Floor"]
+            return [L("shot.counters"), L("shot.stove_oven"), L("shot.fridge"), L("shot.sink_pipes"), L("shot.floor")]
         case .bathroom:
-            return ["Shower / Tub", "Vanity & Mirror", "Toilet", "Tiles", "Floor"]
+            return [L("shot.shower_tub"), L("shot.vanity_mirror"), L("shot.toilet"), L("shot.tiles"), L("shot.floor")]
         case .bedroom:
-            return ["Wide Room", "Bed & Mattress", "Walls", "Closet", "Floor"]
+            return [L("shot.wide_room"), L("shot.bed_mattress"), L("shot.walls"), L("shot.closet"), L("shot.floor")]
         case .living:
-            return ["Wide Corners", "Sofa & Seating", "TV & Media", "Walls", "Floor"]
+            return [L("shot.wide_corners"), L("shot.sofa_seating"), L("shot.tv_media"), L("shot.walls"), L("shot.floor")]
         case .entrance:
-            return ["Front Door", "Lock & Frame", "Entry Floor", "Walls"]
+            return [L("shot.front_door"), L("shot.lock_frame"), L("shot.entry_floor"), L("shot.walls")]
         case .dining:
-            return ["Table & Chairs", "Light Fixture", "Walls", "Floor"]
+            return [L("shot.table_chairs"), L("shot.light_fixture"), L("shot.walls"), L("shot.floor")]
+        case .floors:
+            return [L("shot.floor"), L("shot.walls"), L("shot.walls_trim"), L("shot.doors")]
         case .hallway:
-            return ["Full View", "Walls & Trim", "Floor", "Doors"]
+            return [L("shot.full_view"), L("shot.walls_trim"), L("shot.floor"), L("shot.doors")]
         case .keys:
-            return ["Key Set", "Lockbox", "Access Cards", "Handover"]
+            return [L("shot.key_set"), L("shot.lockbox"), L("shot.access_cards"), L("shot.handover")]
         case .meters:
-            return ["Electric Meter", "Water Meter", "Gas Meter", "Thermostat"]
+            return [L("shot.electric_meter"), L("shot.water_meter"), L("shot.gas_meter"), L("shot.thermostat")]
         case .balcony, .exterior:
-            return ["Wide View", "Railings / Fence", "Furniture", "Deck / Ground"]
+            return [L("shot.wide_view"), L("shot.railings_fence"), L("shot.furniture"), L("shot.deck_ground")]
         case .garage:
-            return ["Door & Opener", "Floor Surface", "Walls", "Parking Spot"]
+            return [L("shot.door_opener"), L("shot.floor_surface"), L("shot.walls"), L("shot.parking_spot")]
         case .pool:
-            return ["Water & Deck", "Gate / Cover", "Controls", "Furniture"]
+            return [L("shot.water_deck"), L("shot.gate_cover"), L("shot.controls"), L("shot.furniture")]
         case .laundry:
-            return ["Washer", "Dryer", "Hoses & Floor", "Controls"]
+            return [L("shot.washer"), L("shot.dryer"), L("shot.hoses_floor"), L("shot.controls")]
         case .appliances:
-            return ["Front View", "Interior", "Screen / Dials", "Model Tag"]
+            return [L("shot.front_view"), L("shot.interior"), L("shot.screen_dials"), L("shot.model_tag")]
         case .storage:
-            return ["Inside Wide", "Shelves", "Door", "Floor"]
+            return [L("shot.inside_wide"), L("shot.shelves"), L("shot.door"), L("shot.floor")]
         }
     }
 }
@@ -264,11 +269,14 @@ final class Stay {
     var checkIn: Date = Date()
     var checkOut: Date = Date().addingTimeInterval(3 * 86_400)
     var createdAt: Date = Date()
+    /// Guest name or booking reference for this stay. Optional; used for folder names and the report cover.
+    var guestLabel: String = ""
     @Relationship(deleteRule: .cascade, inverse: \Room.stay) var rooms: [Room] = []
     @Relationship(deleteRule: .cascade, inverse: \Capture.stay) var captures: [Capture] = []
 
-    init(name: String, type: StayType, role: StayRole, scope: CaptureScope = .wholeProperty, checkIn: Date, checkOut: Date) {
+    init(name: String, type: StayType, role: StayRole, scope: CaptureScope = .wholeProperty, checkIn: Date, checkOut: Date, guestLabel: String = "") {
         self.name = name
+        self.guestLabel = guestLabel
         self.typeRaw = type.rawValue
         self.roleRaw = role.rawValue
         self.scopeRaw = scope.rawValue
@@ -318,6 +326,45 @@ final class Stay {
         let elapsed = cal.dateComponents([.day], from: cal.startOfDay(for: checkOut), to: cal.startOfDay(for: date)).day ?? 0
         let remaining = windowDays - elapsed
         return remaining > 0 ? remaining : nil
+    }
+
+    /// The two claim deadlines counted from check-out: the short guest claim window and the longer
+    /// host damage-protection deadline. Wording stays generic on purpose; no platform is named.
+    enum ClaimDeadline: Int, CaseIterable {
+        case guestWindow = 14
+        case hostProtection = 30
+
+        var labelKey: String {
+            switch self {
+            case .guestWindow: "deadline.guest"
+            case .hostProtection: "deadline.host"
+            }
+        }
+    }
+
+    func daysRemaining(for deadline: ClaimDeadline, at date: Date = .now) -> Int? {
+        claimWindowDaysRemaining(at: date, windowDays: deadline.rawValue)
+    }
+
+    /// Deadlines still open for this stay, shortest first.
+    func openDeadlines(at date: Date = .now) -> [(deadline: ClaimDeadline, days: Int)] {
+        ClaimDeadline.allCases.compactMap { deadline in
+            daysRemaining(for: deadline, at: date).map { (deadline, $0) }
+        }
+    }
+
+    /// Folder name used in exports: "2026-12-13_GuestName" (date of check-in, then the guest or reference label).
+    var exportFolderName: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        let label = guestLabel.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = label.isEmpty ? name : label
+        let allowed = CharacterSet.alphanumerics
+        let cleaned = raw.unicodeScalars.map { allowed.contains($0) ? String($0) : "-" }.joined()
+        let collapsed = cleaned.split(separator: "-", omittingEmptySubsequences: true).joined(separator: "-")
+        return formatter.string(from: checkIn) + "_" + (collapsed.isEmpty ? "Stay" : collapsed)
     }
 
     /// Sealed captures in seal order, the order of the hash chain.
@@ -388,7 +435,7 @@ final class Room {
     var symbol: String { customSymbol ?? template?.symbol ?? "square.dashed" }
 
     var suggestedShots: [String] {
-        template?.suggestedShots ?? ["Wide", "Mid", "Details", "Close-up"]
+        template?.suggestedShots ?? [L("shot.wide"), L("shot.mid"), L("shot.details"), L("shot.close_up")]
     }
 }
 
@@ -419,6 +466,34 @@ final class Capture {
     var imported: Bool = false
     var newDamage: Bool = false
     var note: String = ""
+
+    // Verification signals added in build 2. All optional so earlier captures keep loading.
+    /// File name of the untouched original (the camera's own bytes, never re-encoded). Nil for older captures.
+    var originalFileName: String?
+    /// SHA-256 of the untouched original file.
+    var originalHash: String?
+    var originalByteCount: Int?
+    /// "network" when the clock agreed with a network time check in this boot session, otherwise "device".
+    var timeSourceRaw: String?
+    /// Device clock minus network time in seconds at the last check (nil when never checked).
+    var clockOffsetSeconds: Double?
+    /// True when the wall clock ran backwards against the monotonic uptime counter during the session.
+    var clockRollbackDetected: Bool = false
+    var pitchDegrees: Double?
+    var rollDegrees: Double?
+    /// Reverse-geocoded street and city, when the device was online.
+    var placeLabel: String?
+    var lensLabel: String?
+    var isoValue: Double?
+    var exposureSeconds: Double?
+    var pixelWidth: Int?
+    var pixelHeight: Int?
+    /// One camera session (one walkthrough) and the position of this shot inside it.
+    var sessionID: String?
+    var sessionShot: Int?
+    /// Seal format: 1 covers the original fields, 2 also covers the signals above.
+    var sealVersion: Int = 1
+
     var stay: Stay?
     var room: Room?
 
@@ -435,6 +510,17 @@ final class Capture {
     var kind: CaptureKind { CaptureKind(rawValue: kindRaw) ?? .photo }
 
     var hasLocation: Bool { latitude != nil && longitude != nil }
+
+    /// True for photos and videos taken inside the app's camera. Imports are never live.
+    var capturedLive: Bool { !imported }
+
+    var timeIsNetworkVerified: Bool { timeSourceRaw == "network" && !clockRollbackDetected }
+
+    var originalURL: URL? { originalFileName.map { EvidenceStore.shared.url(for: $0) } }
+
+    /// The file to hand over as the untouched original: the raw sensor file when it exists,
+    /// otherwise the stored file (videos, imports and captures made before build 2).
+    var bestOriginalFileName: String { originalFileName ?? fileName }
 
     var fileURL: URL { EvidenceStore.shared.url(for: fileName) }
 }

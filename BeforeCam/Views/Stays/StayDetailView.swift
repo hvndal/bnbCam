@@ -43,7 +43,7 @@ struct StayDetailView: View {
 
     private var bottomCTATitle: String {
         if let target = continueRoom {
-            return "Continue: \(target.displayName)"
+            return "\(L("action.continue")): \(target.displayName)"
         }
         return phase == .checkIn ? L("checklist.checkin") : L("checklist.checkout")
     }
@@ -94,7 +94,7 @@ struct StayDetailView: View {
 
             // Core Rooms | Other Areas Tab Switcher
             Section {
-                Picker("Area category", selection: $areaCategory) {
+                Picker(L("roomcat.picker"), selection: $areaCategory) {
                     ForEach(RoomCategory.allCases) { cat in
                         Text(verbatim: "\(cat.title) (\(stay.rooms(in: cat).count))").tag(cat)
                     }
@@ -106,12 +106,12 @@ struct StayDetailView: View {
 
                 if visibleRooms.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: areaCategory == .other ? "No other areas added yet" : "No core rooms in this stay")
+                        Text(verbatim: areaCategory == .other ? L("rooms.empty.other") : L("rooms.empty.core"))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(BC.Color.labelSecondary)
                         Text(verbatim: areaCategory == .other
-                             ? "Tap a quick-add area below for keys, meters, patio, garage, or any custom area."
-                             : "Tap Add Area below to include rooms.")
+                             ? L("rooms.empty.other.hint")
+                             : L("rooms.empty.core.hint"))
                             .font(.caption)
                             .foregroundStyle(BC.Color.labelTertiary)
                     }
@@ -149,7 +149,7 @@ struct StayDetailView: View {
                                             .font(.caption2.weight(.bold))
                                         Image(systemName: template.symbol)
                                             .font(.caption)
-                                        Text(verbatim: template.fallbackTitle)
+                                        Text(verbatim: template.localizedTitle)
                                             .font(.caption.weight(.semibold))
                                     }
                                     .padding(.horizontal, 10)
@@ -170,7 +170,7 @@ struct StayDetailView: View {
                     newAreaSymbol = areaCategory == .other ? CustomAreaIcons.all[1] : CustomAreaIcons.all[0]
                     showingAddArea = true
                 } label: {
-                    Label(areaCategory == .other ? "Add Other Area" : L("room.add"), systemImage: "plus")
+                    Label(areaCategory == .other ? L("room.add.other") : L("room.add"), systemImage: "plus")
                 }
             }
 
@@ -289,7 +289,7 @@ struct StayDetailView: View {
                     HStack(spacing: 6) {
                         Text(verbatim: stay.name).font(.title3.bold())
                         if stay.scope == .specificArea {
-                            StatusPill(verbatim: "Specific Area", tone: .brand)
+                            StatusPill(verbatim: L("scope.area"), tone: .brand)
                         }
                     }
                     Text(verbatim: "\(L(stay.type.labelKey)) · \(L(stay.role.labelKey))")
@@ -298,10 +298,12 @@ struct StayDetailView: View {
                     Text(verbatim: Formatters.dateRange(stay.checkIn, stay.checkOut))
                         .font(.caption)
                         .foregroundStyle(BC.Color.labelTertiary)
-                    if let daysLeft = stay.claimWindowDaysRemaining() {
-                        StatusPill(verbatim: "\(daysLeft)d left in 14-day claim window", systemImage: "clock.badge.exclamationmark", tone: .warning)
-                            .padding(.top, 2)
+                    if !stay.guestLabel.isEmpty {
+                        Label(stay.guestLabel, systemImage: "person.text.rectangle")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(BC.Color.labelSecondary)
                     }
+                    DeadlineBadges(stay: stay)
                 }
                 Spacer()
             }
@@ -335,8 +337,8 @@ struct StayDetailView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BC.Color.labelPrimary)
                 Text(verbatim: areaCategory == .core
-                     ? "Tip: switch to Other Areas for keys, meters & patio."
-                     : "Capture keys, utility meters, garage, or custom spots.")
+                     ? L("rooms.tip.core")
+                     : L("rooms.tip.other"))
                     .font(.caption)
                     .foregroundStyle(BC.Color.labelSecondary)
             }
@@ -348,10 +350,10 @@ struct StayDetailView: View {
     private var addAreaSheet: some View {
         NavigationStack {
             Form {
-                Section("Area Details") {
-                    TextField("Area name (e.g. Lockbox, Balcony, Suite 2B)", text: $newAreaName)
+                Section(L("area.details")) {
+                    TextField(L("area.name.placeholder"), text: $newAreaName)
                         .textInputAutocapitalization(.words)
-                    Picker("Category", selection: $newAreaCategory) {
+                    Picker(L("area.category"), selection: $newAreaCategory) {
                         ForEach(RoomCategory.allCases) { cat in
                             Text(verbatim: cat.title).tag(cat)
                         }
@@ -359,7 +361,7 @@ struct StayDetailView: View {
                     .pickerStyle(.segmented)
                 }
 
-                Section("Icon") {
+                Section(L("area.icon")) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 12) {
                         ForEach(CustomAreaIcons.all, id: \.self) { symbol in
                             let active = newAreaSymbol == symbol
@@ -379,7 +381,7 @@ struct StayDetailView: View {
                     .padding(.vertical, 6)
                 }
             }
-            .navigationTitle("Add Area")
+            .navigationTitle(L("room.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -419,7 +421,7 @@ struct StayDetailView: View {
             chainBanner = (
                 valid,
                 valid
-                    ? "\(L("seal.verified")) · \(stay.chain.count) sealed item\(stay.chain.count == 1 ? "" : "s")"
+                    ? "\(L("seal.verified")) · \(L("seal.sealed")): \(Formatters.count(stay.chain.count))"
                     : L("seal.broken")
             )
         }
@@ -464,7 +466,7 @@ struct StayDetailView: View {
 
     private func deleteStay() {
         ReminderScheduler.cancel(for: stay.id)
-        for capture in stay.captures { EvidenceStore.shared.delete(fileName: capture.fileName) }
+        for capture in stay.captures { EvidenceStore.shared.deleteFiles(of: capture) }
         modelContext.delete(stay)
         try? modelContext.save()
         Haptics.warning()
@@ -493,8 +495,8 @@ private struct RoomRow: View {
         let photos = captures.filter { $0.kind == .photo }.count
         let videos = captures.filter { $0.kind == .video }.count
         var parts: [String] = []
-        if photos > 0 { parts.append("\(photos) photo\(photos == 1 ? "" : "s")") }
-        if videos > 0 { parts.append("\(videos) video\(videos == 1 ? "" : "s")") }
+        if photos > 0 { parts.append("\(L("capture.photo")): \(Formatters.count(photos))") }
+        if videos > 0 { parts.append("\(L("capture.video")): \(Formatters.count(videos))") }
         return parts.joined(separator: " · ")
     }
 
@@ -591,8 +593,8 @@ struct RoomGalleryView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: BC.Space.md) {
-                Picker("Phase", selection: $selectedPhase) {
-                    Text(verbatim: "All").tag(Phase?.none)
+                Picker(L("gallery.phase"), selection: $selectedPhase) {
+                    Text(verbatim: L("gallery.all")).tag(Phase?.none)
                     Text(verbatim: L("checklist.checkin")).tag(Phase?.some(.checkIn))
                     Text(verbatim: L("checklist.checkout")).tag(Phase?.some(.checkOut))
                     Text(verbatim: L("timeline.incident")).tag(Phase?.some(.incident))

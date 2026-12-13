@@ -1,6 +1,10 @@
+import StoreKit
 import SwiftUI
+import UIKit
 
-/// Builds the executive forensic proof report (PDF + originals + manifest) with Figma 10 visual preview.
+/// The export sheet: one tap builds either the full claim packet (PDF report, untouched originals and
+/// manifest.json in one ZIP) or the PDF report alone, then hands it to Files, Google Drive or the share sheet.
+/// Nothing is uploaded by the app itself; there is no account and no sign-in.
 struct ExportView: View {
     let stay: Stay
 
@@ -12,6 +16,10 @@ struct ExportView: View {
     @State private var building = false
     @State private var output: ReportBuilder.Output?
     @State private var errorMessage: String?
+    @State private var buildingContents: ExportOptions.Contents?
+    @State private var sharing: ExportHandOff?
+    @State private var saving: ExportHandOff?
+    @Environment(\.requestReview) private var requestReview
 
     private var previewPhotos: [Capture] {
         Array(stay.captures.filter { options.phases.contains($0.phase) && $0.kind == .photo }.prefix(6))
@@ -55,7 +63,7 @@ struct ExportView: View {
 
                     previewCard
 
-                    Text(verbatim: L(presetHintKey))
+                    Text(verbatim: L(options.preset.hintKey))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -98,35 +106,59 @@ struct ExportView: View {
                 }
             }
 
-            Section("Report Branding") {
-                TextField("Inspector or company name (optional)", text: $options.inspectorName)
+            Section(L("settings.branding")) {
+                TextField(L("settings.inspector.placeholder"), text: $options.inspectorName)
                     .textInputAutocapitalization(.words)
             }
 
             Section {
-                Button(action: build) {
-                    HStack {
-                        if building { ProgressView().tint(.white) }
-                        if store.plan == nil { Image(systemName: "lock.fill") }
-                        Text(verbatim: L("export.create.gmail"))
+                VStack(spacing: BC.Space.sm) {
+                    Button {
+                        build(.fullPacket)
+                    } label: {
+                        HStack {
+                            if buildingContents == .fullPacket { ProgressView().tint(.white) }
+                            if store.plan == nil { Image(systemName: "lock.fill") }
+                            Text(verbatim: L("export.packet"))
+                        }
                     }
+                    .buttonStyle(PrimaryButtonStyle())
+
+                    Button {
+                        build(.pdfOnly)
+                    } label: {
+                        HStack {
+                            if buildingContents == .pdfOnly { ProgressView() }
+                            Text(verbatim: L("export.pdfOnly"))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SecondaryPillButtonStyle())
                 }
-                .buttonStyle(PrimaryButtonStyle())
                 .disabled(building || options.phases.isEmpty || stay.captures.isEmpty)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                Text(verbatim: L("export.footer"))
+                Text(verbatim: L("export.packet.footer"))
             }
 
             if let output {
                 Section(L("export.ready")) {
-                    ShareLink(item: output.pdf) {
-                        Label(L("export.sharePDF"), systemImage: "doc.richtext")
+                    Button {
+                        Haptics.tap()
+                        saving = handOff(for: output)
+                    } label: {
+                        Label(L("export.saveToFiles"), systemImage: "folder")
                     }
-                    if let zip = output.zip {
-                        ShareLink(item: zip) {
-                            Label(L("export.shareZip"), systemImage: "doc.zipper")
+                    Button {
+                        Haptics.tap()
+                        sharing = handOff(for: output)
+                    } label: {
+                        Label(L("export.share"), systemImage: "square.and.arrow.up")
+                    }
+                    if output.zip != nil {
+                        ShareLink(item: output.pdf) {
+                            Label(L("export.sharePDF"), systemImage: "doc.richtext")
                         }
                     }
                     Text(verbatim: L("export.savedInFiles"))
@@ -134,6 +166,14 @@ struct ExportView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+        .sheet(item: $sharing, onDismiss: askForReviewIfDue) { item in
+            ActivitySheet(urls: item.urls, subject: item.subject)
+                .ignoresSafeArea()
+        }
+        .sheet(item: $saving, onDismiss: askForReviewIfDue) { item in
+            ExportDocumentPicker(urls: item.urls)
+                .ignoresSafeArea()
         }
         .sheet(isPresented: $showingPaywall) {
             PaywallView().environmentObject(store)
@@ -204,9 +244,9 @@ struct ExportView: View {
                     .foregroundStyle(BC.Color.labelPrimary)
                     .lineLimit(2)
 
-                Text(verbatim: "\(photosCount) photo\(photosCount == 1 ? "" : "s")"
-                     + (videosCount > 0 ? " · \(videosCount) video\(videosCount == 1 ? "" : "s")" : "")
-                     + (flaggedCount > 0 ? " · \(flaggedCount) flagged" : ""))
+                Text(verbatim: "\(L("report.cover.photos")): \(Formatters.count(photosCount))"
+                     + (videosCount > 0 ? " · \(L("capture.video")): \(Formatters.count(videosCount))" : "")
+                     + (flaggedCount > 0 ? " · \(L("compare.newDamage")): \(Formatters.count(flaggedCount))" : ""))
                     .font(.caption)
                     .foregroundStyle(BC.Color.labelSecondary)
 
@@ -220,16 +260,11 @@ struct ExportView: View {
         .surfaceCard(radius: BC.Radius.lg)
     }
 
-    private var presetHintKey: String {
-        switch options.preset {
-        case .airbnb: "export.hint.airbnb"
-        case .booking: "export.hint.booking"
-        case .vrbo: "export.hint.vrbo"
-        case .deposit: "export.hint.deposit"
-        }
+    private func handOff(for output: ReportBuilder.Output) -> ExportHandOff {
+        ExportHandOff(urls: [output.primary], subject: L("export.report.title") + " · " + stay.name)
     }
 
-    private func build() {
+    private func build(_ contents: ExportOptions.Contents) {
         Haptics.tap()
         // Exporting is where the free first proof meets the plans.
         guard store.plan != nil else {
@@ -237,33 +272,97 @@ struct ExportView: View {
             return
         }
         building = true
+        buildingContents = contents
         output = nil
+        var request = options
+        request.contents = contents
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(50))
             do {
-                output = try ReportBuilder.build(stay: stay, options: options)
-                if let output {
-                    Haptics.success()
-                    present(output)
-                }
+                let built = try ReportBuilder.build(stay: stay, options: request)
+                output = built
+                Haptics.success()
+                ReviewPrompt.noteSuccess()
+                // Straight to the share sheet, which also offers Save to Files, Drive, Mail and Gmail.
+                sharing = handOff(for: built)
             } catch {
                 Haptics.error()
                 errorMessage = error.localizedDescription
             }
             building = false
+            buildingContents = nil
         }
     }
 
-    /// Opens the system share sheet with the PDF and the zip, so Gmail, Mail, Files, Drive or Dropbox can take them.
-    private func present(_ output: ReportBuilder.Output) {
-        var items: [Any] = [output.pdf]
-        if let zip = output.zip { items.append(zip) }
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        controller.setValue(L("export.report.title") + " · " + stay.name, forKey: "subject")
-        guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
-              var top = scene.keyWindow?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
-        controller.popoverPresentationController?.sourceView = top.view
-        top.present(controller, animated: true)
+    /// The rating prompt is only ever raised here: after a claim packet or report was really exported
+    /// and the hand-off sheet has closed. Never on launch, and at most once per app version.
+    private func askForReviewIfDue() {
+        guard ReviewPrompt.isDue else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(900))
+            guard sharing == nil, saving == nil else { return }
+            ReviewPrompt.markAsked()
+            requestReview()
+        }
     }
+}
+
+/// What gets handed to the share sheet or the Files picker.
+struct ExportHandOff: Identifiable, Equatable {
+    let id = UUID()
+    let urls: [URL]
+    let subject: String
+}
+
+/// Decides when asking for a rating is fair: only after a real success, and once per version.
+enum ReviewPrompt {
+    private static let successKey = "reviewSuccessCount_v1"
+    private static let askedVersionKey = "reviewAskedVersion_v1"
+
+    static func noteSuccess(defaults: UserDefaults = .standard) {
+        defaults.set(defaults.integer(forKey: successKey) + 1, forKey: successKey)
+    }
+
+    static func shouldAsk(successes: Int, askedVersion: String?, currentVersion: String) -> Bool {
+        successes >= 1 && askedVersion != currentVersion
+    }
+
+    static var isDue: Bool {
+        let defaults = UserDefaults.standard
+        return shouldAsk(successes: defaults.integer(forKey: successKey),
+                     askedVersion: defaults.string(forKey: askedVersionKey),
+                     currentVersion: DeviceInfo.appVersion)
+    }
+
+    static func markAsked(defaults: UserDefaults = .standard) {
+        defaults.set(DeviceInfo.appVersion, forKey: askedVersionKey)
+    }
+}
+
+/// The system share sheet (AirDrop, Mail, Gmail, Drive, Dropbox, Save to Files).
+struct ActivitySheet: UIViewControllerRepresentable {
+    let urls: [URL]
+    let subject: String
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: urls, applicationActivities: nil)
+        controller.setValue(subject, forKey: "subject")
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// The system Files picker in export mode. It saves a copy to iCloud Drive, On My iPhone, Google Drive
+/// or any other provider installed on the phone, without the app ever signing in to anything.
+struct ExportDocumentPicker: UIViewControllerRepresentable {
+    let urls: [URL]
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let controller = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
+        controller.shouldShowFileExtensions = true
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
 }

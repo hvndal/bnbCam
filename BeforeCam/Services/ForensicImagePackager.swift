@@ -137,6 +137,8 @@ enum ForensicImagePackager {
         let previousSeal: String
         let burnInStamp: Bool
         var burnInLocation: Bool = true
+        /// True for the watermarked proof copy: always a JPEG, kept apart from the untouched original.
+        var proofCopyAsJPEG: Bool = false
     }
 
     struct PackagedResult {
@@ -217,7 +219,7 @@ enum ForensicImagePackager {
         }
 
         let metadata = buildEnrichedMetadata(base: sourceProps, input: input, proof: signedProof, finalPixelSize: outputImage.size)
-        if let encoded = encodeImage(outputImage, metadata: metadata) {
+        if let encoded = encodeImage(outputImage, metadata: metadata, preferJPEG: input.proofCopyAsJPEG) {
             return PackagedResult(data: encoded.data, fileExtension: encoded.ext, proof: signedProof)
         }
 
@@ -315,8 +317,13 @@ enum ForensicImagePackager {
             let monoFont = UIFont.monospacedSystemFont(ofSize: monoSize, weight: .medium)
 
             // Build real human-readable forensic evidence lines
+            // Property and room label, so the copy explains itself wherever it ends up.
+            let placeLabel = [input.stayName, input.roomDisplay]
+                .filter { !$0.isEmpty }
+                .joined(separator: " / ")
+                .uppercased()
             let headerLeft = "BEFORECAM SEALED · #\(proof.sequence) · \(input.phaseDisplay.uppercased())"
-                + (input.roomDisplay.isEmpty ? "" : " · \(input.roomDisplay.uppercased())")
+                + (placeLabel.isEmpty ? "" : " · \(placeLabel)")
 
             let localStamp = Formatters.hudStamp(input.capturedAt, timeZoneID: input.timeZoneID)
             let uptimeStr = String(format: "%.1fs", locale: Locale(identifier: "en_US_POSIX"), input.systemUptime)
@@ -552,13 +559,13 @@ enum ForensicImagePackager {
         return lines.joined(separator: "\n")
     }
 
-    private static func encodeImage(_ image: UIImage, metadata: [String: Any]) -> (data: Data, ext: String)? {
+    private static func encodeImage(_ image: UIImage, metadata: [String: Any], preferJPEG: Bool = false) -> (data: Data, ext: String)? {
         guard let cgImage = image.cgImage else { return nil }
-        // Prefer HEIC for crisp full-res quality and compact size; fall back to JPEG if HEIC unavailable (e.g. simulator)
-        let targets: [(CFString, String)] = [
-            (UTType.heic.identifier as CFString, "heic"),
-            (UTType.jpeg.identifier as CFString, "jpg")
-        ]
+        // The proof copy is a JPEG (opens everywhere, uploads to any claim form). Otherwise prefer HEIC
+        // and fall back to JPEG if HEIC is unavailable (e.g. simulator).
+        let heic: (CFString, String) = (UTType.heic.identifier as CFString, "heic")
+        let jpeg: (CFString, String) = (UTType.jpeg.identifier as CFString, "jpg")
+        let targets: [(CFString, String)] = preferJPEG ? [jpeg] : [heic, jpeg]
         for (uti, ext) in targets {
             let buffer = NSMutableData()
             guard let destination = CGImageDestinationCreateWithData(buffer, uti, 1, nil) else { continue }

@@ -30,7 +30,7 @@ struct ReportsView: View {
                                 .padding(.horizontal, BC.Space.xl)
 
                             NavigationLink { VerifyPhotoView() } label: {
-                                Label("Verify any photo", systemImage: "checkmark.shield")
+                                Label(L("verify.title"), systemImage: "checkmark.shield")
                             }
                             .buttonStyle(SecondaryPillButtonStyle())
                             .padding(.horizontal, BC.Space.xl)
@@ -47,8 +47,8 @@ struct ReportsView: View {
                             NavigationLink { VerifyPhotoView() } label: {
                                 Label {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(verbatim: "Verify any photo").font(.subheadline.weight(.semibold))
-                                        Text(verbatim: "Check EXIF proof & Secure Enclave signature")
+                                        Text(verbatim: L("verify.title")).font(.subheadline.weight(.semibold))
+                                        Text(verbatim: L("verify.row.sub"))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -81,7 +81,7 @@ struct ReportsView: View {
                     NavigationLink { VerifyPhotoView() } label: {
                         Image(systemName: "checkmark.shield")
                     }
-                    .accessibilityLabel(Text(verbatim: "Verify any photo"))
+                    .accessibilityLabel(Text(verbatim: L("verify.title")))
                 }
             }
             .onAppear {

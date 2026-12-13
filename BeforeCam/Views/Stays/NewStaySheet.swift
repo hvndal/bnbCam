@@ -22,6 +22,7 @@ struct NewStaySheet: View {
     @State private var scope: CaptureScope = .wholeProperty
     @State private var areaCategory: RoomCategory = .core
     @State private var name = ""
+    @State private var guestLabel = ""
     @State private var type: StayType = .rental
     @State private var role: StayRole = .guest
     @State private var checkIn = Calendar.current.startOfDay(for: .now)
@@ -56,7 +57,7 @@ struct NewStaySheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Capture Scope") {
+                Section(L("scope.title")) {
                     HStack(spacing: BC.Space.xs) {
                         ForEach(CaptureScope.allCases) { option in
                             scopeCard(option)
@@ -68,10 +69,13 @@ struct NewStaySheet: View {
 
                 Section {
                     TextField(
-                        scope == .specificArea ? "Property or space name (e.g. Room 402)" : L("stay.field.name"),
+                        scope == .specificArea ? L("stay.field.name.area") : L("stay.field.property"),
                         text: $name
                     )
                     .textInputAutocapitalization(.words)
+
+                    TextField(L("stay.field.guest"), text: $guestLabel)
+                        .textInputAutocapitalization(.words)
 
                     Picker(L("stay.field.type"), selection: $type) {
                         ForEach(StayType.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
@@ -87,13 +91,30 @@ struct NewStaySheet: View {
                     DatePicker(L("checklist.checkin"), selection: $checkIn, displayedComponents: .date)
                     DatePicker(L("checklist.checkout"), selection: $checkOut, in: checkIn..., displayedComponents: .date)
                     Toggle(isOn: $remindersEnabled) {
-                        Label("Check-in & check-out reminders", systemImage: "bell.badge")
+                        Label(L("settings.reminders"), systemImage: "bell.badge")
                     }
                     .onChange(of: remindersEnabled) { _, _ in Haptics.selection() }
                 }
 
+                if scope == .wholeProperty {
+                    Section {
+                        Button {
+                            Haptics.success()
+                            withAnimation(BC.Motion.snappySpring) {
+                                selectedRooms = Set(RoomTemplate.quickTurnover)
+                                customAreas = []
+                            }
+                        } label: {
+                            Label(L("stay.quickTurnover"), systemImage: "bolt.fill")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    } footer: {
+                        Text(verbatim: L("stay.quickTurnover.footer"))
+                    }
+                }
+
                 Section {
-                    Picker("Area category", selection: $areaCategory) {
+                    Picker(L("roomcat.picker"), selection: $areaCategory) {
                         ForEach(RoomCategory.allCases) { cat in
                             Text(verbatim: cat.title).tag(cat)
                         }
@@ -109,12 +130,12 @@ struct NewStaySheet: View {
                         wholePropertyPicker
                     }
                 } header: {
-                    Text(verbatim: scope == .specificArea ? "Choose Specific Area" : L("settings.roomTemplates"))
+                    Text(verbatim: scope == .specificArea ? L("scope.area.choose") : L("settings.roomTemplates"))
                 } footer: {
                     if scope == .specificArea {
-                        Text(verbatim: "Creates a focused stay and jumps straight into the camera for this area.")
+                        Text(verbatim: L("scope.area.footer"))
                     } else {
-                        Text(verbatim: "Switch between Core Rooms and Other Areas (keys, meters, patio, garage, or custom spaces).")
+                        Text(verbatim: L("scope.whole.footer"))
                     }
                 }
             }
@@ -123,7 +144,7 @@ struct NewStaySheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("action.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(scope == .specificArea ? "Start Camera" : L("action.create"), action: create)
+                    Button(scope == .specificArea ? L("action.startCamera") : L("action.create"), action: create)
                         .disabled(!canCreate)
                 }
             }
@@ -250,7 +271,7 @@ struct NewStaySheet: View {
             focusedTemplate = nil
         } label: {
             HStack {
-                Label("Custom Area", systemImage: focusedCustomSymbol)
+                Label(L("area.custom"), systemImage: focusedCustomSymbol)
                     .foregroundStyle(BC.Color.brand)
                 Spacer()
                 if useCustomFocusedArea {
@@ -261,7 +282,7 @@ struct NewStaySheet: View {
         }
 
         if useCustomFocusedArea {
-            TextField("Area name (e.g. Safe, Patio table, Thermostat)", text: $focusedCustomName)
+            TextField(L("area.name.placeholder"), text: $focusedCustomName)
                 .textInputAutocapitalization(.words)
             iconStrip(selection: $focusedCustomSymbol)
         }
@@ -270,7 +291,7 @@ struct NewStaySheet: View {
     private func customAreaAdderRow(onAdd: @escaping (String, String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: BC.Space.xs) {
             HStack {
-                TextField("Custom \(areaCategory == .core ? "room" : "other area") name", text: $newCustomName)
+                TextField(L("area.custom.name"), text: $newCustomName)
                     .textInputAutocapitalization(.words)
                 Button {
                     let trimmed = newCustomName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -322,7 +343,8 @@ struct NewStaySheet: View {
             return
         }
 
-        let stay = Stay(name: trimmed, type: type, role: role, scope: scope, checkIn: checkIn, checkOut: checkOut)
+        let stay = Stay(name: trimmed, type: type, role: role, scope: scope, checkIn: checkIn, checkOut: checkOut,
+                        guestLabel: guestLabel.trimmingCharacters(in: .whitespacesAndNewlines))
         modelContext.insert(stay)
 
         var order = 0

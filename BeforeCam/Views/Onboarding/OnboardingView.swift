@@ -1,41 +1,31 @@
-import AVFoundation
-import CoreLocation
 import SwiftUI
 
-/// First-launch onboarding, three screens in the royal blue and oat brand look.
-/// Each Continue turns the page with BC.Motion.page and a soft haptic; nothing snaps.
-/// The three screens:
-/// 1. Welcome / value  (royal backdrop + the painted portrait)
-/// 2. How it works     (three steps: take photos, each is sealed, send one report)
-/// 3. Quick setup      (one tap: 1–2 properties, multi-property manager, guest / tenant)
-/// 4. Permission priming (plain-English why, then the iOS prompts; mirrors screenshot 5)
+/// First-launch onboarding: three screens, no typing, under twenty seconds.
+/// 1. The problem     (ordinary photos against BeforeCam photos, side by side)
+/// 2. Ghost overlay   (a moving preview of lining up the same angle at check-out)
+/// 3. How many places (one tap; it pre-selects the matching plan on the paywall and ends onboarding)
+/// Camera and location are asked for by the camera screen itself, when the first photo is taken.
 /// Gated by @AppStorage("onboarded_v3") in BeforeCamApp; Settings › Developer can replay it.
 struct OnboardingView: View {
     var onFinish: () -> Void
 
     @EnvironmentObject private var languageManager: LanguageManager
-    @StateObject private var location = LocationProvider()
-    @AppStorage(UserRole.storageKey) private var roleRaw = ""
+    @AppStorage(Plan.suggestedKey) private var suggestedPlanRaw = ""
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = 0
     /// Direction of the last move, so Back mirrors the page turn.
     @State private var forward = true
     @State private var visible = false
-    /// How many of the three "How it works" steps have been revealed so far.
-    @State private var howStage = 0
+    @State private var ghostAligned = false
+    @State private var finishing = false
     @State private var showingLanguageSheet = false
-    @State private var cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-    @State private var locationGranted = false
-    @State private var requesting = false
 
-    private let stepCount = 5
-    private var role: UserRole? { UserRole(rawValue: roleRaw) }
+    private let stepCount = 3
 
     var body: some View {
         ZStack {
-            // Welcome sits on royal blue like the icon; the pickers and permissions are on cream.
-            BC.Color.bgPrimary.ignoresSafeArea()
+                        BC.Color.bgPrimary.ignoresSafeArea()
             StoreBackdrop()
                 .opacity(onBlue ? 1 : 0)
 
@@ -46,11 +36,9 @@ struct OnboardingView: View {
 
                 Group {
                     switch step {
-                    case 0: welcome
-                    case 1: howItWorks
-                    case 2: whyItMatters
-                    case 3: quickSetup
-                    default: permissions
+                    case 0: problem
+                    case 1: ghostPreview
+                    default: propertyCount
                     }
                 }
                 .id(step)
@@ -64,10 +52,7 @@ struct OnboardingView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .onAppear {
-            refreshPermissions()
-            reveal()
-        }
+        .onAppear { reveal() }
         .onChange(of: step) { _, _ in
             visible = false
             reveal()
@@ -76,11 +61,6 @@ struct OnboardingView: View {
                 try? await Task.sleep(for: .milliseconds(480))
                 Haptics.screenSettled()
             }
-        }
-        .onChange(of: location.authorization) { _, status in
-            let granted = status == .authorizedWhenInUse || status == .authorizedAlways
-            if granted && !locationGranted { Haptics.success() }
-            locationGranted = granted
         }
     }
 
@@ -146,11 +126,10 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - 1. Welcome / value
+    // MARK: - 1. The problem, side by side
 
-    private var welcome: some View {
+    private var problem: some View {
         VStack(spacing: BC.Space.md) {
-            // Quiet signature, like a label: the name and what it is for, nothing else.
             VStack(spacing: 4) {
                 Text(verbatim: "BeforeCam")
                     .font(BC.Typeface.display(22))
@@ -161,25 +140,28 @@ struct OnboardingView: View {
                     .foregroundStyle(BC.Color.rust)
             }
             .padding(.top, BC.Space.sm)
-            .softReveal(visible, delay: 0.10, offsetY: 8)
+            .softReveal(visible, delay: 0.05, offsetY: 8)
 
-            heroCard
-                .softReveal(visible, delay: 0.35, offsetY: 22, scale: 0.97)
+            StoreHeadline(title: L("onb.problem.title"), subtitle: L("onb.problem.subtitle"), onRoyal: false)
+                .softReveal(visible, delay: 0.15, offsetY: 12)
 
-            StoreHeadline(title: L("onb.welcome.title"), subtitle: L("onb.welcome.subtitle"), onRoyal: false)
-                .softReveal(visible, delay: 0.70, offsetY: 12)
+            contrastCard(
+                title: L("onb.problem.without"),
+                symbol: "xmark.circle.fill",
+                tint: BC.Color.danger,
+                points: [L("onb.problem.without.1"), L("onb.problem.without.2"), L("onb.problem.without.3")],
+                highlighted: false
+            )
+            .softReveal(visible, delay: 0.30, offsetY: 16)
 
-            VStack(alignment: .leading, spacing: 0) {
-                outcomeRow("checkmark.shield.fill", L("onb.welcome.point1"))
-                    .softReveal(visible, delay: 1.00, offsetY: 10)
-                hairline
-                outcomeRow("wand.and.stars.inverse", L("onb.welcome.point2"))
-                    .softReveal(visible, delay: 1.18, offsetY: 10)
-                hairline
-                outcomeRow("doc.richtext.fill", L("onb.welcome.point3"))
-                    .softReveal(visible, delay: 1.36, offsetY: 10)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            contrastCard(
+                title: L("onb.problem.with"),
+                symbol: "checkmark.seal.fill",
+                tint: BC.Color.sealed,
+                points: [L("onb.problem.with.1"), L("onb.problem.with.2"), L("onb.problem.with.3")],
+                highlighted: true
+            )
+            .softReveal(visible, delay: 0.50, offsetY: 16)
 
             Spacer(minLength: 0)
 
@@ -187,69 +169,62 @@ struct OnboardingView: View {
                 Haptics.stepAdvance()
                 go(to: 1)
             } label: {
-                Text(verbatim: L("onboarding.start"))
+                Text(verbatim: L("onboarding.continue"))
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.bottom, BC.Space.lg)
-            .softReveal(visible, delay: 1.60, offsetY: 12)
+            .softReveal(visible, delay: 0.65, offsetY: 12)
         }
         .padding(.horizontal, BC.Space.xl)
     }
 
-    private var hairline: some View {
-        Rectangle()
-            .fill(BC.Color.oatShadow.opacity(0.55))
-            .frame(height: 0.5)
-            .padding(.leading, 40)
-    }
-
-    /// The mascot, cut out of her blue background so she sits directly on the cream page
-    /// and fades into it at the bottom. No box, no border, no shadow.
-    private var heroCard: some View {
-        Image("WelcomeLady")
-            .resizable()
-            .scaledToFit()
-            .frame(maxWidth: .infinity)
-            .frame(maxHeight: 250)
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: L("onb.welcome.heroA11y")))
-    }
-
-    private func outcomeRow(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BC.Color.royal)
-                .frame(width: 28)
-            Text(verbatim: text)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(BC.Color.labelPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+    private func contrastCard(title: String, symbol: String, tint: Color, points: [String],
+                              highlighted: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.headline)
+                    .foregroundStyle(tint)
+                Text(verbatim: title)
+                    .font(BC.Typeface.display(19, weight: .semibold))
+                    .foregroundStyle(BC.Color.labelPrimary)
+            }
+            ForEach(points, id: \.self) { point in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: highlighted ? "checkmark" : "minus")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(tint)
+                        .frame(width: 16)
+                    Text(verbatim: point)
+                        .font(.subheadline)
+                        .foregroundStyle(highlighted ? BC.Color.labelPrimary : BC.Color.labelSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
-        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(highlighted ? BC.Color.oat.opacity(0.55) : BC.Color.bgSecondary,
+                    in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                .stroke(highlighted ? BC.Color.royal.opacity(0.55) : BC.Color.oat, lineWidth: 1.5)
+        )
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - 2. How it works
+    // MARK: - 2. Ghost overlay preview
 
-    private var howItWorks: some View {
+    private var ghostPreview: some View {
         VStack(spacing: BC.Space.md) {
-            StoreHeadline(title: L("onb.how.title"), subtitle: L("onb.how.subtitle"), onRoyal: false)
+            StoreHeadline(title: L("onb.ghost.title"), subtitle: L("onb.ghost.subtitle"), onRoyal: false)
                 .padding(.top, BC.Space.lg)
                 .softReveal(visible, delay: 0.05, offsetY: 12)
 
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    howStep(1, symbol: "camera.viewfinder", art: "HowCapture",
-                            title: L("onb.how.step1.title"), detail: L("onb.how.step1.body"), isLast: false)
-                    howStep(2, symbol: "checkmark.shield.fill", art: "HowSeal",
-                            title: L("onb.how.step2.title"), detail: L("onb.how.step2.body"), isLast: false) {
-                        stampFacts
-                    }
-                    howStep(3, symbol: "doc.richtext.fill", art: "HowReport",
-                            title: L("onb.how.step3.title"), detail: L("onb.how.step3.body"), isLast: true)
-                }
-                .padding(.top, 2)
-            }
+            ghostDemo
+                .softReveal(visible, delay: 0.20, offsetY: 18, scale: 0.97)
+
+            Spacer(minLength: 0)
 
             Button {
                 Haptics.stepAdvance()
@@ -259,190 +234,104 @@ struct OnboardingView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.bottom, BC.Space.lg)
-            .softReveal(visible, delay: 0.30, offsetY: 12)
+            .softReveal(visible, delay: 0.35, offsetY: 12)
         }
         .padding(.horizontal, BC.Space.xl)
-        .task { await playHowReveal() }
+        .task { await playGhostDemo() }
     }
 
-    /// Steps arrive one at a time (1, then 2, then 3), each with a light tick, like a list being checked off.
-    /// Continue stays available throughout, so nobody has to wait. Reduce Motion shows everything at once.
-    private func playHowReveal() async {
-        guard howStage < 3 else { return }
-        if reduceMotion {
-            howStage = 3
-            return
-        }
-        for stage in 1...3 {
-            try? await Task.sleep(for: .milliseconds(stage == 1 ? 450 : 950))
-            if Task.isCancelled { return }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) { howStage = stage }
-            Haptics.selection()
-        }
-    }
-
-    /// What gets stamped on a photo, in everyday words.
-    private var stampFacts: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            stampFact("clock.fill", L("onb.how.stamp.when"))
-            stampFact("mappin.and.ellipse", L("onb.how.stamp.where"))
-            stampFact("iphone", L("onb.how.stamp.device"))
-            stampFact("lock.fill", L("onb.how.stamp.seal"))
-        }
-        .padding(.top, 6)
-    }
-
-    private func stampFact(_ symbol: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: symbol)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(BC.Color.rust)
-                .frame(width: 18)
-            Text(verbatim: text)
-                .font(.footnote)
-                .foregroundStyle(BC.Color.labelPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func howStep(_ number: Int, symbol: String, art: String, title: String, detail: String,
-                         isLast: Bool) -> some View {
-        howStep(number, symbol: symbol, art: art, title: title, detail: detail, isLast: isLast) { EmptyView() }
-    }
-
-    /// One numbered step: a rust number on a rail that draws down to the next step, and a card beside it.
-    /// The card shows the step's picture when the asset exists, and falls back to an icon when it does not.
-    private func howStep<Extra: View>(_ number: Int, symbol: String, art: String, title: String, detail: String,
-                                      isLast: Bool, @ViewBuilder extra: () -> Extra) -> some View {
-        let shown = howStage >= number
-        let railDrawn = howStage > number
-        return HStack(alignment: .top, spacing: BC.Space.sm) {
-            VStack(spacing: 0) {
-                Text(verbatim: "\(number)")
-                    .font(BC.Typeface.display(17))
-                    .foregroundStyle(BC.Color.cream)
-                    .frame(width: 34, height: 34)
-                    .background(BC.Color.rust, in: Circle())
-                    .scaleEffect(shown ? 1 : 0.6)
-                Rectangle()
-                    .fill(isLast ? Color.clear : BC.Color.oatShadow.opacity(0.7))
-                    .frame(width: 2)
-                    .frame(maxHeight: .infinity)
-                    .scaleEffect(x: 1, y: railDrawn ? 1 : 0, anchor: .top)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .top, spacing: BC.Space.sm) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: title)
-                            .font(BC.Typeface.display(19, weight: .semibold))
-                            .foregroundStyle(BC.Color.labelPrimary)
-                        Text(verbatim: detail)
-                            .font(.subheadline)
-                            .foregroundStyle(BC.Color.labelSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+    /// A small stand-in for the camera: the live picture, with the Before photo floating over it
+    /// at 30% and sliding into place, the way the real viewfinder overlay works.
+    private var ghostDemo: some View {
+        VStack(spacing: BC.Space.sm) {
+            ZStack {
+                Image("IllustrationCapture")
+                    .resizable()
+                    .scaledToFill()
+                Image("IllustrationCapture")
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(0.30)
+                    .offset(x: ghostAligned ? 0 : 22, y: ghostAligned ? 0 : -14)
+                    .rotationEffect(.degrees(ghostAligned ? 0 : 2.5))
+                VStack {
+                    HStack {
+                        StatusPill(verbatim: L(Phase.checkIn.labelKey), systemImage: "square.on.square.dashed", tone: .brand)
+                        Spacer()
+                        if ghostAligned {
+                            StatusPill(verbatim: L("onb.ghost.aligned"), systemImage: "checkmark", tone: .sealed)
+                                .transition(.scale.combined(with: .opacity))
+                        }
                     }
-                    Spacer(minLength: 0)
-                    if UIImage(named: art) != nil {
-                        PaintedTile(imageName: art, size: 76)
-                    } else {
-                        IconTile(symbol: symbol, size: 44)
-                    }
+                    Spacer()
                 }
-                extra()
+                .padding(10)
             }
-            .padding(14)
-            .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
+            .frame(maxWidth: .infinity)
+            .frame(height: 260)
+            .clipShape(RoundedRectangle(cornerRadius: BC.Radius.xl, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
+                RoundedRectangle(cornerRadius: BC.Radius.xl, style: .continuous)
                     .stroke(BC.Color.oat, lineWidth: 1.5)
             )
-            .padding(.bottom, isLast ? 0 : BC.Space.sm)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .opacity(shown ? 1 : 0)
-        .offset(y: shown ? 0 : 14)
-        .accessibilityElement(children: .combine)
-    }
 
-    // MARK: - 3. Why the proof stamp matters
-
-    /// Plain-words answers to the three questions people actually have:
-    /// what is metadata, why can't it be faked, and how does it save me money.
-    private var whyItMatters: some View {
-        VStack(spacing: BC.Space.md) {
-            StoreHeadline(title: L("onb.why.title"), subtitle: L("onb.why.subtitle"), onRoyal: false)
-                .padding(.top, BC.Space.lg)
-                .softReveal(visible, delay: 0.05, offsetY: 12)
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: BC.Space.sm) {
-                    whyCard(symbol: "info.circle.fill", title: L("onb.why.what.title"), detail: L("onb.why.what.body"))
-                        .softReveal(visible, delay: 0.14, offsetY: 16)
-                    whyCard(symbol: "lock.shield.fill", title: L("onb.why.fake.title"), detail: L("onb.why.fake.body"))
-                        .softReveal(visible, delay: 0.26, offsetY: 16)
-                    whyCard(symbol: "banknote.fill", title: L("onb.why.money.title"), detail: L("onb.why.money.body"),
-                            highlighted: true)
-                        .softReveal(visible, delay: 0.38, offsetY: 16)
+            // A picture of the real control: overlay strength, 30% by default.
+            HStack(spacing: 10) {
+                Image(systemName: "square.on.square.dashed")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BC.Color.royal)
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(BC.Color.separator)
+                        Capsule().fill(BC.Color.brand).frame(width: proxy.size.width * 0.33)
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 18, height: 18)
+                            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                            .offset(x: proxy.size.width * 0.33 - 9)
+                    }
                 }
-                .padding(.top, 2)
-            }
-
-            Button {
-                Haptics.stepAdvance()
-                go(to: 3)
-            } label: {
-                Text(verbatim: L("onboarding.continue"))
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .padding(.bottom, BC.Space.lg)
-            .softReveal(visible, delay: 0.50, offsetY: 12)
-        }
-        .padding(.horizontal, BC.Space.xl)
-    }
-
-    private func whyCard(symbol: String, title: String, detail: String, highlighted: Bool = false) -> some View {
-        HStack(alignment: .top, spacing: BC.Space.sm) {
-            IconTile(symbol: symbol, size: 44)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: title)
-                    .font(BC.Typeface.display(19, weight: .semibold))
-                    .foregroundStyle(BC.Color.labelPrimary)
-                Text(verbatim: detail)
-                    .font(.subheadline)
+                .frame(height: 18)
+                Text(verbatim: 0.30.formatted(.percent.precision(.fractionLength(0)).locale(activeAppLocale)))
+                    .font(.footnote.monospacedDigit().weight(.semibold))
                     .foregroundStyle(BC.Color.labelSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            .padding(.horizontal, 4)
         }
-        .padding(14)
-        .background(highlighted ? BC.Color.oat.opacity(0.55) : BC.Color.bgSecondary,
-                    in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
-                .stroke(highlighted ? BC.Color.rust.opacity(0.55) : BC.Color.oat, lineWidth: 1.5)
-        )
-        .accessibilityElement(children: .combine)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: L("onb.ghost.subtitle")))
     }
 
-    // MARK: - 4. Quick setup (one tap)
+    private func playGhostDemo() async {
+        if reduceMotion {
+            ghostAligned = true
+            return
+        }
+        ghostAligned = false
+        try? await Task.sleep(for: .milliseconds(900))
+        if Task.isCancelled { return }
+        withAnimation(.spring(response: 0.9, dampingFraction: 0.78)) { ghostAligned = true }
+        Haptics.selection()
+    }
 
-    private var quickSetup: some View {
+    // MARK: - 3. One tap: how many places
+
+    private var propertyCount: some View {
         VStack(spacing: BC.Space.lg) {
-            StoreHeadline(title: L("onb.setup.title"), subtitle: L("onb.setup.subtitle"), onRoyal: false)
+            StoreHeadline(title: L("onb.count.title"), subtitle: L("onb.count.subtitle"), onRoyal: false)
                 .padding(.top, BC.Space.xl)
                 .softReveal(visible, delay: 0.05, offsetY: 12)
 
             VStack(spacing: BC.Space.sm) {
-                ForEach(Array(UserRole.allCases.enumerated()), id: \.element.id) { index, option in
-                    roleCard(option)
+                ForEach(Array(Plan.allCases.enumerated()), id: \.element.id) { index, plan in
+                    countCard(plan)
                         .softReveal(visible, delay: 0.12 + Double(index) * 0.06, offsetY: 14)
                 }
             }
 
             Spacer(minLength: 0)
 
-            Text(verbatim: L("onb.setup.footnote"))
+            Text(verbatim: L("onb.count.footnote"))
                 .font(.footnote)
                 .foregroundStyle(BC.Color.labelSecondary)
                 .multilineTextAlignment(.center)
@@ -451,42 +340,56 @@ struct OnboardingView: View {
         .padding(.horizontal, BC.Space.xl)
     }
 
-    private func roleCard(_ option: UserRole) -> some View {
-        let isSelected = role == option
+    private func countLabel(_ plan: Plan) -> String {
+        switch plan {
+        case .single: L("onb.count.1")
+        case .duo: L("onb.count.2")
+        case .trio: L("onb.count.3")
+        case .portfolio: L("onb.count.4")
+        }
+    }
+
+    private func countArt(_ plan: Plan) -> String {
+        switch plan {
+        case .single: "PlanSingle"
+        case .duo: "PlanDuo"
+        case .trio: "PlanTrio"
+        case .portfolio: "PlanPortfolio"
+        }
+    }
+
+    private func countCard(_ plan: Plan) -> some View {
+        let isSelected = suggestedPlanRaw == plan.rawValue
         return Button {
+            guard !finishing else { return }
+            finishing = true
             Haptics.selection()
-            roleRaw = option.rawValue
-            // One tap is the whole step: show the tick, then move on.
+            // The answer only pre-selects the matching plan later; it limits nothing.
+            suggestedPlanRaw = plan.rawValue
+            // One tap is the whole step: show the tick, then go.
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(380))
                 Haptics.stepAdvance()
-                go(to: 4)
+                onFinish()
             }
         } label: {
             HStack(spacing: BC.Space.sm) {
-                PaintedTile(imageName: option.artName, size: 84, anchorTop: true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: option.title)
-                        .font(BC.Typeface.display(19, weight: .semibold))
-                        .foregroundStyle(BC.Color.labelPrimary)
-                    Text(verbatim: option.detail)
-                        .font(.footnote)
-                        .foregroundStyle(BC.Color.labelSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                PaintedTile(imageName: countArt(plan), size: 64, anchorTop: true)
+                Text(verbatim: countLabel(plan))
+                    .font(BC.Typeface.display(21, weight: .semibold))
+                    .foregroundStyle(BC.Color.labelPrimary)
                 Spacer(minLength: 0)
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "chevron.forward")
+                    .font(isSelected ? .title3 : .subheadline.weight(.semibold))
                     .foregroundStyle(isSelected ? BC.Color.brand : BC.Color.labelTertiary)
             }
             .padding(10)
-            .padding(.trailing, 4)
+            .padding(.trailing, 6)
             .background(BC.Color.bgSecondary, in: RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: BC.Radius.lg, style: .continuous)
                     .stroke(isSelected ? BC.Color.brand : BC.Color.oat, lineWidth: isSelected ? 2 : 1.5)
             )
-            .shadow(color: isSelected ? BC.Color.royal.opacity(0.18) : .clear, radius: 12, y: 5)
             .scaleEffect(isSelected ? 1.02 : 1)
             .animation(BC.Motion.snappySpring, value: isSelected)
         }
@@ -494,146 +397,10 @@ struct OnboardingView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - 4. Permission priming (mirrors App Store screenshot 5)
-
-    private var permissions: some View {
-        VStack(spacing: BC.Space.lg) {
-            Spacer(minLength: BC.Space.sm)
-
-            Image(systemName: "lock.fill")
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 64, height: 64)
-                .background(BC.Color.brandGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: BC.Color.brand.opacity(0.3), radius: 12, y: 6)
-                .softReveal(visible, delay: 0.04, offsetY: 10, scale: 0.9)
-
-            VStack(spacing: BC.Space.xs) {
-                Text(verbatim: L("onb.perm.title"))
-                    .font(BC.Typeface.display(29))
-                    .tracking(-0.3)
-                    .foregroundStyle(BC.Color.labelPrimary)
-                Text(verbatim: L("onb.perm.body"))
-                    .font(.callout)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .multilineTextAlignment(.center)
-            .softReveal(visible, delay: 0.10, offsetY: 12)
-
-            VStack(spacing: BC.Space.sm) {
-                permissionRow(
-                    symbol: "camera",
-                    title: L("permission.camera.title"),
-                    tag: L("permission.required"),
-                    detail: L("onb.perm.camera"),
-                    granted: cameraGranted
-                )
-                permissionRow(
-                    symbol: "location",
-                    title: L("meta.location"),
-                    tag: L("permission.recommended"),
-                    detail: L("onb.perm.location"),
-                    granted: locationGranted
-                )
-            }
-            .softReveal(visible, delay: 0.18, offsetY: 14)
-
-            Text(verbatim: L("onb.perm.private"))
-                .font(.footnote)
-                .foregroundStyle(BC.Color.labelTertiary)
-                .multilineTextAlignment(.center)
-                .softReveal(visible, delay: 0.24, offsetY: 10)
-
-            Spacer(minLength: 0)
-
-            VStack(spacing: BC.Space.xs) {
-                Button(action: allowAndContinue) {
-                    HStack(spacing: 8) {
-                        if requesting { ProgressView().tint(.white) }
-                        Text(verbatim: (cameraGranted && locationGranted) ? L("onboarding.continue") : L("onb.perm.allow"))
-                    }
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(requesting)
-
-                Button {
-                    Haptics.selection()
-                    onFinish()
-                } label: {
-                    Text(verbatim: L("onb.perm.later"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BC.Color.labelSecondary)
-                        .padding(.vertical, 6)
-                }
-            }
-            .padding(.bottom, BC.Space.md)
-            .softReveal(visible, delay: 0.30, offsetY: 12)
-        }
-        .padding(.horizontal, BC.Space.xl)
-    }
-
-    private func permissionRow(symbol: String, title: String, tag: String, detail: String, granted: Bool) -> some View {
-        HStack(alignment: .top, spacing: BC.Space.sm) {
-            IconTile(symbol: granted ? "checkmark" : symbol)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(verbatim: title)
-                        .font(.headline)
-                        .foregroundStyle(BC.Color.labelPrimary)
-                    StatusPill(verbatim: granted ? L("onb.perm.allowed") : tag, tone: granted ? .sealed : .brand)
-                }
-                Text(verbatim: detail)
-                    .font(.footnote)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .surfaceCard()
-        .animation(BC.Motion.gentleSpring, value: granted)
-    }
-
-    // MARK: - Actions
-
-    /// Explains first, then asks: camera prompt, then location prompt, then straight on to the first photo.
-    private func allowAndContinue() {
-        Haptics.tap()
-        if cameraGranted && locationGranted {
-            onFinish()
-            return
-        }
-        requesting = true
-        Task { @MainActor in
-            defer { requesting = false }
-            if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
-                cameraGranted = await AVCaptureDevice.requestAccess(for: .video)
-                if cameraGranted { Haptics.success() }
-            }
-            if location.authorization == .notDetermined {
-                location.requestPermission()
-                // Wait (briefly) for the answer so the tick shows before moving on.
-                for _ in 0..<40 where location.authorization == .notDetermined {
-                    try? await Task.sleep(for: .milliseconds(250))
-                }
-            }
-            refreshPermissions()
-            try? await Task.sleep(for: .milliseconds(350))
-            onFinish()
-        }
-    }
-
     private func reveal() {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(40))
             visible = true
         }
-    }
-
-    private func refreshPermissions() {
-        cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-        let status = location.authorization
-        locationGranted = status == .authorizedWhenInUse || status == .authorizedAlways
     }
 }

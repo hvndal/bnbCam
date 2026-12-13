@@ -38,6 +38,25 @@ func progressText(captured: Int, total: Int) -> String {
 }
 
 enum Formatters {
+    /// "9 days" / "1 day" in the app language, with the system's own plural rules.
+    static func days(_ count: Int) -> String {
+        let formatter = DateComponentsFormatter()
+        var calendar = Calendar.current
+        calendar.locale = activeAppLocale
+        formatter.calendar = calendar
+        formatter.allowedUnits = [.day]
+        formatter.unitsStyle = .full
+        return formatter.string(from: DateComponents(day: count)) ?? "\(count)"
+    }
+
+    /// Whole number in the app language's digits and grouping.
+    static func count(_ value: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = activeAppLocale
+        formatter.numberStyle = .decimal
+        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+
     static var dateTime: DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = activeAppLocale

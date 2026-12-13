@@ -47,4 +47,12 @@ final class EvidenceStore {
     func delete(fileName: String) {
         try? FileManager.default.removeItem(at: url(for: fileName))
     }
+
+    /// Removes every file that belongs to a capture: the proof copy and, when present, the untouched original.
+    func deleteFiles(of capture: Capture) {
+        delete(fileName: capture.fileName)
+        if let original = capture.originalFileName {
+            delete(fileName: original)
+        }
+    }
 }

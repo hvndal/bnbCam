@@ -62,7 +62,7 @@ struct EvidenceDetailView: View {
                                 } else {
                                     Image(systemName: exportLocked ? "lock.fill" : (savedToPhotos ? "checkmark.circle.fill" : "square.and.arrow.down"))
                                 }
-                                Text(verbatim: savedToPhotos ? "Saved to Photos ✓" : "Save to Photos")
+                                Text(verbatim: savedToPhotos ? L("evidence.savedToPhotos") : L("evidence.saveToPhotos"))
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(savedToPhotos ? .white : BC.Color.labelPrimary)
@@ -82,7 +82,7 @@ struct EvidenceDetailView: View {
                             }
                             .buttonStyle(.plain)
                         } else {
-                            ShareLink(item: capture.fileURL) {
+                            ShareLink(item: capture.originalURL ?? capture.fileURL) {
                                 shareLabel(locked: false)
                             }
                             .buttonStyle(.plain)
@@ -141,10 +141,8 @@ struct EvidenceDetailView: View {
                                 .font(.caption)
                                 .foregroundStyle(inspection.signatureValid ? BC.Color.sealed : BC.Color.danger)
                             Text(verbatim: inspection.signatureValid
-                                 ? (proof.hardwareBackedKey
-                                    ? "Secure Enclave ECDSA P-256 · EXIF + IPTC + GPS Verified"
-                                    : "Device ECDSA P-256 · EXIF + IPTC + GPS Verified")
-                                 : "Embedded Signature Invalid")
+                                 ? (proof.hardwareBackedKey ? L("evidence.signature.enclave") : L("evidence.signature.device"))
+                                 : L("evidence.signature.invalid"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(BC.Color.labelSecondary)
                         }
@@ -160,13 +158,23 @@ struct EvidenceDetailView: View {
 
             Section(L("evidence.details")) {
                 detailRow(L("meta.captured"), symbol: "clock", value: Formatters.stamp(capture.capturedAt, timeZoneID: capture.timeZoneID))
-                detailRow("Uptime", symbol: "timelapse", value: String(format: "%.3f s", locale: Locale(identifier: "en_US_POSIX"), capture.systemUptime))
+                detailRow(L("evidence.source"), symbol: capture.capturedLive ? "camera.fill" : "square.and.arrow.down",
+                          value: ReportBuilder.sourceLabel(capture))
+                detailRow(L("evidence.timeCheck"),
+                          symbol: capture.clockRollbackDetected ? "exclamationmark.triangle" : (capture.timeIsNetworkVerified ? "checkmark.icloud" : "icloud.slash"),
+                          value: ReportBuilder.timeLabel(capture)
+                            + (capture.clockOffsetSeconds.map { String(format: " (%+.1f s)", locale: Locale(identifier: "en_US_POSIX"), $0) } ?? ""))
+                detailRow("UTC", symbol: "globe", value: Sealer.iso8601.string(from: capture.capturedAt) + " · " + capture.timeZoneID)
+                detailRow(L("evidence.uptime"), symbol: "timelapse", value: String(format: "%.3f s", locale: Locale(identifier: "en_US_POSIX"), capture.systemUptime))
+                if let shot = capture.sessionShot {
+                    detailRow(L("report.walkthrough"), symbol: "list.number", value: "#\(shot)")
+                }
                 if let room = capture.room {
                     detailRow(L("evidence.room"), symbol: room.symbol, value: room.displayName)
                 }
                 detailRow(L("evidence.phase"), symbol: "tag", value: L(capture.phase.labelKey))
-                if let addr = inspection?.proof?.address, !addr.isEmpty {
-                    detailRow("Address", symbol: "mappin.and.ellipse", value: addr)
+                if let addr = capture.placeLabel ?? inspection?.proof?.address, !addr.isEmpty {
+                    detailRow(L("evidence.address"), symbol: "mappin.and.ellipse", value: addr)
                 }
                 if let lat = capture.latitude, let lon = capture.longitude {
                     detailRow(
@@ -179,10 +187,15 @@ struct EvidenceDetailView: View {
                     detailRow(L("meta.location"), symbol: "location.slash", value: L("evidence.noLocation"), secondary: true)
                 }
                 if let alt = capture.altitude {
-                    detailRow("Altitude", symbol: "mountain.2", value: String(format: "%.1f m", locale: Locale(identifier: "en_US_POSIX"), alt))
+                    detailRow(L("report.altitude"), symbol: "mountain.2", value: String(format: "%.1f m", locale: Locale(identifier: "en_US_POSIX"), alt))
                 }
                 if let heading = capture.heading {
                     detailRow(L("meta.heading"), symbol: "safari", value: Formatters.heading(heading))
+                }
+                if let pitch = capture.pitchDegrees, let roll = capture.rollDegrees {
+                    detailRow(L("evidence.tilt"), symbol: "gyroscope",
+                              value: String(format: "%@ %.0f° · %@ %.0f°", locale: Locale(identifier: "en_US_POSIX"),
+                                            L("report.pitch"), pitch, L("report.roll"), roll))
                 }
                 detailRow(
                     L("meta.device"),
@@ -190,17 +203,17 @@ struct EvidenceDetailView: View {
                     value: "\(inspection?.proof?.deviceMarketingName ?? capture.deviceModel) (\(capture.deviceModel)) · \(capture.systemVersion)"
                 )
                 if let optics = inspection?.optics, !optics.conciseLine.isEmpty {
-                    detailRow("Camera Optics", symbol: "camera.aperture", value: optics.conciseLine)
+                    detailRow(L("evidence.optics"), symbol: "camera.aperture", value: optics.conciseLine)
                 }
                 if let lens = inspection?.optics.lensModel, !lens.isEmpty {
-                    detailRow("Lens", symbol: "camera.filters", value: lens)
+                    detailRow(L("evidence.lens"), symbol: "camera.filters", value: lens)
                 }
                 if !capture.imported {
                     detailRow(L("evidence.sequence"), symbol: "number", value: "#\(capture.sequence)")
                 }
-                if let rawHash = inspection?.proof?.rawSensorSHA256 {
+                if let rawHash = capture.originalHash ?? inspection?.proof?.rawSensorSHA256 {
                     VStack(alignment: .leading, spacing: 4) {
-                        Label("Raw Sensor SHA-256", systemImage: "cpu")
+                        Label(L("evidence.originalHash"), systemImage: "cpu")
                             .font(.subheadline)
                         Text(verbatim: rawHash)
                             .font(.caption.monospaced())
@@ -260,7 +273,7 @@ struct EvidenceDetailView: View {
                         Image(systemName: "square.and.arrow.up")
                     }
                 } else {
-                    ShareLink(item: capture.fileURL) {
+                    ShareLink(item: capture.originalURL ?? capture.fileURL) {
                         Image(systemName: "square.and.arrow.up")
                     }
                 }
@@ -311,7 +324,7 @@ struct EvidenceDetailView: View {
     private func shareLabel(locked: Bool) -> some View {
         HStack(spacing: 6) {
             Image(systemName: locked ? "lock.fill" : "square.and.arrow.up")
-            Text(verbatim: "Share Original")
+            Text(verbatim: L("evidence.shareOriginal"))
         }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.white)
@@ -395,7 +408,7 @@ struct EvidenceDetailView: View {
 
     private func delete() {
         guard capture.imported else { return }
-        EvidenceStore.shared.delete(fileName: capture.fileName)
+        EvidenceStore.shared.deleteFiles(of: capture)
         modelContext.delete(capture)
         try? modelContext.save()
         dismiss()
