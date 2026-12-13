@@ -1,0 +1,31 @@
+workflows:
+  build-check:
+    name: BeforeCam Build Check
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Generate Xcode project
+        script: bash tools/ci/generate-project.sh
+      - name: Build and run unit tests
+        script: bash tools/ci/build-check.sh
+    artifacts:
+      - build/logs/*
+      - build/out/*
+
+  testflight:
+    name: BeforeCam TestFlight Upload
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - apple_credentials
+      xcode: latest
+    scripts:
+      - name: Generate Xcode project
+        script: bash tools/ci/generate-project.sh
+      - name: Archive, sign and upload to TestFlight
+        script: bash tools/ci/testflight.sh
+    artifacts:
+      - build/logs/*
