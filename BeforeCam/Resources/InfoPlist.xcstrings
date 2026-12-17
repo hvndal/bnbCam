@@ -1269,10 +1269,6 @@
           }
         }
       }
-    },
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "shouldTranslate": false
     }
   }
 }
