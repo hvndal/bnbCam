@@ -24,7 +24,7 @@ enum BC {
         static let dangerSoft = dynamic(light: 0xE5322D, lightAlpha: 0.12, dark: 0xFF5F57, darkAlpha: 0.20)
         static let separator = dynamic(light: 0x3C4150, lightAlpha: 0.14, dark: 0xFFFFFF, darkAlpha: 0.12)
 
-        // Brand palette (December 2026): royal blue and oat, flat colour, no gradients.
+        // Brand palette (December 2026): royal blue and oat. Brand gradients run royalLift to royal to royalDeep.
         /// The royal blue behind her in the app icon. Same in light and dark.
         static let royal = SwiftUI.Color(uiColor: UIColor(hex: 0x1B2C85))
         static let ink = SwiftUI.Color(uiColor: UIColor(hex: 0x101A4D))
@@ -33,17 +33,26 @@ enum BC {
         static let oatShadow = SwiftUI.Color(uiColor: UIColor(hex: 0xCDB98F))
         static let rust = dynamic(light: 0xB5562B, dark: 0xE08A5E)
 
-        /// Kept as a LinearGradient so existing call sites compile, but it is now one flat royal blue.
+        // Gradient stops and glows (December 2026 overhaul). Light and dark values differ.
+        static let royalLift = dynamic(light: 0x2E45B8, dark: 0x4A62D8)
+        static let royalDeep = dynamic(light: 0x0B1238, dark: 0x05081A)
+        static let ember = dynamic(light: 0xD9703A, dark: 0xF29A62)
+        static let sealGlow = dynamic(light: 0x34D98A, dark: 0x6FF0B0)
+        static let oatLight = dynamic(light: 0xFFF8E8, dark: 0x2A3166)
+
+        /// Brand fill for buttons and badges: royalLift at the top, royal in the middle, royalDeep at the bottom.
+        /// Still a LinearGradient so existing call sites compile unchanged.
         static var brandGradient: LinearGradient {
-            LinearGradient(colors: [royal, royal], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [royalLift, royal, royalDeep], startPoint: .top, endPoint: .bottom)
         }
 
-        /// Full-screen brand backdrop: flat royal blue, the colour behind her in the icon.
+        /// Full-screen brand backdrop: the same royalLift, royal, royalDeep run as brandGradient, so product
+        /// pages carry the depth of the app icon. Still a LinearGradient.
         static var storeGradient: LinearGradient {
-            LinearGradient(colors: [royal, royal], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [royalLift, royal, royalDeep], startPoint: .top, endPoint: .bottom)
         }
 
-        /// Same royal blue, used by the system launch screen so there is no flash.
+        /// The middle stop of the brand gradients, and the same value as the LaunchBackground colour asset.
         static let storeMid = royal
 
         private static func dynamic(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) -> SwiftUI.Color {
@@ -376,7 +385,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
 // MARK: - Product page language (App Store screenshots brought inside the app)
 
-/// Full-bleed flat royal blue backdrop, the colour behind her in the app icon.
+/// Full-bleed brand gradient backdrop: royalLift at the top, royalDeep at the bottom.
 struct StoreBackdrop: View {
     var body: some View {
         BC.Color.storeGradient.ignoresSafeArea()
@@ -398,9 +407,10 @@ struct StoreHeadline: View {
                 .tracking(-0.3)
                 .foregroundStyle(onRoyal ? BC.Color.cream : BC.Color.brand)
             if let subtitle {
+                // Full cream on the royal backdrop: at 0.82 the subtitle fell to 3.7:1 on the royalLift stop in dark mode.
                 Text(verbatim: subtitle)
                     .font(.callout)
-                    .foregroundStyle(onRoyal ? BC.Color.cream.opacity(0.82) : BC.Color.labelSecondary)
+                    .foregroundStyle(onRoyal ? BC.Color.cream : BC.Color.labelSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
