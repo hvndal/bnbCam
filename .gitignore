@@ -15,3 +15,6 @@ xcuserdata/
 # Expo CLI (only used to start the workflows in .eas/workflows)
 node_modules/
 .expo/
+
+# Generated preview videos (do not commit binaries)
+marketing/video/

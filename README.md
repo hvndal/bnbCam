@@ -18,7 +18,7 @@ Local-only: no account, no login, no server, no analytics, no paid services. The
 | App icon | Painted woman in side profile with a phone, flat royal blue, oat label at the bottom. `marketing/app-icon-1024.png` |
 | Colours | Royal `#1B2C85`, ink `#101A4D`, oat `#E9DFC9`, cream `#F8F2E4`, oat shadow `#CDB98F`, rust `#B5562B` |
 | Headline font | Bogart Bold in graphics (Adobe Fonts). In the app, the system serif, because Bogart cannot be shipped inside an app |
-| Pictures | Painted gouache scenes. No flat vector drawings of the woman, no gradients, no glass |
+| Pictures | Painted gouache scenes. No flat vector drawings of the woman, no glass. Stills stay flat; the app and videos use the royal gradient hero (see `marketing/README.md`) |
 | In code | `BeforeCam/Design/Theme.swift` (`BC.Color`, `BC.Typeface`, `BC.Motion`) |
 
 **What is done and what is left**
@@ -28,6 +28,7 @@ Local-only: no account, no login, no server, no analytics, no paid services. The
 | App code | Written. Last real build compiled; newer screens are checked by reading only | Run the build check, fix what it reports |
 | Store text, 50 locales | Done, passes `tools/aso/check_metadata.py` | Nobody |
 | Icon, banner, headers, logo lockups | Done in the new brand | Nobody |
+| Launch-language headers (en, de, ja, fr, es) and 9:16 preview videos | Built (`marketing/localized/`; videos made with `node tools/make_preview_video.js`, not committed). Copy needs a native-speaker review before publishing | Owner: arrange the review |
 | Painted product page art, 50 locales | Done | Nobody |
 | **App Store screenshots** | Done in the new brand for 50 locales (designed screens in the phones). Optional: swap in real captures with `tools/make_store_screenshots.py` | Nobody, unless you want real captures |
 | A Mac to build on | Expo project exists (`@hermanify/beforecam`) but its free minutes are used up until 1 January 2027 | Owner: add an Expo plan or wait |

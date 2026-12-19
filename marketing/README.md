@@ -17,10 +17,28 @@ Everything visual for the App Store page and for promotion. All of it is in the 
 | `product-page-art/localized/<locale>/` | The four captioned scenes for each of the 50 store locales | 1080 x 1350 | `python3 tools/make_localized_art.py` |
 | `product-page-art/captions.en.json`, `captions.i18n.json` | Caption text, English and 45 languages | | Edit by hand, then rebuild |
 
+| `i18n/copy.json` | Launch-language copy for the headers and videos (en-US, de-DE, ja, fr-FR, es-ES). Plain language, no technical terms. **Needs a native-speaker review before publishing** | | Edit by hand, then rebuild |
+| `localized/<locale>/` | Header 1920 x 1080, banner 1500 x 500 and social card 2400 x 1260 for each launch language. Same layout and art as the English ones, plus who it is for (guests, hosts, B&Bs, inns), three plain-language benefits and "free first proof" | | `node tools/make_localized_headers.js` |
+| `video/<locale>/` | Cinematic 9:16 preview video (1080 x 1920, 34.5 s, silent, captions burned in) for each launch language. **Not committed** (git-ignored, no video binaries in the repo); build it locally | | `node tools/make_preview_video.js` |
+
 Related, outside this folder:
 
 - App Store text for 50 locales: `fastlane/metadata/<locale>/`.
 - App Store screenshots: `fastlane/screenshots/` and `tools/make_store_screenshots.py`. Layout preview: `docs/store-screenshots-preview.jpg`.
 - The icon as the app uses it (light, dark, tinted): `BeforeCam/Resources/Assets.xcassets/AppIcon.appiconset`.
 
-Brand rules: royal `#1B2C85`, ink `#101A4D`, oat `#E9DFC9`, cream `#F8F2E4`, oat shadow `#CDB98F`, rust `#B5562B`. Headlines in Bogart Bold. Flat colour, painted pictures, no gradients, no glass, no vector drawings of the woman.
+## Launch languages and videos
+
+Five languages first, chosen for rental relevance and App Store spend (a reasoned choice, not measured revenue): English, German, Japanese, French, Spanish. The other 45 locales come later with the same scripts: add an entry to `i18n/copy.json`.
+
+**What the video says, in plain words.** Story, not jargon: a guest checks out, the host finds a damaged table, the repair quote is 1,800, the guest says it was already like that. Without proof it is one word against another. Dated photos from check-in show how it looked before. Each photo is saved with its date, time and place, and if anyone changes it later, it shows. Then compare check-in with check-out, export a PDF for the claim, and the first proof is free.
+
+**Rules for these assets.**
+- The repair-cost story is a fictional example and is labelled that way on screen. No real case, statistic, savings figure or promise of an outcome is claimed anywhere. Do not add one without a source.
+- No "metadata", "hash" or "chain" on screen. The sealing is explained as "locked with date, time and place; changes show".
+- Audience is guests, hosts, bed and breakfasts and inns. Keep that line in headers and the end card.
+- Motion follows the app: the slow-reveal curve (0.22, 1, 0.36, 1), the gentle spring for entrances, the drifting royal hero glow, the seal ring and check from the capture moment, light grain. It is a designed explainer, not a recording of the app.
+- Translations were written for these assets, apart from the scene captions, which are the approved product-page strings. Get a native review first.
+- Fonts: Bogart (Adobe Fonts kit, network needed) and Noto Sans/Serif JP for Japanese (`FONT_DIR`, default `./fonts`).
+
+Brand rules for stills: royal `#1B2C85`, ink `#101A4D`, oat `#E9DFC9`, cream `#F8F2E4`, oat shadow `#CDB98F`, rust `#B5562B`. Headlines in Bogart Bold. Flat colour and painted pictures for stills, no glass, no vector drawings of the woman. The app itself and the videos use the royal gradient hero and grain from `BeforeCam/Design/Backdrop.swift`.
