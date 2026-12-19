@@ -85,4 +85,4 @@ Fixed in the follow-up pass: paywall hero is 300 pt and opaque to 216 pt (title 
 ## Next steps
 1. On macOS: `xcodegen generate`, then build and run the unit tests. Fix what the compiler reports first.
 2. Look at the Stays list, paywall, capture seal and splash on a device, in light and dark, with Reduce Transparency and Reduce Motion on.
-3. Re-generate the overhaul prompt against this baseline, then start the next slice: paywall triggers, onboarding 7 to 4 steps, the tab bar, widgets, Protected Nights.
+3. Re-generate the overhaul prompt against this baseline, then start the next slice: paywall triggers, the tab bar, widgets, Protected Nights. Onboarding is already 3 steps in code (`stepCount = 3`), so the earlier "7 to 4 steps" item is moot.

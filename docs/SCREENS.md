@@ -12,7 +12,7 @@ These are the **approved design screens** exported from the Figma file (`UMXOue1
 
 | Screen | Design shown here | What the code does (`BeforeCam/Views`) |
 |---|---|---|
-| Onboarding | 2 pages (welcome, privacy and permissions) | 7 pages: welcome, add a stay, three "how sealing works" steps, privacy and permissions, then the paywall (`Onboarding/OnboardingView.swift`) |
+| Onboarding | 2 pages (welcome, privacy and permissions) | 3 steps (`stepCount = 3` in `Onboarding/OnboardingView.swift`); the paywall comes after the first free sealed photo |
 | Paywall | Old sketch with placeholder prices (yearly $24.99, lifetime $49.99) | Four plans by number of properties (1, 2, 3, unlimited), each sold monthly, yearly or lifetime, lifetime selected by default (`Paywall/PaywallView.swift`, `Models/Plan.swift`). Prices are in `docs/UPLOAD-GUIDE.md` |
 | Reports tab | No design frame | Implemented in `Reports/` |
 
