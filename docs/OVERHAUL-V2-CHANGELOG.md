@@ -27,7 +27,7 @@ Branch `claude/blissful-gauss-wzetmr`, based on `9e49faf`.
 - Added pages `v2 / Foundations` and `v2 / Screens`.
 - Extended the Color and Dimension variable collections (no variables removed). Added a Motion collection (18 variables).
 - Added styles: `BC/Gradient/hero`, `canvasLight`, `canvasDark`, `cta`, `glassStroke`, `seal`, and `BC/Elevation/e1` to `e4`.
-- Added one validation frame: `01 Stays / Light / iPhone 17 Pro`.
+- Added one token-validation frame, `01 Stays / Light / iPhone 17 Pro`. Its content is placeholder booking-app UI ("Reserve stay", Explore/Trips/Profile tabs), not BeforeCam's Stays screen. It shows the colour and glass tokens only. No faithful render of the slice 1 look exists yet.
 - Saved a baseline version, "Before v2 foundations", for rollback.
 
 ## Verified
