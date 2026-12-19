@@ -287,6 +287,9 @@ struct SettingsView: View {
                         .padding(.bottom, 84)
                 }
             }
+            // Hide the form's own grey so the shared brand canvas shows; grouped rows keep their opaque fill.
+            .scrollContentBackground(.hidden)
+            .brandCanvas()
             .navigationTitle(L("tab.settings"))
             .task {
                 #if DEBUG

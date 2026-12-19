@@ -57,7 +57,7 @@ Prompt: `tools/redesign/BEFORECAM_UPGRADE_PROMPT.md`, built by `tools/redesign/b
 - `PressableCardStyle` on stay cards, the latest-seal banner, Timeline photo tiles and paywall plan rows (they were `.plain`, with no press state).
 - `cardScrollFade` on stay cards (fade and scale at the edges; off under Reduce Motion).
 - Canvas glow drifts (13 s and 17 s cycles, 15 fps `TimelineView`; fixed under Reduce Motion).
-- `.brandCanvas()` on Timeline, Reports, the "How sealing works" explainer and onboarding, so all tabs share one environment. The main Settings `Form` is untouched.
+- `.brandCanvas()` on Timeline, Reports, the "How sealing works" explainer and onboarding, so all tabs share one environment. The main Settings `Form` hides its grey (`scrollContentBackground(.hidden)`) and uses the canvas too; grouped rows stay opaque.
 - Splash uses the hero mesh with grain, no fade-in.
 - `Haptics.selection()` on tab change; paywall plan choice uses `.sensoryFeedback(.selection)`.
 - Camera button: `FabPressStyle` (sink to 0.92, `pressDown`) and a breathing `FabHalo` that stops once the free proof is used.

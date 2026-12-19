@@ -152,7 +152,7 @@ Small, syntax-safe, individually revertable. All in `BeforeCam/`.
 | 3 | Canvas glow drift; `BrandCanvas` modifier; `BCBackdrop(animatesIn:)` | `Design/Backdrop.swift` | Low |
 | 4 | Stay cards and seal banner: press style, scroll fade, symbol bounce; canvas via `.brandCanvas()` | `Views/Stays/StaysListView.swift` | Low |
 | 5 | Timeline and Reports backgrounds; photo tile press style | `Views/Timeline`, `Views/Reports` | Low |
-| 6 | "How sealing works" explainer canvas (a ScrollView). The main Settings `Form` is deliberately untouched | `Views/Settings/SettingsView.swift` | Low |
+| 6 | "How sealing works" explainer canvas (a ScrollView). The main Settings `Form` also hides its grey and takes the canvas | `Views/Settings/SettingsView.swift` | Low |
 | 7 | Tab haptic, FAB style and halo | `App/BeforeCamApp.swift` | Low |
 | 8 | Splash hero backdrop | `Views/Launch/SplashRevealView.swift` | Low |
 | 9 | Onboarding canvas | `Views/Onboarding/OnboardingView.swift` | Low |
@@ -173,8 +173,8 @@ and initialiser exists. State plainly that none of it is compiled or rendered.
 6. Scroll is 60 fps on the oldest supported device (profile the 15 fps timeline with Instruments).
 
 **Known risks, each unverified.**
-- The main Settings screen is a `Form` and was left alone: it would need `scrollContentBackground(.hidden)`
-  and a check of every grouped row. That is the next slice, not this one.
+- The main Settings screen is a `Form` using `scrollContentBackground(.hidden)`; check on device that grouped rows
+  stay opaque and legible in dark mode.
 - `scrollTransition` inside a `ScrollView` with `LazyVStack` is fine; inside `VStack` it still
   works but evaluates all rows.
 - `symbolEffect(.bounce, value:)` fires when `value` changes. It is bound to `revealed`, so it plays
@@ -245,7 +245,7 @@ For each screen: what exists, what changes, what must not change.
 - Must not: export and share flows.
 
 ### 9.6 Settings and "How sealing works"
-- Changes: the explainer ScrollView gets `.brandCanvas()`. The main `Form` is untouched this pass.
+- Changes: the explainer ScrollView and the main `Form` (with `scrollContentBackground(.hidden)`) get `.brandCanvas()`.
 
 ### 9.7 Capture
 - Changes: none. The seal moment shipped in pass 1 is final.
