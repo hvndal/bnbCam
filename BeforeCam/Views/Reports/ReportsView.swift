@@ -40,7 +40,7 @@ struct ReportsView: View {
                         .padding(.bottom, 120)
                         .softReveal(revealed, delay: 0.06)
                     }
-                    .background(BC.Color.bgPrimary)
+                    .brandCanvas()
                 } else {
                     List {
                         Section {

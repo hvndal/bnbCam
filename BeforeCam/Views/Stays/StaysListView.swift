@@ -97,18 +97,8 @@ struct StaysListView: View {
                 .padding(.top, BC.Space.xs)
                 .padding(.bottom, 124)
             }
-            // The list's own background becomes the base of this stack, with the brand canvas and grain
-            // above it and behind the rows. With Reduce Transparency, BCBackdrop falls back to bgPrimary and
-            // the grain is left out, so the screen looks as it did before.
-            .background {
-                ZStack {
-                    BC.Color.bgPrimary
-                    BCBackdrop(kind: .canvas)
-                    if !reduceTransparency {
-                        GrainOverlay()
-                    }
-                }
-            }
+            // Brand canvas: gradient with a slow glow, and grain. Plain bgPrimary under Reduce Transparency.
+            .brandCanvas()
             .navigationTitle(L("tab.stays"))
             .searchable(text: $searchText, prompt: Text(verbatim: L("stays.search")))
             .toolbar {
@@ -215,7 +205,8 @@ struct StaysListView: View {
                         }
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableCardStyle())
+                .cardScrollFade()
                 // Press and hold a card for the same Remove as the ··· menu, so it is hard to miss.
                 .contextMenu {
                     Button(role: .destructive) {
@@ -239,6 +230,7 @@ struct StaysListView: View {
                     Image(systemName: "checkmark.shield.fill")
                         .font(.title2)
                         .foregroundStyle(BC.Color.sealed)
+                        .symbolEffect(.bounce, value: revealed)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "\(L("seal.sealed")) · \(L("checklist.checkin")) · \(Formatters.dateTime.string(from: last.capturedAt))")
                             .font(.subheadline.weight(.semibold))
@@ -259,7 +251,7 @@ struct StaysListView: View {
                         .stroke(BC.Color.sealed.opacity(0.28), lineWidth: 1)
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableCardStyle())
         )
     }
 }

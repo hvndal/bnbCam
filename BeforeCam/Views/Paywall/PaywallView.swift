@@ -283,7 +283,8 @@ struct PaywallView: View {
             .shadow(color: isSelected ? BC.Color.brand.opacity(0.14) : .clear, radius: 12, y: 4)
             .scaleEffect(isSelected ? 1.01 : 1.0)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableCardStyle())
+        .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

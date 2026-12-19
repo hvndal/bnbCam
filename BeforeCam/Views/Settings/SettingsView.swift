@@ -380,7 +380,7 @@ struct SealingExplainerView: View {
             }
             .padding(BC.Space.lg)
         }
-        .background(BC.Color.bgPrimary)
+        .brandCanvas()
         .navigationTitle(L("settings.howSealing"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { revealed = true }

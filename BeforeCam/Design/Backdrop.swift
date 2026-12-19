@@ -22,8 +22,9 @@ struct BCBackdrop: View {
     @State private var shown = false
 
     // Explicit, because the synthesised memberwise initialiser is private when a stored property is private.
-    init(kind: Kind = .canvas) {
+    init(kind: Kind = .canvas, animatesIn: Bool = true) {
         self.kind = kind
+        _shown = State(initialValue: !animatesIn)
     }
 
     var body: some View {
@@ -99,7 +100,25 @@ struct BCBackdrop: View {
         }
     }
 
+    /// Where a glow sits at time `t`: it wanders about 10% of the screen width and 6% of its height on
+    /// 13 s and 17 s cycles, out of step, so the canvas is never quite still.
+    private func glowCenter(_ base: UnitPoint, _ t: Double) -> UnitPoint {
+        UnitPoint(x: base.x + 0.10 * sin(t / 13 * 2 * .pi), y: base.y + 0.06 * cos(t / 17 * 2 * .pi))
+    }
+
+    @ViewBuilder
     private var canvasLayers: some View {
+        if reduceMotion {
+            canvasStack(time: 0)
+        } else {
+            // 15 fps is enough for a glow that takes 13 s to cross; it pauses when the view is off screen.
+            TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { context in
+                canvasStack(time: context.date.timeIntervalSinceReferenceDate)
+            }
+        }
+    }
+
+    private func canvasStack(time t: Double) -> some View {
         ZStack {
             if scheme == .dark {
                 // Spec 3.2 dark stops. 090C1F and 05081A are the dark values of bgPrimary and royalDeep.
@@ -110,7 +129,7 @@ struct BCBackdrop: View {
                 )
                 RadialGradient(
                     colors: [BC.Color.royalLift.opacity(0.22), SwiftUI.Color.clear],
-                    center: .topLeading,
+                    center: glowCenter(.topLeading, t),
                     startRadius: 0,
                     endRadius: 520
                 )
@@ -122,13 +141,35 @@ struct BCBackdrop: View {
                 )
                 RadialGradient(
                     colors: [BC.Color.ember.opacity(0.07), SwiftUI.Color.clear],
-                    center: .bottomTrailing,
+                    center: glowCenter(.bottomTrailing, t),
                     startRadius: 0,
                     endRadius: 420
                 )
             }
         }
     }
+}
+
+/// The brand canvas behind a scrolling screen: base fill, adaptive gradient with a slow glow, and grain.
+/// Plain `bgPrimary` under Reduce Transparency. Use it in place of `.background(BC.Color.bgPrimary)`.
+struct BrandCanvas: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        content.background {
+            ZStack {
+                BC.Color.bgPrimary
+                BCBackdrop(kind: .canvas)
+                if !reduceTransparency {
+                    GrainOverlay()
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    func brandCanvas() -> some View { modifier(BrandCanvas()) }
 }
 
 /// Tiled noise over a gradient, so dark blues do not band on 8-bit screens (spec 3.3, rule 3).

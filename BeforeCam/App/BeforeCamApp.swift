@@ -123,7 +123,8 @@ struct RootView: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(FabPressStyle())
+                .background { if !FreeProof.isUsed { FabHalo() } }
                 .padding(.trailing, 18)
                 .padding(.bottom, 86)
                 .accessibilityLabel(Text(verbatim: L("capture.photo")))
@@ -131,6 +132,7 @@ struct RootView: View {
             }
         }
         .animation(BC.Motion.snappySpring, value: showsFloatingCameraFAB)
+        .onChange(of: selectedTab) { _, _ in Haptics.selection() }
         .fullScreenCover(isPresented: $showingQuickCamera) {
             CaptureView(stay: activeStay, phase: .checkIn, startRoom: nil)
                 .environmentObject(store)
@@ -146,5 +148,25 @@ struct RootView: View {
             try? await Task.sleep(for: .milliseconds(750))
             if FreeProof.allowsCapture(plan: store.plan) { showingFirstProof = true }
         }
+    }
+}
+
+/// A slow ring that breathes out from the camera button until the first free proof is used: an invitation, not a nag.
+struct FabHalo: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var out = false
+
+    var body: some View {
+        Circle()
+            .stroke(BC.Color.brand.opacity(0.45), lineWidth: 2)
+            .frame(width: 58, height: 58)
+            .scaleEffect(out ? 1.55 : 1)
+            .opacity(out ? 0 : 0.7)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeOut(duration: 2.4).repeatForever(autoreverses: false)) { out = true }
+            }
     }
 }

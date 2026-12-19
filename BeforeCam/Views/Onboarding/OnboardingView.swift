@@ -25,7 +25,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-                        BC.Color.bgPrimary.ignoresSafeArea()
+            Color.clear.ignoresSafeArea().brandCanvas()
             StoreBackdrop()
                 .opacity(onBlue ? 1 : 0)
 

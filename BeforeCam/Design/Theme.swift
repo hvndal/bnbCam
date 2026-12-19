@@ -187,6 +187,13 @@ struct PrimaryButtonStyle: ButtonStyle {
                 Capsule()
                     .stroke(.white.opacity(0.14), lineWidth: 1)
             )
+            // Top-lit sheen, so the button reads as a lit surface and not a flat pill.
+            .overlay(
+                Capsule()
+                    .fill(LinearGradient(colors: [Color.white.opacity(0.20), Color.white.opacity(0)],
+                                         startPoint: .top, endPoint: .center))
+                    .allowsHitTesting(false)
+            )
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? (configuration.isPressed ? 0.92 : 1) : 0.48)
             .animation(BC.Motion.snappySpring, value: configuration.isPressed)
@@ -194,6 +201,52 @@ struct PrimaryButtonStyle: ButtonStyle {
                 if pressed { Haptics.pressDown() }
             }
     }
+}
+
+/// Press feedback for tappable cards and rows: a small sink on touch, released with a spring.
+/// No haptic on touch-down, because cards sit in scroll views and a scroll start would buzz.
+struct PressableCardStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .opacity(configuration.isPressed ? 0.94 : 1)
+            .animation(BC.Motion.snappySpring, value: configuration.isPressed)
+    }
+}
+
+/// Round floating button press: sinks to 92% with a haptic tick as the finger lands.
+struct FabPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(BC.Motion.snappySpring, value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { Haptics.pressDown() }
+            }
+    }
+}
+
+/// Cards ease toward the screen edges as they scroll away: a little fade and shrink. Off with Reduce Motion.
+struct CardScrollFade: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else {
+            content.scrollTransition(axis: .vertical) { view, phase in
+                view
+                    .opacity(phase.isIdentity ? 1 : 0.55)
+                    .scaleEffect(phase.isIdentity ? 1 : 0.97)
+            }
+        }
+    }
+}
+
+extension View {
+    func cardScrollFade() -> some View { modifier(CardScrollFade()) }
 }
 
 /// Subtle secondary tactile pill button.

@@ -20,7 +20,12 @@ struct SplashRevealView: View {
 
     var body: some View {
         ZStack {
-            StoreBackdrop()
+            // The launch moment gets the full hero: drifting mesh, ember bloom and grain. No fade-in, since
+            // the system launch screen is already royal and the first frame must not flash.
+            ZStack {
+                BCBackdrop(kind: .hero, animatesIn: false)
+                GrainOverlay()
+            }
 
             VStack(spacing: BC.Space.lg) {
                 Spacer()

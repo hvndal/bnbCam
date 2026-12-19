@@ -87,7 +87,7 @@ struct EvidenceTimelineView: View {
                         .padding(.bottom, 120)
                         .softReveal(revealed, delay: 0.06)
                     }
-                    .background(BC.Color.bgPrimary)
+                    .brandCanvas()
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: BC.Space.md) {
@@ -107,7 +107,7 @@ struct EvidenceTimelineView: View {
                         .padding(.top, BC.Space.xs)
                         .padding(.bottom, 124)
                     }
-                    .background(BC.Color.bgPrimary)
+                    .brandCanvas()
                 }
             }
             .navigationTitle(L("tab.timeline"))
@@ -263,7 +263,7 @@ struct EvidenceTimelineView: View {
                                         }
                                     }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableCardStyle())
                         }
                     }
                     .padding(.top, 4)

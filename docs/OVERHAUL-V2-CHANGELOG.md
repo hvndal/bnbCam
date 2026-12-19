@@ -52,6 +52,19 @@ Branch `claude/blissful-gauss-wzetmr`, based on `9e49faf`.
 - Seal moment on capture: ring draw, check spring, fade.
 - Not done: drift on the Stays canvas, parallax, animated gradients on buttons, tab bar and onboarding motion. Existing `softReveal` entrances are unchanged. None of this has been seen running.
 
+## Upgrade pass 2 (touch, canvas, flow)
+Prompt: `tools/redesign/BEFORECAM_UPGRADE_PROMPT.md`, built by `tools/redesign/build_upgrade_prompt.py` (about 3,400 words, roughly 7 pages at 500 words a page). Upgrade of the existing design, not a redesign.
+- `PressableCardStyle` on stay cards, the latest-seal banner, Timeline photo tiles and paywall plan rows (they were `.plain`, with no press state).
+- `cardScrollFade` on stay cards (fade and scale at the edges; off under Reduce Motion).
+- Canvas glow drifts (13 s and 17 s cycles, 15 fps `TimelineView`; fixed under Reduce Motion).
+- `.brandCanvas()` on Timeline, Reports, the "How sealing works" explainer and onboarding, so all tabs share one environment. The main Settings `Form` is untouched.
+- Splash uses the hero mesh with grain, no fade-in.
+- `Haptics.selection()` on tab change; paywall plan choice uses `.sensoryFeedback(.selection)`.
+- Camera button: `FabPressStyle` (sink to 0.92, `pressDown`) and a breathing `FabHalo` that stops once the free proof is used.
+- `PrimaryButtonStyle` gets a top-lit white sheen (0.20 to 0).
+- Seal-banner shield bounces once (`symbolEffect`).
+- Not compiled or run. Syntax-only check (tree-sitter) passed. Check on device: the halo against first-proof conversion, `scrollTransition` hitches, the 15 fps canvas energy cost, and the press style inside `NavigationLink`.
+
 ## Open items
 1. `brandGradient` is now royal to royalDeep (white labels 12:1). The spec 3.2 CTA recipe (white highlight, royal shadow) is not built.
 2. The seal moment plays over the full camera preview. Spec 5.7 places it on the thumbnail layer.
