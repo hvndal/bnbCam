@@ -1,0 +1,70 @@
+# BeforeCam 2.0 overhaul: slice 1
+
+Branch `claude/blissful-gauss-wzetmr`, based on `9e49faf`.
+
+**Status:** first slice only. Nothing has been compiled, run on a simulator or device, or built by CI. CI is blocked by the GitHub account's billing (see Not verified).
+
+## What changed
+
+### Brand and tokens
+- `BeforeCam/Design/Theme.swift`: five tokens added (`royalLift`, `royalDeep`, `ember`, `sealGlow`, `oatLight`). `brandGradient` and `storeGradient` now run royalLift, royal, royalDeep. They were flat royal. This reverses the December 2026 "flat colour, no gradients" rule in `docs/PROJECT-STATE.md` (see Owner decisions).
+- `StoreHeadline`: the subtitle on the royal backdrop is full cream. At 0.82 it fell to 3.7:1 on the royalLift stop in dark mode. No call site uses that path yet.
+- `BeforeCam/Design/Backdrop.swift` (new): `BCBackdrop` (iOS 18 `MeshGradient` for the hero, adaptive canvas), `GrainOverlay` (tiled grain, overlay blend, 0.05 light and 0.07 dark), and `SealRing`.
+
+### Screens
+- **Stays list** (`StaysListView.swift`): brand canvas and grain behind the list. Plain `bgPrimary` under Reduce Transparency, as before.
+- **Paywall** (`PaywallView.swift`): 280 pt brand hero with grain, fading out under the content. Cream title. Opaque card under the limit banner. Cream rim on the BrandMark so its royal half reads on the royal hero.
+- **Capture** (`CaptureView.swift`, `Views/Capture/SealMomentOverlay.swift` new): seal moment after each successful seal (ring, then check, then fade over 0.9 s). Reduce Motion gets a 0.15 s check fade. Non-blocking and hidden from VoiceOver. No save, StoreKit or plan logic changed.
+- **Splash** (`SplashRevealView.swift`): the "ready" line is 16 pt callout at full cream (contrast fix).
+- **Compare** (`CompareView.swift`): active chip is royal to royalDeep (contrast fix: white on the chip went from 5.2:1 to 12.0:1).
+
+### Assets
+- `BeforeCam/Resources/Assets.xcassets/GrainTile.imageset`: 256 px seamless grain from `tools/redesign/make_assets.py` (seed 20261219, Pillow only).
+- `marketing/v2/PROVENANCE.md`: source, parameters and licence position for each generated or edited file.
+- `tools/redesign/assets/`: grain preview, and `WelcomeArt-expanded.png` (Adobe generative expand). Neither is used by the app.
+
+### Figma (file `UMXOue1AAXoBUvdNKETNMI`)
+- Added pages `v2 / Foundations` and `v2 / Screens`.
+- Extended the Color and Dimension variable collections (no variables removed). Added a Motion collection (18 variables).
+- Added styles: `BC/Gradient/hero`, `canvasLight`, `canvasDark`, `cta`, `glassStroke`, `seal`, and `BC/Elevation/e1` to `e4`.
+- Added one validation frame: `01 Stays / Light / iPhone 17 Pro`.
+- Saved a baseline version, "Before v2 foundations", for rollback.
+
+## Verified
+- `python3 tools/l10n/check_catalog.py --catalog BeforeCam/Resources/Localizable.xcstrings --strict`: no problems (450 keys, 52 locales). No new `L()` keys were added.
+- `python3 -m unittest discover -s tools/l10n -p 'test_*.py'`: 8 tests, OK.
+- Swift syntax, tree-sitter Swift grammar: 0 syntax-error nodes in the 39 Swift files at `HEAD` and in the 41 files in the working tree, with a self-test showing the detector flags broken input. This is a syntax check only. It does not type-check and cannot see SwiftUI types.
+- Every `BC.Color` and `BC.Motion` name used by the changed code exists in `Theme.swift`. `UIColor(hex:)` exists.
+- Contrast, computed from the final colours with WCAG luminance and sRGB alpha blending. The new text passes at its worst stop, except the open items below.
+- `GrainTile.png`: 256 × 256 greyscale, identical SHA-256 across repeated runs, no visible seam at the wrap.
+- Adversarial review: verdict FAIL on two important contrast findings. Both were fixed (Splash, Compare). Remaining findings are listed below.
+
+## Not verified
+- **Nothing compiled.** No Xcode or Swift toolchain on the machine used. `*.xcodeproj` is git-ignored, so the new files join the target only after `xcodegen generate`. A macOS build is the first real check.
+- **Nothing rendered.** No simulator or device run. Layout, safe areas, overscroll, Dynamic Type and Reduce Transparency are unchecked.
+- **CI is not running.** GitHub reports that recent account payments failed or the spending limit needs increasing, so the `strings` and `build` jobs never start. The fix is in the account's Billing & plans settings.
+- **Figma** frames were checked by screenshot and computed contrast. Not checked on device. `MeshGradient` is code-only and cannot be represented in Figma.
+- `tools/redesign/build_overhaul_prompt.py --check` now reports stale facts, as it should: section 1 describes the pre-slice repo. Regenerate the prompt against the new baseline before the next slice.
+
+## Open items (not fixed in this slice)
+1. Stays empty-state subtitle measures 4.47:1 at the oat bottom stop (gate 4.5:1), `StaysListView.swift`. The gradient is lighter where this text sits, so the real figure is likely higher. Not rendered.
+2. Paywall title is opaque only to about 174 pt. A third wrapped line (longest localisation: Tamil, 36 characters) would fade. Not rendered.
+3. The seal moment plays over the full camera preview. Spec 5.7 places it on the thumbnail layer. Thumbnail flight is deferred.
+4. No "Photo sealed" VoiceOver announcement. The gap predates this change. A fix needs an existing `L()` key, or new keys in all 52 locales.
+5. The splash opens on royalLift over a flat `#1B2C85` launch background. The middle stop matches; the top does not.
+6. `brandGradient` is a three-stop vertical run, not the spec 3.2 CTA recipe (no white highlight, no royal shadow). `PrimaryButtonStyle` keeps its previous shadow.
+7. `GrainTile` is 1x only, so on @3x devices each grain speck is three times larger. Add 2x and 3x tiles.
+8. Reduce Transparency fills with `bgPrimary`, not the spec's `bgSecondary`. Deliberate: those users see the screen they had before.
+9. `make_assets.py` imports Pillow, which the repo does not declare. It is a dev tool, not part of the app build.
+10. `GettingStartedGuide.swift:160–166`: the AddPlaceCard footnote measures 4.48:1 on the oat canvas. Outside this slice.
+
+## Owner decisions
+1. **Brand rule.** `docs/PROJECT-STATE.md` says "flat colour, no gradients". This slice overturns it. Confirm the change, or revert the gradient tokens and the backdrops.
+2. **WelcomeArt-expanded.png.** Generated with Adobe. The Adobe terms for the account were not reviewed. The source painting's origin is not recorded, and an uploaded copy of it remains in the Adobe cloud account. Confirm the licence, and delete the cloud copy if it should not be kept.
+3. **Palette.** Plum is omitted (palette rule). `canvasDark` `#0E1330` is off-palette and kept, per spec.
+4. **Still open from the earlier prompt:** default billing on the paywall, the trial experiment, the Pro lever list, and Family Sharing.
+
+## Next steps
+1. On macOS: `xcodegen generate`, then build and run the unit tests. Fix what the compiler reports first.
+2. Look at the Stays list, paywall, capture seal and splash on a device, in light and dark, with Reduce Transparency and Reduce Motion on.
+3. Re-generate the overhaul prompt against this baseline, then start the next slice: paywall triggers, onboarding 7 to 4 steps, the tab bar, widgets, Protected Nights.
