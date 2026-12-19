@@ -18,3 +18,4 @@ node_modules/
 
 # Generated preview videos (do not commit binaries)
 marketing/video/
+/fonts
