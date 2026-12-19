@@ -42,6 +42,7 @@ struct CaptureView: View {
     @State private var flash = false
     @State private var sealPulse = false
     @State private var recentSealLabel: String?
+    @State private var sealMomentActive = false
     @State private var errorMessage: String?
     @State private var recordingStart: Date?
     @State private var focusPoint: CGPoint?
@@ -99,6 +100,10 @@ struct CaptureView: View {
                     horizonLevelIndicator
                 }
             }
+
+            // Seal moment (5.7). Non-blocking; `.id` remounts it on every seal so each capture plays in full.
+            SealMomentOverlay(active: sealMomentActive)
+                .id(sessionShotCount)
 
             if flash {
                 Color.white.opacity(0.85)
@@ -1093,6 +1098,13 @@ struct CaptureView: View {
         lastCapture = capture
         sessionShotCount += 1
         Haptics.sealConfirmed()
+        // Seal moment trigger (5.7). Only the newest seal clears the flag, so a quick second capture is not cut short.
+        sealMomentActive = true
+        let sealToken = sessionShotCount
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(900))
+            if sessionShotCount == sealToken { sealMomentActive = false }
+        }
         let prefix = String(capture.fileHash.prefix(6))
         let suffix = String(capture.fileHash.suffix(4))
         withAnimation(BC.Motion.snappySpring) {

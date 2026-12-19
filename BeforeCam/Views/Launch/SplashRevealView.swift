@@ -33,8 +33,8 @@ struct SplashRevealView: View {
                         Image(systemName: "checkmark.shield.fill")
                         Text(verbatim: L("launch.ready"))
                     }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(BC.Color.cream.opacity(0.9))
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(BC.Color.cream)
                     .opacity(ready ? 1 : 0)
                     .offset(y: wordmarkVisible ? 0 : 8)
                     .accessibilityHidden(!ready)

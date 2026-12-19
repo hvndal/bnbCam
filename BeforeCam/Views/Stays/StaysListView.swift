@@ -15,6 +15,7 @@ struct StaysListView: View {
 
     @Query(sort: \Stay.checkIn, order: .reverse) private var stays: [Stay]
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @EnvironmentObject private var store: SubscriptionStore
     @EnvironmentObject private var languageManager: LanguageManager
 
@@ -96,7 +97,18 @@ struct StaysListView: View {
                 .padding(.top, BC.Space.xs)
                 .padding(.bottom, 124)
             }
-            .background(BC.Color.bgPrimary)
+            // The list's own background becomes the base of this stack, with the brand canvas and grain
+            // above it and behind the rows. With Reduce Transparency, BCBackdrop falls back to bgPrimary and
+            // the grain is left out, so the screen looks as it did before.
+            .background {
+                ZStack {
+                    BC.Color.bgPrimary
+                    BCBackdrop(kind: .canvas)
+                    if !reduceTransparency {
+                        GrainOverlay()
+                    }
+                }
+            }
             .navigationTitle(L("tab.stays"))
             .searchable(text: $searchText, prompt: Text(verbatim: L("stays.search")))
             .toolbar {

@@ -6,6 +6,7 @@ struct PaywallView: View {
     @EnvironmentObject private var store: SubscriptionStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// True when the sheet opened because the current plan is full.
     var reachedLimit = false
@@ -48,7 +49,12 @@ struct PaywallView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(BC.Color.warningSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background {
+                            // An opaque card under the amber tint keeps the text readable where the hero fades out behind it.
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(BC.Color.bgSecondary)
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(BC.Color.warningSoft))
+                        }
                         .softReveal(revealed, delay: 0.14, offsetY: 12)
                     }
 
@@ -92,6 +98,30 @@ struct PaywallView: View {
                 .padding(.horizontal, BC.Space.xl)
                 .padding(.top, onDone == nil ? BC.Space.lg : BC.Space.xs)
                 .padding(.bottom, BC.Space.xxl)
+                // The brand hero sits behind the top of the content and scrolls with it. It is opaque for most of
+                // its height, then fades to clear, so the normal background shows below it.
+                .background(alignment: .top) {
+                    ZStack {
+                        BCBackdrop(kind: .hero)
+                        // Spec 3.3 rule 3: grain on every brand gradient, so the dark blues do not band.
+                        if !reduceTransparency {
+                            GrainOverlay()
+                        }
+                    }
+                    .frame(height: 280)
+                    .clipped()
+                        .mask(
+                            LinearGradient(
+                                stops: [
+                                    Gradient.Stop(color: .white, location: 0),
+                                    Gradient.Stop(color: .white, location: 0.62),
+                                    Gradient.Stop(color: .clear, location: 1)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                }
             }
         }
         .onAppear {
@@ -121,13 +151,16 @@ struct PaywallView: View {
                     .scaledToFit()
                     .frame(width: 58, height: 58)
                     .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    // A cream rim, so the royal half of the mark still reads on the royal hero.
+                    .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(BC.Color.cream.opacity(0.35), lineWidth: 1))
                     .shadow(color: BC.Color.brand.opacity(0.30), radius: 12, y: 6)
             }
 
+            // Cream on the royal hero. With Reduce Transparency the hero is a plain bgPrimary, so use the normal label colour.
             Text(verbatim: L("paywall.title"))
                 .font(BC.Typeface.display(30))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(BC.Color.labelPrimary)
+                .foregroundStyle(reduceTransparency ? BC.Color.labelPrimary : BC.Color.cream)
 
             HStack(spacing: 8) {
                 featureChip("checkmark.shield.fill", L("seal.sealedOnDevice"), tint: BC.Color.sealed)
