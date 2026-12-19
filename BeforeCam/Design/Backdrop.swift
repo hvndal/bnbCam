@@ -18,6 +18,8 @@ struct BCBackdrop: View {
     var kind: Kind
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
 
     // Explicit, because the synthesised memberwise initialiser is private when a stored property is private.
     init(kind: Kind = .canvas) {
@@ -36,6 +38,9 @@ struct BCBackdrop: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+        // Slow reveal: the backdrop eases in over about a second instead of appearing at once.
+        .opacity(shown || reduceMotion ? 1 : 0)
+        .onAppear { withAnimation(BC.Motion.slowReveal) { shown = true } }
     }
 
     /// Nine points, row-major, from spec 3.2. The corners and edges are fixed.
@@ -54,10 +59,36 @@ struct BCBackdrop: View {
         ]
     }
 
+    /// Slow drift (spec 3.2): the centre point and the edge midpoints wander on long, out-of-step sine cycles
+    /// (6 to 11 s). Corners stay fixed, edge points stay on their edge. With Reduce Motion the mesh is still.
+    private static func driftedPoints(at t: Double) -> [SIMD2<Float>] {
+        func s(_ period: Double, _ phase: Double) -> Float { Float(sin(t / period * 2 * .pi + phase)) }
+        return [
+            SIMD2<Float>(0, 0), SIMD2<Float>(0.5 + 0.06 * s(9, 0), 0), SIMD2<Float>(1, 0),
+            SIMD2<Float>(0, 0.5 + 0.06 * s(11, 1)),
+            SIMD2<Float>(0.5 + 0.10 * s(8, 2), 0.5 + 0.10 * s(6, 3)),
+            SIMD2<Float>(1, 0.5 + 0.06 * s(10, 4)),
+            SIMD2<Float>(0, 1), SIMD2<Float>(0.5 + 0.06 * s(7, 5), 1), SIMD2<Float>(1, 1)
+        ]
+    }
+
+    @ViewBuilder
+    private var heroMesh: some View {
+        if reduceMotion {
+            MeshGradient(width: 3, height: 3, points: BCBackdrop.heroPoints, colors: heroColors)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                MeshGradient(width: 3, height: 3,
+                             points: BCBackdrop.driftedPoints(at: context.date.timeIntervalSinceReferenceDate),
+                             colors: heroColors)
+            }
+        }
+    }
+
     private var heroLayers: some View {
         ZStack {
             BC.Color.royalDeep
-            MeshGradient(width: 3, height: 3, points: BCBackdrop.heroPoints, colors: heroColors)
+            heroMesh
             // Ember bloom in the bottom-right corner at 0.35 opacity (spec 3.2). Its radius is not in the spec.
             RadialGradient(
                 colors: [BC.Color.ember.opacity(0.35), SwiftUI.Color.clear],

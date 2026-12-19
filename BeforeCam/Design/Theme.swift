@@ -40,10 +40,11 @@ enum BC {
         static let sealGlow = dynamic(light: 0x34D98A, dark: 0x6FF0B0)
         static let oatLight = dynamic(light: 0xFFF8E8, dark: 0x2A3166)
 
-        /// Brand fill for buttons and badges: royalLift at the top, royal in the middle, royalDeep at the bottom.
+        /// Brand fill for buttons and badges: royal at the top, royalDeep at the bottom. It stops at royal, not
+        /// royalLift, so white labels keep 12:1 contrast (royalLift gave only 5.2:1 in dark mode).
         /// Still a LinearGradient so existing call sites compile unchanged.
         static var brandGradient: LinearGradient {
-            LinearGradient(colors: [royalLift, royal, royalDeep], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [royal, royalDeep], startPoint: .top, endPoint: .bottom)
         }
 
         /// Full-screen brand backdrop: the same royalLift, royal, royalDeep run as brandGradient, so product
@@ -410,7 +411,7 @@ struct StoreHeadline: View {
                 // Full cream on the royal backdrop: at 0.82 the subtitle fell to 3.7:1 on the royalLift stop in dark mode.
                 Text(verbatim: subtitle)
                     .font(.callout)
-                    .foregroundStyle(onRoyal ? BC.Color.cream : BC.Color.labelSecondary)
+                    .foregroundStyle(onRoyal ? BC.Color.cream : BC.Color.labelPrimary.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

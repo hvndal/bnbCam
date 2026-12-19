@@ -108,13 +108,13 @@ struct PaywallView: View {
                             GrainOverlay()
                         }
                     }
-                    .frame(height: 280)
+                    .frame(height: 300)
                     .clipped()
                         .mask(
                             LinearGradient(
                                 stops: [
                                     Gradient.Stop(color: .white, location: 0),
-                                    Gradient.Stop(color: .white, location: 0.62),
+                                    Gradient.Stop(color: .white, location: 0.72),
                                     Gradient.Stop(color: .clear, location: 1)
                                 ],
                                 startPoint: .top,

@@ -46,17 +46,22 @@ Branch `claude/blissful-gauss-wzetmr`, based on `9e49faf`.
 - **Figma** frames were checked by screenshot and computed contrast. Not checked on device. `MeshGradient` is code-only and cannot be represented in Figma.
 - `tools/redesign/build_overhaul_prompt.py --check` now reports stale facts, as it should: section 1 describes the pre-slice repo. Regenerate the prompt against the new baseline before the next slice.
 
-## Open items (not fixed in this slice)
-1. Stays empty-state subtitle measures 4.47:1 at the oat bottom stop (gate 4.5:1), `StaysListView.swift`. The gradient is lighter where this text sits, so the real figure is likely higher. Not rendered.
-2. Paywall title is opaque only to about 174 pt. A third wrapped line (longest localisation: Tamil, 36 characters) would fade. Not rendered.
-3. The seal moment plays over the full camera preview. Spec 5.7 places it on the thumbnail layer. Thumbnail flight is deferred.
-4. No "Photo sealed" VoiceOver announcement. The gap predates this change. A fix needs an existing `L()` key, or new keys in all 52 locales.
-5. The splash opens on royalLift over a flat `#1B2C85` launch background. The middle stop matches; the top does not.
-6. `brandGradient` is a three-stop vertical run, not the spec 3.2 CTA recipe (no white highlight, no royal shadow). `PrimaryButtonStyle` keeps its previous shadow.
-7. `GrainTile` is 1x only, so on @3x devices each grain speck is three times larger. Add 2x and 3x tiles.
-8. Reduce Transparency fills with `bgPrimary`, not the spec's `bgSecondary`. Deliberate: those users see the screen they had before.
-9. `make_assets.py` imports Pillow, which the repo does not declare. It is a dev tool, not part of the app build.
-10. `GettingStartedGuide.swift:160–166`: the AddPlaceCard footnote measures 4.48:1 on the oat canvas. Outside this slice.
+## Motion
+- Hero backdrop (paywall): the mesh drifts slowly. The centre point and edge midpoints move on 6 to 11 s sine cycles, corners fixed (`BCBackdrop.driftedPoints`, `TimelineView` at 30 fps). Still under Reduce Motion.
+- Every `BCBackdrop` eases in over about 0.95 s (`BC.Motion.slowReveal`); instant under Reduce Motion.
+- Seal moment on capture: ring draw, check spring, fade.
+- Not done: drift on the Stays canvas, parallax, animated gradients on buttons, tab bar and onboarding motion. Existing `softReveal` entrances are unchanged. None of this has been seen running.
+
+## Open items
+1. `brandGradient` is now royal to royalDeep (white labels 12:1). The spec 3.2 CTA recipe (white highlight, royal shadow) is not built.
+2. The seal moment plays over the full camera preview. Spec 5.7 places it on the thumbnail layer.
+3. The splash opens on royalLift over a flat `#1B2C85` launch background. The middle stop matches; the top does not.
+4. Reduce Transparency fills with `bgPrimary`, not the spec's `bgSecondary`. Deliberate: those users see the screen they had before.
+5. `make_assets.py` imports Pillow, which the repo does not declare. Dev tool only.
+6. `GettingStartedGuide.swift:160-166` AddPlaceCard footnote is 4.48:1 on the oat canvas. Outside this slice.
+7. Nothing compiled or rendered, so every item above is unconfirmed on device.
+
+Fixed in the follow-up pass: paywall hero is 300 pt and opaque to 216 pt (title cannot fade); empty-state subtitle uses `labelPrimary` at 0.85; "Sealed" is announced to VoiceOver on each seal (existing `seal.sealed` key); `GrainTile` has 2x and 3x tiles; small white labels on `brandGradient` no longer drop to 5.2:1.
 
 ## Owner decisions
 1. **Brand rule.** `docs/PROJECT-STATE.md` says "flat colour, no gradients". This slice overturns it. Confirm the change, or revert the gradient tokens and the backdrops.

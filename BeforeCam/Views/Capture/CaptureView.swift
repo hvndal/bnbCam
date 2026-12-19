@@ -1,6 +1,7 @@
 import AVFoundation
 import SwiftData
 import SwiftUI
+import UIKit
 
 /// Full-screen guided forensic camera faithful to the BeforeCam design system:
 /// - Core Rooms | Other Areas selector tray
@@ -1100,6 +1101,7 @@ struct CaptureView: View {
         Haptics.sealConfirmed()
         // Seal moment trigger (5.7). Only the newest seal clears the flag, so a quick second capture is not cut short.
         sealMomentActive = true
+        UIAccessibility.post(notification: .announcement, argument: L("seal.sealed"))
         let sealToken = sessionShotCount
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))

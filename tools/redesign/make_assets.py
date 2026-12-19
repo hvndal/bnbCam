@@ -84,35 +84,36 @@ def _ramp(width):
     return pairs
 
 
-def grain_rows():
-    """Return SIZE rows of SIZE integers in 0..255."""
+def grain_rows(size=SIZE, blend=BLEND):
+    """Return `size` rows of `size` integers in 0..255."""
     random.seed(SEED)
-    ext = SIZE + BLEND
+    ext = size + blend
     field = [[SIGMA * random.gauss(0.0, 1.0) for _ in range(ext)] for _ in range(ext)]
-    ramp = _ramp(BLEND)
+    ramp = _ramp(blend)
 
     # Horizontal pass: left-edge columns are cross-faded with the overflow columns.
     for row in field:
-        for x in range(BLEND):
+        for x in range(blend):
             own, over = ramp[x]
-            row[x] = own * row[x] + over * row[x + SIZE]
+            row[x] = own * row[x] + over * row[x + size]
 
     # Vertical pass: top rows are cross-faded with the overflow rows.
     rows = []
-    for y in range(SIZE):
-        if y < BLEND:
+    for y in range(size):
+        if y < blend:
             own, over = ramp[y]
-            top, beyond = field[y], field[y + SIZE]
-            rows.append([own * top[x] + over * beyond[x] for x in range(SIZE)])
+            top, beyond = field[y], field[y + size]
+            rows.append([own * top[x] + over * beyond[x] for x in range(size)])
         else:
-            rows.append(field[y][:SIZE])
+            rows.append(field[y][:size])
 
     return [[min(255, max(0, int(round(MEAN + v)))) for v in row] for row in rows]
 
 
-def grain_image():
-    flat = bytes(v for row in grain_rows() for v in row)
-    return Image.frombytes("L", (SIZE, SIZE), flat)
+def grain_image(scale=1):
+    size = SIZE * scale
+    flat = bytes(v for row in grain_rows(size, BLEND * scale) for v in row)
+    return Image.frombytes("L", (size, size), flat)
 
 
 def _overlay(base, blend):
@@ -152,7 +153,11 @@ def preview_image(grain):
 def write_contents():
     with open(TEMPLATE_CONTENTS, encoding="utf-8") as fh:
         contents = json.load(fh)
-    contents["images"] = [{"filename": "GrainTile.png", "idiom": "universal", "scale": "1x"}]
+    contents["images"] = [
+        {"filename": "GrainTile.png", "idiom": "universal", "scale": "1x"},
+        {"filename": "GrainTile@2x.png", "idiom": "universal", "scale": "2x"},
+        {"filename": "GrainTile@3x.png", "idiom": "universal", "scale": "3x"},
+    ]
     with open(os.path.join(IMAGESET, "Contents.json"), "w", encoding="utf-8") as fh:
         json.dump(contents, fh, indent=2)
         fh.write("\n")
@@ -164,6 +169,8 @@ def main():
     grain = grain_image()
     grain_path = os.path.join(IMAGESET, "GrainTile.png")
     grain.save(grain_path, "PNG")
+    for scale in (2, 3):
+        grain_image(scale).save(os.path.join(IMAGESET, f"GrainTile@{scale}x.png"), "PNG")
     write_contents()
     preview_image(grain).save(PREVIEW_PATH, "PNG")
     print("wrote", grain_path, grain.mode, grain.size)

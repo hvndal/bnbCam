@@ -106,7 +106,7 @@ struct CompareView: View {
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
                                 .foregroundStyle(active ? .white : BC.Color.labelPrimary)
-                                .background(active ? LinearGradient(colors: [BC.Color.royal, BC.Color.royalDeep], startPoint: .top, endPoint: .bottom) : LinearGradient(colors: [BC.Color.bgSecondary, BC.Color.bgSecondary], startPoint: .top, endPoint: .bottom), in: Capsule())
+                                .background(active ? BC.Color.brandGradient : LinearGradient(colors: [BC.Color.bgSecondary, BC.Color.bgSecondary], startPoint: .top, endPoint: .bottom), in: Capsule())
                                 .overlay(Capsule().stroke(active ? Color.clear : BC.Color.separator, lineWidth: 0.8))
                             }
                             .buttonStyle(.plain)
