@@ -12,3 +12,5 @@ BeforeCamは、iPhoneをあらゆる滞在の証拠カメラにします。ホ�
 プライバシー重視の設計：アカウントもクラウドも不要。共有するまで写真はiPhoneの中に保存されます。
 
 ダウンロードは無料です。物件数に応じた月額・年額・買い切りプランをご用意しています(1物件からポートフォリオ全体まで)。解約はAppleアカウントからいつでも可能です。
+
+利用規約 (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

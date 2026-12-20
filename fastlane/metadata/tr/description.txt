@@ -12,3 +12,5 @@ BeforeCam, iPhone’unuzu her konaklama için bir kanıt kamerasına dönüştü
 Tasarımdan gelen gizlilik: hesap yok, bulut yok. Fotoğraflarınız siz paylaşana kadar iPhone’unuzda kalır.
 
 İndirmek ücretsiz. Mülk sayısına göre aylık, yıllık veya tek seferlik ömür boyu planlar, tek mülkten tüm portföyünüze kadar. Apple hesabınızdan istediğiniz zaman iptal edin.
+
+Kullanım Koşulları (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

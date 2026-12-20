@@ -12,3 +12,5 @@ BeforeCam gör din iPhone till en beviskamera för varje vistelse: hotell, semes
 Privat från grunden: inget konto, inget moln. Bilderna stannar på din iPhone tills du delar dem.
 
 Gratis att ladda ner. Månads-, års- eller livstidsplan (engångsköp) efter antal fastigheter, från en till hela din portfölj. Avsluta när du vill i ditt Apple-konto.
+
+Användarvillkor (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

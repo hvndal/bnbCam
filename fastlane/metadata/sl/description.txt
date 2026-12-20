@@ -12,3 +12,5 @@ BeforeCam spremeni vaš iPhone v kamero za dokaze ob vsakem bivanju: v hotelih, 
 Zasebnost že v zasnovi: brez računa, brez oblaka. Fotografije ostanejo v iPhonu, dokler jih ne delite.
 
 Prenos je brezplačen. Mesečni paketi glede na število nepremičnin, od ene do celotnega portfelja. Kadar koli prekličite v računu Apple.
+
+Pogoji uporabe (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

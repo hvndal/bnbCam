@@ -12,3 +12,5 @@ BeforeCam converteix l’iPhone en una càmera de proves per a cada estada: hote
 Privat per disseny: sense compte ni núvol. Les fotos es queden a l’iPhone fins que les comparteixis.
 
 Descàrrega gratuïta. Plans mensuals segons el nombre de propietats, d'una fins a tota la teva cartera. Cancel·la quan vulguis des del teu compte d'Apple.
+
+Condicions d'ús (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

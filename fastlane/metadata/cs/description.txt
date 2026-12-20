@@ -12,3 +12,5 @@ BeforeCam promění váš iPhone v důkazní fotoaparát pro každý pobyt: hote
 Soukromí v základu: žádný účet, žádný cloud. Fotky zůstanou v iPhonu, dokud je nesdílíte.
 
 Stažení zdarma. Měsíční tarify podle počtu nemovitostí, od jedné až po celé portfolio. Zrušit můžete kdykoli v účtu Apple.
+
+Podmínky použití (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

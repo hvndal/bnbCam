@@ -12,3 +12,5 @@ A BeforeCam bizonyítékrögzítő kamerává teszi az iPhone-odat minden száll
 Alapból privát: nincs fiók, nincs felhő. A fotóid az iPhone-odon maradnak, amíg meg nem osztod őket.
 
 Ingyenesen letölthető. Havi csomagok az ingatlanok száma szerint, egyetlen ingatlantól a teljes portfólióig. Bármikor lemondható az Apple-fiókodban.
+
+Felhasználási feltételek (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

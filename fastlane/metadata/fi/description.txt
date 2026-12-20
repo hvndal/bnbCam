@@ -12,3 +12,5 @@ BeforeCam tekee iPhonestasi todistekameran jokaiseen majoitukseen: hotelleihin, 
 Yksityinen alusta asti: ei tiliä, ei pilveä. Kuvasi pysyvät iPhonessasi, kunnes jaat ne.
 
 Lataus on ilmainen. Kuukausi- tai vuositilaus tai kertaostona elinikäinen käyttöoikeus kiinteistöjen määrän mukaan, yhdestä koko salkkuusi. Peruuta milloin tahansa Apple-tililtäsi.
+
+Käyttöehdot (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

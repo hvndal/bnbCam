@@ -12,3 +12,5 @@ BeforeCam 讓你的 iPhone 成為每次入住的蒐證相機，適用於飯店�
 隱私優先：無需帳號，沒有雲端。照片會一直保存在 iPhone 上，直到你選擇分享。
 
 免費下載。依房源數量選擇月費、年費或一次買斷方案,從 1 間到整個房產組合。可隨時在 Apple 帳號中取消。
+
+使用條款 (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
