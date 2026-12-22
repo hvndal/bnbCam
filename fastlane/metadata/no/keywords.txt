@@ -1,1 +1,1 @@
-overtakelsesprotokoll,leiebolig,leietaker,utleier,hytte,feriebolig,innflytting,utflytting,leilighet
+overtakelsesprotokoll,leiebolig,leietaker,utleier,hytte,feriebolig,leilighet,video,tidsstempel

@@ -1,1 +1,1 @@
-indflytningsrapport,fraflytningsrapport,indflytningssyn,lejer,udlejer,sommerhus,feriebolig,vært
+indflytningsrapport,fraflytningsrapport,indflytningssyn,lejer,udlejer,sommerhus,video,tidsstempel

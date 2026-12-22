@@ -1,1 +1,1 @@
-caution,edl,locataire,propriétaire,location,saisonnière,dégradation,gîte,conciergerie,horodaté,photo
+caution,edl,locataire,propriétaire,location,saisonnière,dégradation,gîte,horodaté,photo,vidéo

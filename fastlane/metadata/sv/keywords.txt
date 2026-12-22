@@ -1,1 +1,1 @@
-besiktningsprotokoll,besiktning,andrahand,hyresgäst,hyresvärd,stuga,semesterboende,bostad,uthyrning
+besiktningsprotokoll,besiktning,andrahand,hyresgäst,hyresvärd,stuga,bostad,video,tidsstämpel

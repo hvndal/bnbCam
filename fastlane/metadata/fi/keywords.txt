@@ -1,1 +1,1 @@
-muuttotarkastus,vuokravakuus,takuuvuokra,vuokralainen,vuokranantaja,mökki,asunto,lyhytvuokraus,loma
+muuttotarkastus,vuokravakuus,takuuvuokra,vuokralainen,vuokranantaja,mökki,asunto,video,aikaleima

@@ -1,1 +1,1 @@
-alquiler,inventario,inquilino,casero,piso,vacacional,turístico,anfitrión,huésped,vivienda,checkin
+alquiler,inventario,inquilino,casero,piso,vacacional,anfitrión,huésped,vivienda,vídeo,fecha,hora

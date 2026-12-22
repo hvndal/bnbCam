@@ -1,1 +1,1 @@
-condition,report,proof,photo,claim,landlord,tenant,guest,cottage,bnb,hotel,checkin,checkout,suite
+condition,report,proof,photo,video,timestamp,claim,landlord,tenant,guest,cottage,bnb,hotel,checkout

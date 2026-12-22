@@ -1,1 +1,1 @@
-kiralık,kiracı,ev,sahibi,teslim,tutanak,demirbaş,günlük,misafir,daire,otel,yazlık,anahtar,fotoğraf
+kiralık,kiracı,ev,sahibi,teslim,tutanak,demirbaş,misafir,daire,otel,anahtar,fotoğraf,video,tarih

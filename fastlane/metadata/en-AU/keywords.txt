@@ -1,1 +1,1 @@
-inspection,ingoing,outgoing,turnover,landlord,tenant,damage,claim,bnb,holiday,stay,deposit,photo,pdf
+inspection,ingoing,outgoing,landlord,tenant,damage,claim,bnb,holiday,deposit,photo,video,timestamp

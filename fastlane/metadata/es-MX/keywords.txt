@@ -1,1 +1,1 @@
-renta,inventario,inquilino,arrendador,departamento,vacacional,anfitrión,huésped,evidencia,garantía
+renta,inventario,inquilino,arrendador,departamento,vacacional,anfitrión,huésped,video,fecha,hora

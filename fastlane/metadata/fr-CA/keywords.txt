@@ -1,1 +1,1 @@
-inspection,locataire,propriétaire,locateur,chalet,condo,dépôt,sécurité,logement,bail,location,hôte
+inspection,locataire,propriétaire,locateur,chalet,condo,dépôt,logement,bail,photo,vidéo,horodaté

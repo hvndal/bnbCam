@@ -1,1 +1,1 @@
-oplevering,opnamestaat,inspectie,huurwoning,huurder,verhuurder,vakantiewoning,vakantiehuis,huur,gast
+oplevering,inspectie,huurwoning,huurder,verhuurder,vakantiewoning,vakantiehuis,video,tijdstempel
