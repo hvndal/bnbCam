@@ -40,6 +40,8 @@ final class CameraController: NSObject, ObservableObject {
     @Published private(set) var isAvailable = false
     @Published private(set) var isAuthorized = false
     @Published private(set) var isRecording = false
+    @Published private(set) var isInterrupted = false
+    @Published private(set) var hasSound = true
     @Published private(set) var isFrontCamera = false
     @Published private(set) var supportsUltraWide = false
     @Published private(set) var displayZoom: CGFloat = 1.0
@@ -61,35 +63,81 @@ final class CameraController: NSObject, ObservableObject {
     private var activeDevice: AVCaptureDevice?
     private var wideBaseZoom: CGFloat = 1.0
     private var configured = false
-    private var photoContinuation: CheckedContinuation<Data, Error>?
-    private var movieContinuation: CheckedContinuation<URL, Error>?
-    private var pendingLocation: CLLocation?
+    // Only touched on sessionQueue.
+    private var photoProcessors: [Int64: PhotoProcessor] = [:]
+    private var recordingStarted: (@MainActor (Date, Double) -> Void)?
+    private var recordingFinished: (@MainActor (RecordingResult) -> Void)?
+    /// Keeps the controller alive until the movie file is closed, even if the screen is already gone.
+    private var recordingKeepAlive: CameraController?
+    private var stopRequested = false
+    /// Stop was asked for before the first frame was written, when `isRecording` is still false.
+    private var stopRecordingRequested = false
+    private var observers: [NSObjectProtocol] = []
+
+    deinit {
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+    }
 
     func start() async {
         let granted = await Self.requestAccess(for: .video)
-        _ = await Self.requestAccess(for: .audio)
-        await MainActor.run { self.isAuthorized = granted }
+        let sound = await Self.requestAccess(for: .audio)
+        await MainActor.run {
+            self.isAuthorized = granted
+            self.hasSound = sound
+        }
         guard granted else { return }
+        observeSession()
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            self.stopRequested = false
             if !self.configured { self.configure(position: .back) }
             if self.configured, !self.session.isRunning { self.session.startRunning() }
         }
     }
 
+    /// Closes the camera. Pictures being processed and a running recording are finished first:
+    /// stopping the session under them is how captures used to get lost.
     func stop() {
-        sessionQueue.async { [weak self] in
-            guard let self else { return }
-            self.setTorch(on: false)
-            if self.session.isRunning {
-                self.session.stopRunning()
+        sessionQueue.async {
+            self.stopRequested = true
+            self.endRecording()
+            self.finishStopIfIdle()
+        }
+    }
+
+    /// Runs on sessionQueue.
+    private func finishStopIfIdle() {
+        guard stopRequested, photoProcessors.isEmpty, recordingFinished == nil else { return }
+        setTorch(on: false)
+        if session.isRunning { session.stopRunning() }
+    }
+
+    /// Phone calls, other camera apps and media resets. The recording itself is closed by AVFoundation and arrives
+    /// through `onFinish`; this only keeps the screen honest and brings the picture back afterwards.
+    private func observeSession() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        func observe(_ name: String, _ action: @escaping (CameraController) -> Void) {
+            observers.append(center.addObserver(forName: Notification.Name(name), object: session, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                action(self)
+            })
+        }
+        observe("AVCaptureSessionWasInterruptedNotification") { $0.isInterrupted = true }
+        observe("AVCaptureSessionInterruptionEndedNotification") { $0.isInterrupted = false }
+        observe("AVCaptureSessionRuntimeErrorNotification") { camera in
+            camera.sessionQueue.async {
+                // After a reset AVFoundation may never answer. Fail these shots so the shutter works again.
+                for processor in camera.photoProcessors.values { processor.abandon() }
+                guard camera.configured, !camera.stopRequested, !camera.session.isRunning else { return }
+                camera.session.startRunning()
             }
         }
     }
 
     func toggleCamera() {
         sessionQueue.async { [weak self] in
-            guard let self, self.configured, !self.movieOutput.isRecording else { return }
+            guard let self, self.configured, self.recordingFinished == nil, self.photoProcessors.isEmpty else { return }
             let targetPosition: AVCaptureDevice.Position = self.isFrontCamera ? .back : .front
             guard let device = self.bestCamera(for: targetPosition),
                   let newInput = try? AVCaptureDeviceInput(device: device) else { return }
@@ -270,6 +318,10 @@ final class CameraController: NSObject, ObservableObject {
         }
         if session.canAddOutput(movieOutput) {
             session.addOutput(movieOutput)
+            // Fragments make a clip playable up to the last few seconds even if the app is killed while recording.
+            movieOutput.movieFragmentInterval = CMTime(seconds: 2, preferredTimescale: 600)
+            // End the clip cleanly while there is still room to save it.
+            movieOutput.minFreeDiskSpaceLimit = 200 * 1_024 * 1_024
         }
         // The app is portrait-only. Without this, files come out in the sensor's landscape orientation.
         applyPortraitRotation()
@@ -277,16 +329,16 @@ final class CameraController: NSObject, ObservableObject {
         DispatchQueue.main.async { self.isAvailable = true }
     }
 
-    /// Takes one photo and returns the file bytes, with GPS written into the metadata.
-    func capturePhoto(location: CLLocation?) async throws -> Data {
+    /// Takes one photo. The returned time is the moment of exposure, not the moment the file was ready.
+    /// Several calls may overlap; each has its own processor, so no answer can be lost or mixed up.
+    func capturePhoto(location: CLLocation?) async throws -> CapturedPhoto {
         try await withCheckedThrowingContinuation { continuation in
-            sessionQueue.async { [weak self] in
-                guard let self, self.configured else {
+            // `self` is held on purpose: closing the camera must not cancel a picture already asked for.
+            sessionQueue.async {
+                guard self.configured, self.session.isRunning, !self.stopRequested else {
                     continuation.resume(throwing: CameraError.unavailable)
                     return
                 }
-                self.photoContinuation = continuation
-                self.pendingLocation = location
                 let settings: AVCapturePhotoSettings
                 if self.photoOutput.availablePhotoCodecTypes.contains(.hevc) {
                     settings = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc])
@@ -298,65 +350,158 @@ final class CameraController: NSObject, ObservableObject {
                 if self.photoOutput.supportedFlashModes.contains(desiredFlash) {
                     settings.flashMode = desiredFlash
                 }
-                self.photoOutput.capturePhoto(with: settings, delegate: self)
-            }
-        }
-    }
-
-    func startRecording() {
-        sessionQueue.async { [weak self] in
-            guard let self, self.configured, !self.movieOutput.isRecording else { return }
-            self.syncTorchIfNeeded()
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).mov")
-            self.movieOutput.startRecording(to: url, recordingDelegate: self)
-            DispatchQueue.main.async { self.isRecording = true }
-        }
-    }
-
-    /// Stops the current recording and returns the finished file.
-    func stopRecording() async throws -> URL {
-        try await withCheckedThrowingContinuation { continuation in
-            sessionQueue.async { [weak self] in
-                guard let self, self.movieOutput.isRecording else {
-                    continuation.resume(throwing: CameraError.unavailable)
-                    return
+                let id = settings.uniqueID
+                let processor = PhotoProcessor(location: location) { result in
+                    continuation.resume(with: result)
+                    self.sessionQueue.async {
+                        self.photoProcessors[id] = nil
+                        self.finishStopIfIdle()
+                    }
                 }
-                self.movieContinuation = continuation
-                self.movieOutput.stopRecording()
+                self.photoProcessors[id] = processor
+                self.photoOutput.capturePhoto(with: settings, delegate: processor)
             }
         }
     }
 
-    enum CameraError: Error { case unavailable, noData }
+    /// Starts recording straight into `url`. `onStart` gives the time of the first frame.
+    /// `onFinish` runs exactly once however the recording ends: the stop button, a closed camera, a phone call,
+    /// the app going to the background or a full disk.
+    func startRecording(to url: URL, metadata: [AVMetadataItem],
+                        onStart: @escaping @MainActor (Date, Double) -> Void,
+                        onFinish: @escaping @MainActor (RecordingResult) -> Void) {
+        sessionQueue.async {
+            guard self.configured, self.session.isRunning, !self.stopRequested, !self.movieOutput.isRecording else {
+                Task { @MainActor in onFinish(RecordingResult(usable: false, durationSeconds: 0)) }
+                return
+            }
+            self.stopRecordingRequested = false
+            self.recordingStarted = onStart
+            self.recordingFinished = onFinish
+            self.recordingKeepAlive = self
+            self.movieOutput.metadata = metadata
+            self.syncTorchIfNeeded()
+            self.movieOutput.startRecording(to: url, recordingDelegate: self)
+        }
+    }
+
+    /// Asks the recording to end. The file arrives through `onFinish`.
+    func stopRecording() {
+        sessionQueue.async { self.endRecording() }
+    }
+
+    /// Runs on sessionQueue.
+    private func endRecording() {
+        guard recordingFinished != nil else { return }
+        stopRecordingRequested = true
+        if movieOutput.isRecording { movieOutput.stopRecording() }
+    }
+
+    enum CameraError: LocalizedError {
+        case unavailable, noData, lowStorage
+
+        var errorDescription: String? {
+            switch self {
+            case .unavailable, .noData: return L("capture.interrupted")
+            case .lowStorage: return L("capture.lowStorage")
+            }
+        }
+    }
 }
 
-extension CameraController: AVCapturePhotoCaptureDelegate {
+/// One finished photo: the camera's bytes and the moment of exposure.
+struct CapturedPhoto {
+    let data: Data
+    let capturedAt: Date
+    let systemUptime: Double
+}
+
+struct RecordingResult {
+    /// The file on disk can be played, even if the recording was cut short.
+    let usable: Bool
+    let durationSeconds: Double
+}
+
+/// Delegate for a single photo. AVFoundation keeps only a weak reference, so the controller holds it until it is done.
+private final class PhotoProcessor: NSObject, AVCapturePhotoCaptureDelegate {
+    private let location: CLLocation?
+    private let completion: (Result<CapturedPhoto, Error>) -> Void
+    private var exposedAt = Date()
+    private var exposedUptime = ProcessInfo.processInfo.systemUptime
+    private var data: Data?
+    private var failure: Error?
+    private let lock = NSLock()
+    private var answered = false
+
+    /// Answers the caller exactly once, whatever AVFoundation does.
+    private func finish(_ result: Result<CapturedPhoto, Error>) {
+        lock.lock()
+        let first = !answered
+        answered = true
+        lock.unlock()
+        if first { completion(result) }
+    }
+
+    func abandon() { finish(.failure(CameraController.CameraError.unavailable)) }
+
+    init(location: CLLocation?, completion: @escaping (Result<CapturedPhoto, Error>) -> Void) {
+        self.location = location
+        self.completion = completion
+    }
+
+    func photoOutput(_ output: AVCapturePhotoOutput, willCapturePhotoFor resolvedSettings: AVCaptureResolvedPhotoSettings) {
+        exposedAt = Date()
+        exposedUptime = ProcessInfo.processInfo.systemUptime
+    }
+
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        let continuation = photoContinuation
-        photoContinuation = nil
-        if let error {
-            continuation?.resume(throwing: error)
-            return
+        if let error { failure = error }
+        let customizer = LocationMetadataCustomizer(location: location)
+        data = photo.fileDataRepresentation(with: customizer) ?? photo.fileDataRepresentation()
+    }
+
+    /// Always the last callback of a capture, including failed ones, so the caller is always answered.
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {
+        if let data, !data.isEmpty {
+            finish(.success(CapturedPhoto(data: data, capturedAt: exposedAt, systemUptime: exposedUptime)))
+        } else {
+            finish(.failure(failure ?? error ?? CameraController.CameraError.noData))
         }
-        let customizer = LocationMetadataCustomizer(location: pendingLocation)
-        guard let data = photo.fileDataRepresentation(with: customizer) ?? photo.fileDataRepresentation() else {
-            continuation?.resume(throwing: CameraError.noData)
-            return
-        }
-        continuation?.resume(returning: data)
     }
 }
 
 extension CameraController: AVCaptureFileOutputRecordingDelegate {
+    func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL,
+                    from connections: [AVCaptureConnection]) {
+        let date = Date()
+        let uptime = ProcessInfo.processInfo.systemUptime
+        sessionQueue.async {
+            let started = self.recordingStarted
+            if self.stopRecordingRequested { self.movieOutput.stopRecording() }
+            Task { @MainActor in
+                self.isRecording = true
+                started?(date, uptime)
+            }
+        }
+    }
+
     func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo outputFileURL: URL,
                     from connections: [AVCaptureConnection], error: Error?) {
-        DispatchQueue.main.async { self.isRecording = false }
-        let continuation = movieContinuation
-        movieContinuation = nil
-        if let error, (error as NSError).userInfo[AVErrorRecordingSuccessfullyFinishedKey] as? Bool != true {
-            continuation?.resume(throwing: error)
-        } else {
-            continuation?.resume(returning: outputFileURL)
+        // An error does not mean the clip is lost: a call or a full disk ends the recording early with a good file.
+        let finishedCleanly = error == nil
+            || (error as NSError?)?.userInfo[AVErrorRecordingSuccessfullyFinishedKey] as? Bool == true
+        let seconds = output.recordedDuration.seconds
+        let result = RecordingResult(usable: finishedCleanly, durationSeconds: seconds.isFinite ? max(0, seconds) : 0)
+        sessionQueue.async {
+            let finished = self.recordingFinished
+            self.recordingStarted = nil
+            self.recordingFinished = nil
+            Task { @MainActor in
+                self.isRecording = false
+                finished?(result)
+            }
+            self.finishStopIfIdle()
+            self.recordingKeepAlive = nil
         }
     }
 }

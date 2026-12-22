@@ -252,6 +252,7 @@ struct EvidenceTimelineView: View {
                                 EvidenceDetailView(capture: capture)
                             } label: {
                                 CaptureThumb(capture: capture, size: 74)
+                                    .accessibilityLabel(Text(verbatim: "\(capture.placeTitle), \(Formatters.dateTime.string(from: capture.capturedAt))"))
                                     .overlay(alignment: .bottomTrailing) {
                                         if capture.newDamage {
                                             Image(systemName: "exclamationmark.triangle.fill")

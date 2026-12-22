@@ -19,6 +19,12 @@ struct EvidenceDetailView: View {
     @State private var savingToPhotos = false
     @State private var savedToPhotos = false
     @State private var saveError: String?
+    @State private var showingOriginal = false
+    @State private var verifying = false
+    @ObservedObject private var pipeline = CapturePipeline.shared
+
+    /// Rooms this capture can be filed under. The room is a label, not part of the seal, so moving it breaks nothing.
+    private var roomChoices: [Room] { capture.stay?.orderedRooms ?? [] }
 
     /// The free first proof can be inspected in full, but saving and sharing need a plan.
     private var exportLocked: Bool { store.plan == nil }
@@ -117,19 +123,18 @@ struct EvidenceDetailView: View {
                         if !capture.imported {
                             Button {
                                 Haptics.tap()
-                                check = Sealer.verify(capture)
-                                if capture.kind == .photo {
-                                    inspection = ForensicImagePackager.inspect(fileURL: capture.fileURL)
-                                }
+                                Task { await verify() }
                             } label: {
                                 Text(verbatim: L("seal.verify"))
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 44)
                                     .background(BC.Color.sealed, in: Capsule())
+                                    .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
+                            .disabled(verifying)
                         }
                     }
 
@@ -169,8 +174,25 @@ struct EvidenceDetailView: View {
                 if let shot = capture.sessionShot {
                     detailRow(L("report.walkthrough"), symbol: "list.number", value: "#\(shot)")
                 }
-                if let room = capture.room {
-                    detailRow(L("evidence.room"), symbol: room.symbol, value: room.displayName)
+                if let seconds = capture.durationSeconds {
+                    detailRow(L("evidence.duration"), symbol: "stopwatch", value: ReportBuilder.elapsedLabel(seconds))
+                }
+                if let recovered = capture.recoveredAt {
+                    detailRow(L("evidence.recovered"), symbol: "arrow.clockwise.circle", value: Formatters.dateTime.string(from: recovered))
+                }
+                if roomChoices.isEmpty {
+                    detailRow(L("evidence.room"), symbol: capture.room?.symbol ?? "camera.viewfinder", value: capture.placeTitle)
+                } else {
+                    Picker(selection: roomSelection) {
+                        Text(verbatim: L("capture.free")).tag(UUID?.none)
+                        ForEach(roomChoices) { Text(verbatim: $0.displayName).tag(UUID?.some($0.id)) }
+                    } label: {
+                        Label {
+                            Text(verbatim: L("evidence.fileUnder"))
+                        } icon: {
+                            Image(systemName: "folder").foregroundStyle(BC.Color.labelSecondary)
+                        }
+                    }
                 }
                 detailRow(L("evidence.phase"), symbol: "tag", value: L(capture.phase.labelKey))
                 if let addr = capture.placeLabel ?? inspection?.proof?.address, !addr.isEmpty {
@@ -251,6 +273,19 @@ struct EvidenceDetailView: View {
                 Text(verbatim: L("evidence.note.footer"))
             }
 
+            if capture.newDamage {
+                // What a damage claim asks for about the item itself.
+                Section {
+                    TextField(L("claim.item"), text: $capture.damageItem)
+                    TextField(L("claim.purchased"), text: $capture.damagePurchased)
+                    TextField(L("claim.cost"), text: $capture.damageCost)
+                } header: {
+                    Text(verbatim: L("claim.title"))
+                } footer: {
+                    Text(verbatim: L("claim.footer"))
+                }
+            }
+
             if capture.imported {
                 Section {
                     Button(L("evidence.delete"), role: .destructive) { confirmDelete = true }
@@ -262,27 +297,17 @@ struct EvidenceDetailView: View {
                 }
             }
         }
-        .navigationTitle(capture.room?.displayName ?? "")
+        .animation(BC.Motion.snappySpring, value: capture.newDamage)
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(capture.placeTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if exportLocked {
-                    Button {
-                        showingPaywall = true
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                } else {
-                    ShareLink(item: capture.originalURL ?? capture.fileURL) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                }
-            }
-        }
         .sheet(isPresented: $showingPaywall) {
             PaywallView().environmentObject(store)
         }
         .task { await load() }
+        .onChange(of: showingOriginal) { _, _ in loadPlayer() }
+        // The stamped copy is finished in the background; switch to it as soon as it is there.
+        .onChange(of: capture.stampedFileName) { _, _ in loadPlayer() }
         .onDisappear { try? modelContext.save() }
         .confirmationDialog(L("evidence.delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(L("evidence.delete"), role: .destructive, action: delete)
@@ -298,6 +323,7 @@ struct EvidenceDetailView: View {
         switch capture.kind {
         case .photo:
             if let image {
+                VStack(spacing: BC.Space.sm) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -306,8 +332,13 @@ struct EvidenceDetailView: View {
                         if !capture.imported { SealedBadge().padding(10) }
                     }
                     .overlay(alignment: .bottomLeading) {
-                        ProofStampStrip(lines: stampLines).padding(10)
+                        // Only when the file itself carries no stamp: two stamps on one picture look forged.
+                        if capture.originalFileName == nil || capture.stampFailed {
+                            ProofStampStrip(lines: stampLines).padding(10)
+                        }
                     }
+                stampMissingNote
+                }
             } else {
                 RoundedRectangle(cornerRadius: BC.Radius.md)
                     .fill(BC.Color.bgGrouped)
@@ -315,10 +346,58 @@ struct EvidenceDetailView: View {
                     .overlay { ProgressView() }
             }
         case .video:
-            VideoPlayer(player: player)
-                .frame(height: 320)
-                .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md))
+            VStack(spacing: BC.Space.sm) {
+                VideoPlayer(player: player)
+                    .frame(height: 320)
+                    .clipShape(RoundedRectangle(cornerRadius: BC.Radius.md))
+                if capture.stampedFileName != nil {
+                    Picker(L("evidence.source"), selection: $showingOriginal) {
+                        Text(verbatim: L("evidence.stampedCopy")).tag(false)
+                        Text(verbatim: L("evidence.original")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                } else if pipeline.stamping.contains(capture.id) {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(verbatim: L("evidence.stampingVideo"))
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(BC.Color.labelSecondary)
+                }
+                stampMissingNote
+            }
         }
+    }
+
+    /// Says so when a stamp is missing, instead of leaving it to be found out in a claim.
+    @ViewBuilder private var stampMissingNote: some View {
+        if capture.stampFailed && !pipeline.stamping.contains(capture.id) {
+            Label(L("evidence.stampMissing"), systemImage: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(BC.Color.warning)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var roomSelection: Binding<UUID?> {
+        Binding(get: { capture.room?.id }, set: { id in
+            Haptics.selection()
+            capture.room = roomChoices.first { $0.id == id }
+            try? modelContext.save()
+        })
+    }
+
+    private func loadPlayer() {
+        guard capture.kind == .video else { return }
+        player?.pause()
+        player = AVPlayer(url: showingOriginal ? capture.fileURL : capture.presentationURL)
+    }
+
+    private func verify() async {
+        verifying = true
+        defer { verifying = false }
+        check = await Sealer.verifyInBackground(capture)
     }
 
     private func shareLabel(locked: Bool) -> some View {
@@ -329,7 +408,7 @@ struct EvidenceDetailView: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, minHeight: 44)
-        .background(BC.Color.brandGradient, in: Capsule())
+        .background(BC.Color.actionGradient, in: Capsule())
     }
 
     @ViewBuilder private func checkResult(_ check: SealCheck) -> some View {
@@ -382,7 +461,7 @@ struct EvidenceDetailView: View {
             image = result.0
             inspection = result.1
         case .video:
-            player = AVPlayer(url: url)
+            loadPlayer()
         }
     }
 

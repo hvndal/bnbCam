@@ -73,16 +73,21 @@ struct RootView: View {
     @State private var reportsPath = NavigationPath()
     @State private var settingsPath = NavigationPath()
     @State private var showingQuickCamera = false
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var pipeline = CapturePipeline.shared
 
-    /// Most relevant stay to launch directly into from the floating Camera FAB.
+    /// The stay happening today. Never a past or future one: a picture filed under the wrong stay is worse than
+    /// one in Quick captures.
     private var activeStay: Stay? {
-        stays.first(where: { $0.bucket() == .now }) ?? stays.first
+        stays.first { $0.bucket() == .now && !$0.isQuickCapture }
     }
 
     /// Hide the floating Camera FAB whenever a child detail view is pushed so it never overlaps toolbars/buttons.
     private var showsFloatingCameraFAB: Bool {
         switch selectedTab {
-        case 0: return staysPath.isEmpty
+        // The empty Stays screen has its own camera button.
+        case 0: return staysPath.isEmpty && !stays.isEmpty
         case 1: return timelinePath.isEmpty
         case 2: return reportsPath.isEmpty
         case 3: return settingsPath.isEmpty
@@ -114,9 +119,9 @@ struct RootView: View {
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(BC.Color.brandGradient)
-                            .frame(width: 58, height: 58)
-                            .shadow(color: BC.Color.brand.opacity(0.42), radius: 14, y: 6)
+                            .fill(BC.Color.actionGradient)
+                            .frame(width: 60, height: 60)
+                            .shadow(color: BC.Color.actionDeep.opacity(0.40), radius: 14, y: 6)
                             .overlay(Circle().stroke(.white.opacity(0.28), lineWidth: 1.2))
                         Image(systemName: "camera.fill")
                             .font(.title3.weight(.semibold))
@@ -127,18 +132,36 @@ struct RootView: View {
                 .background { if !FreeProof.isUsed { FabHalo() } }
                 .padding(.trailing, 18)
                 .padding(.bottom, 86)
-                .accessibilityLabel(Text(verbatim: L("capture.photo")))
+                .accessibilityLabel(Text(verbatim: L("stays.photoNow")))
                 .transition(.scale(scale: 0.78).combined(with: .opacity))
             }
         }
         .animation(BC.Motion.snappySpring, value: showsFloatingCameraFAB)
+        .overlay(alignment: .top) {
+            if let notice = pipeline.notice {
+                CaptureNoticeBanner(notice: notice) {
+                    pipeline.notice = nil
+                    Task { await pipeline.copyOwedToPhotos(in: modelContext, askPermission: true) }
+                } onClose: {
+                    pipeline.notice = nil
+                }
+                .padding(.horizontal, BC.Space.md)
+                .padding(.top, BC.Space.xs)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(BC.Motion.snappySpring, value: pipeline.notice)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // Finish anything a crash, a call or a full battery left behind, before the user notices.
+            if phase == .active { Task { await pipeline.resume(in: modelContext) } }
+        }
         .onChange(of: selectedTab) { _, _ in Haptics.selection() }
         .fullScreenCover(isPresented: $showingQuickCamera) {
-            CaptureView(stay: activeStay, phase: .checkIn, startRoom: nil)
+            CaptureView(stay: activeStay, phase: activeStay?.suggestedPhase() ?? .checkIn)
                 .environmentObject(store)
         }
         .fullScreenCover(isPresented: $showingFirstProof) {
-            CaptureView(stay: stays.first, phase: .checkIn, startRoom: nil, firstProof: true)
+            CaptureView(stay: stays.first { !$0.isQuickCapture }, phase: .checkIn, startRoom: nil, firstProof: true)
                 .environmentObject(store)
         }
         .task {
@@ -158,8 +181,8 @@ struct FabHalo: View {
 
     var body: some View {
         Circle()
-            .stroke(BC.Color.brand.opacity(0.45), lineWidth: 2)
-            .frame(width: 58, height: 58)
+            .stroke(BC.Color.action.opacity(0.45), lineWidth: 2)
+            .frame(width: 60, height: 60)
             .scaleEffect(out ? 1.55 : 1)
             .opacity(out ? 0 : 0.7)
             .allowsHitTesting(false)

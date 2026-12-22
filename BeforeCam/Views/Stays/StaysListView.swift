@@ -22,9 +22,16 @@ struct StaysListView: View {
     @State private var searchText = ""
     @State private var showingNewStay = false
     @State private var showingPaywall = false
-    @State private var showingPreviewCamera = false
-    @State private var quickCameraStay: Stay?
-    @State private var quickCameraPhase: Phase = .checkIn
+    /// What the camera opens with. One value, so it can never open with half of an older one.
+    private struct CameraRequest: Identifiable {
+        let id = UUID()
+        var stay: Stay?
+        var phase: Phase = .checkIn
+        var freeform = false
+    }
+    @State private var cameraRequest: CameraRequest?
+    /// Set by the New stay sheet, opened once that sheet has closed.
+    @State private var cameraAfterSheet: CameraRequest?
     @State private var stayToDelete: Stay?
     @State private var revealed = false
     @AppStorage("guideHidden_v1") private var guideHidden = false
@@ -49,16 +56,17 @@ struct StaysListView: View {
                         banner
                             .softReveal(revealed, delay: 0.04, offsetY: 12)
                     }
-                    if !guideHidden {
+                    // With nothing here yet the empty state is the guide. Two sets of the same buttons would compete.
+                    if !guideHidden && !stays.isEmpty {
                         GettingStartedGuide(
                             hasPlace: !stays.isEmpty,
                             hasPhotos: stays.contains { !$0.captures.isEmpty },
                             reportOpened: guideReportOpened,
                             onAddPlace: { startNewStay() },
                             onTakePhotos: {
-                                quickCameraStay = stays.first(where: { $0.bucket() == .now }) ?? stays.first
-                                quickCameraPhase = .checkIn
-                                showingPreviewCamera = true
+                                let places = stays.filter { !$0.isQuickCapture }
+                                let stay = places.first(where: { $0.bucket() == .now }) ?? places.first
+                                cameraRequest = CameraRequest(stay: stay, phase: stay?.suggestedPhase() ?? .checkIn)
                             },
                             onSendReport: {
                                 if let stay = stays.first(where: { !$0.captures.isEmpty }) {
@@ -75,9 +83,7 @@ struct StaysListView: View {
                             onNew: { startNewStay() },
                             onCamera: {
                                 Haptics.tap()
-                                quickCameraStay = nil
-                                quickCameraPhase = .checkIn
-                                showingPreviewCamera = true
+                                cameraRequest = CameraRequest(freeform: true)
                             }
                         )
                         .softReveal(revealed, delay: 0.06, offsetY: 16)
@@ -105,34 +111,27 @@ struct StaysListView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { startNewStay() } label: {
                         Image(systemName: "plus")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
-                            .background(BC.Color.brandGradient, in: Circle())
                     }
+                    .tint(BC.Color.brand)
                     .accessibilityLabel(Text(verbatim: L("stays.new")))
                 }
             }
             .sheet(isPresented: $showingNewStay, onDismiss: {
-                if quickCameraStay != nil {
-                    showingPreviewCamera = true
-                }
+                cameraRequest = cameraAfterSheet
+                cameraAfterSheet = nil
             }) {
                 NewStaySheet { created in
-                    if created.scope == .specificArea {
-                        quickCameraStay = created
-                        quickCameraPhase = .checkIn
+                    // Focused and free-form stays have nothing to set up, so the camera is the next step.
+                    if created.scope != .wholeProperty {
+                        cameraAfterSheet = CameraRequest(stay: created, phase: created.suggestedPhase(),
+                                                         freeform: created.scope == .freeform)
                     }
                 }
                 .environmentObject(store)
             }
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
-            .fullScreenCover(isPresented: $showingPreviewCamera, onDismiss: {
-                quickCameraStay = nil
-                quickCameraPhase = .checkIn
-            }) {
-                let targetStay = quickCameraStay ?? stays.first
-                CaptureView(stay: targetStay, phase: quickCameraPhase, startRoom: targetStay?.orderedRooms.first)
+            .fullScreenCover(item: $cameraRequest) { request in
+                CaptureView(stay: request.stay, phase: request.phase, freeform: request.freeform)
                     .environmentObject(store)
             }
             .task(id: cleanupDays) { await ReminderScheduler.resync(stays) }
@@ -169,6 +168,7 @@ struct StaysListView: View {
 
     private func deleteStay(_ stay: Stay) {
         ReminderScheduler.cancel(for: stay.id)
+        CapturePipeline.shared.journal.discard(stayID: stay.id)
         for capture in stay.captures { EvidenceStore.shared.deleteFiles(of: capture) }
         modelContext.delete(stay)
         try? modelContext.save()
@@ -187,9 +187,7 @@ struct StaysListView: View {
                         stay: stay,
                         onLaunchCamera: { phase in
                             Haptics.tap()
-                            quickCameraStay = stay
-                            quickCameraPhase = phase
-                            showingPreviewCamera = true
+                            cameraRequest = CameraRequest(stay: stay, phase: phase)
                         },
                         onCompare: {
                             Haptics.tap()
@@ -222,7 +220,7 @@ struct StaysListView: View {
 
     /// Green banner for the most recent sealed check-in, as in the design.
     private var latestSealBanner: AnyView? {
-        guard let stay = stays.first(where: { $0.bucket() == .now }),
+        guard let stay = stays.first(where: { $0.bucket() == .now && !$0.isQuickCapture }),
               let last = stay.captures.filter({ $0.phase == .checkIn && !$0.imported }).max(by: { $0.capturedAt < $1.capturedAt }) else { return nil }
         return AnyView(
             NavigationLink(value: stay) {
@@ -328,9 +326,11 @@ struct StayCard: View {
                             Image(systemName: "ellipsis")
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(BC.Color.labelPrimary)
-                                .frame(width: 32, height: 32)
-                                .glassCard(radius: 16)
+                                .frame(width: 44, height: 44)
+                                .glassCard(radius: 22)
+                                .contentShape(Circle())
                         }
+                        .accessibilityLabel(Text(verbatim: stay.name))
                     }
                 }
                 .padding(BC.Space.sm)
@@ -353,7 +353,7 @@ struct StayCard: View {
                 .foregroundStyle(BC.Color.labelSecondary)
 
                 HStack(spacing: 6) {
-                    if stay.capturedRoomCount(for: .checkIn) > 0 {
+                    if !stay.chain.isEmpty {
                         StatusPill(verbatim: L("seal.sealed"), systemImage: "checkmark.shield.fill", tone: .sealed)
                     }
                     StatusPill(verbatim: L(stay.role.labelKey), systemImage: "person", tone: .neutral)
@@ -386,7 +386,7 @@ struct StayCard: View {
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
-                Image(systemName: stay.scope == .specificArea ? "scope" : stay.type.symbol)
+                Image(systemName: stay.scope == .wholeProperty ? stay.type.symbol : stay.scope.symbol)
                     .font(.system(size: 46))
                     .foregroundStyle(BC.Color.brand.opacity(0.65))
             }
@@ -414,13 +414,14 @@ private struct EmptyStaysView: View {
             .padding(.top, BC.Space.sm)
 
             VStack(spacing: BC.Space.sm) {
-                Button(action: onNew) {
-                    Label(L("stays.new"), systemImage: "plus")
+                // Pictures first: nothing has to be set up before the first one is safe.
+                Button(action: onCamera) {
+                    Label(L("stays.photoNow"), systemImage: "camera.fill")
                 }
                 .buttonStyle(PrimaryButtonStyle())
 
-                Button(action: onCamera) {
-                    Label(L("capture.photo"), systemImage: "camera.viewfinder")
+                Button(action: onNew) {
+                    Label(L("stays.new"), systemImage: "plus")
                 }
                 .buttonStyle(SecondaryPillButtonStyle())
             }
@@ -433,7 +434,7 @@ private struct EmptyStaysView: View {
 }
 
 /// Countdown badges for the two claim deadlines after check-out: the 14-day guest claim window and the
-/// 30-day host damage-protection deadline. Wording is generic; no booking platform is named.
+/// 30-day host damage-protection deadline (hosts ask the guest within 14 days and file with evidence within 30). Wording is generic; no booking platform is named.
 struct DeadlineBadges: View {
     let stay: Stay
     var compact = false

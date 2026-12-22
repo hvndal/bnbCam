@@ -22,7 +22,8 @@ Last updated: 2026-12-05. This page is older than the plans, onboarding and Expo
 - iOS 18.0 minimum, built with Xcode 26; Liquid Glass (`glassEffect`) on iOS 26 with a material fallback.
 - Swift 5 language mode, zero third-party dependencies, XcodeGen project.
 - Sealing: `seal = SHA256(previous + "\n" + canonical metadata + "\n" + fileHash)`, genesis 64 zeros. Notes and the damage flag are not sealed. Sealed captures can only be deleted with their whole stay; imported photos are marked not sealed and can be deleted.
-- Original files are never modified; the date/time/place stamp is drawn only in the PDF.
+- Original files are never modified. The date/time/place stamp is only ever on a separate copy (photo proof JPEG, stamped video) or in the PDF.
+- One action colour: `BC.Color.action` (rust) marks the main button and nothing else. See `docs/SCREEN-AUDIT.md`.
 - No photo-library permission (PhotosPicker); camera required, location optional.
 - Translations ship as final; the owner does not want native-review gating.
 

@@ -41,6 +41,8 @@ struct GettingStartedGuide: View {
                     Text(verbatim: L("guide.hide"))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(BC.Color.labelSecondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -98,7 +100,7 @@ struct GettingStartedGuide: View {
         return HStack(alignment: .top, spacing: BC.Space.sm) {
             ZStack {
                 Circle()
-                    .fill(done ? BC.Color.sealed : (active ? BC.Color.rust : BC.Color.oat))
+                    .fill(done ? BC.Color.sealed : (active ? BC.Color.brand : BC.Color.oat))
                     .frame(width: 30, height: 30)
                 if done {
                     Image(systemName: "checkmark")
@@ -107,7 +109,7 @@ struct GettingStartedGuide: View {
                 } else {
                     Text(verbatim: "\(number)")
                         .font(BC.Typeface.display(15))
-                        .foregroundStyle(active ? BC.Color.cream : BC.Color.labelSecondary)
+                        .foregroundStyle(active ? BC.Color.bgSecondary : BC.Color.labelSecondary)
                 }
             }
 
@@ -126,13 +128,8 @@ struct GettingStartedGuide: View {
                         run()
                     } label: {
                         Text(verbatim: action)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
-                            .background(BC.Color.royal, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(CompactActionButtonStyle())
                     .padding(.top, 2)
                 }
             }
@@ -141,7 +138,7 @@ struct GettingStartedGuide: View {
         .padding(.vertical, 10)
         .opacity(shown >= number ? 1 : 0)
         .offset(y: shown >= number ? 0 : 10)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -154,7 +151,7 @@ struct AddPlaceCard: View {
             HStack(spacing: BC.Space.sm) {
                 Image(systemName: "plus")
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(BC.Color.brand)
+                    .foregroundStyle(BC.Color.royal)
                     .frame(width: 40, height: 40)
                     .background(BC.Color.oat, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
@@ -174,6 +171,6 @@ struct AddPlaceCard: View {
                     .strokeBorder(BC.Color.oatShadow, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableCardStyle())
     }
 }

@@ -92,6 +92,23 @@ enum ReportBuilder {
         return paths
     }
 
+    /// The copy with the time printed on it, when the file exists. Never the original.
+    static func stampedCopy(of capture: Capture) -> URL? {
+        let url: URL?
+        switch capture.kind {
+        case .photo: url = capture.originalFileName != nil && !capture.stampFailed ? capture.fileURL : nil
+        case .video: url = capture.stampedURL
+        }
+        return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+    }
+
+    /// "…/001_Kitchen.heic" becomes "…/001_Kitchen_time-stamped.jpg".
+    static func stampedCopyPath(for capture: Capture, original: String) -> String? {
+        let name = capture.kind == .video ? capture.stampedFileName : capture.fileName
+        guard let ext = name.map({ ($0 as NSString).pathExtension.lowercased() }), !ext.isEmpty else { return nil }
+        return (original as NSString).deletingPathExtension + "_time-stamped." + ext
+    }
+
     static func sortedCaptures(of stay: Stay, phases: Set<Phase>) -> [Capture] {
         stay.captures
             .filter { phases.contains($0.phase) }
@@ -122,7 +139,14 @@ enum ReportBuilder {
             guard fm.fileExists(atPath: source.path) else { continue }
             let destination = folder.appendingPathComponent(relative)
             try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if (try? fm.copyItem(at: source, to: destination)) != nil { exported.insert(capture.id) }
+            // A packet that quietly misses a file is worse than an error message, so a failed copy stops the export.
+            try fm.copyItem(at: source, to: destination)
+            exported.insert(capture.id)
+
+            // The time-stamped copy goes next to its original: the original proves, the copy explains itself.
+            if let copy = stampedCopy(of: capture), let name = stampedCopyPath(for: capture, original: relative) {
+                try fm.copyItem(at: copy, to: folder.appendingPathComponent(name))
+            }
         }
 
         let manifest = folder.appendingPathComponent("manifest.json")
@@ -427,10 +451,13 @@ enum ReportBuilder {
             let flagged = captures.filter(\.newDamage)
             if !flagged.isEmpty {
                 let itemsText = flagged.map { item -> String in
-                    let roomTitle = item.room?.displayName ?? "–"
+                    let roomTitle = item.placeTitle
                     let note = item.note.trimmingCharacters(in: .whitespacesAndNewlines)
                     let timeStr = Formatters.stamp(item.capturedAt, timeZoneID: item.timeZoneID)
-                    return "• \(roomTitle) (\(L(item.phase.labelKey))) · \(timeStr)" + (note.isEmpty ? "" : "\n  \(note)")
+                    let claim = item.damageSummary
+                    return "• \(roomTitle) (\(L(item.phase.labelKey))) · \(timeStr)"
+                        + (claim.isEmpty ? "" : "\n  \(claim)")
+                        + (note.isEmpty ? "" : "\n  \(note)")
                 }.joined(separator: "\n")
 
                 let bodyHeight = measure(itemsText, font: .systemFont(ofSize: 9.5), width: width - 28)
@@ -511,7 +538,7 @@ enum ReportBuilder {
                 for capture in captures {
                     let inspected = inspections[capture.id]
                     var logLines: [String] = [
-                        "#\(capture.sequence) · \(L(capture.phase.labelKey)) · \(capture.room?.displayName ?? "-") · \(exportName(capture))",
+                        "#\(capture.sequence) · \(L(capture.phase.labelKey)) · \(capture.placeTitle) · \(exportName(capture))",
                         "UTC \(Sealer.iso8601.string(from: capture.capturedAt)) · \(capture.timeZoneID) · \(timeLabel(capture))",
                     ]
                     if let offset = capture.clockOffsetSeconds {
@@ -562,7 +589,7 @@ enum ReportBuilder {
                     let lines = session.shots.enumerated().map { index, shot -> String in
                         let number = shot.sessionShot ?? (index + 1)
                         let position = String(format: "%02d/%02d", locale: Locale(identifier: "en_US_POSIX"), number, total)
-                        return "\(position)  \(clock(shot.capturedAt, timeZoneID: shot.timeZoneID))  \(shot.room?.displayName ?? "–")"
+                        return "\(position)  \(clock(shot.capturedAt, timeZoneID: shot.timeZoneID))  \(shot.placeTitle)"
                     }
                     // Kept in short runs so a long walkthrough can break across pages.
                     for start in stride(from: 0, to: lines.count, by: 12) {
@@ -576,7 +603,7 @@ enum ReportBuilder {
             sectionTitle(L("report.summary.title"))
             text(L("report.summary.intro"), font: .systemFont(ofSize: 8.5), color: Ink.muted, spacing: 10)
             for capture in captures {
-                let head = "#\(capture.sequence)  \(exportName(capture))  ·  \(L(capture.phase.labelKey))  ·  \(capture.room?.displayName ?? "–")"
+                let head = "#\(capture.sequence)  \(exportName(capture))  ·  \(L(capture.phase.labelKey))  ·  \(capture.placeTitle)"
                 let status = "\(sourceLabel(capture))  ·  \(timeLabel(capture))  ·  \(accuracyLabel(capture))"
                 let hash = "SHA-256  \(originalHash(capture))"
                 let headFont = UIFont.systemFont(ofSize: 8.5, weight: .semibold)
@@ -610,7 +637,9 @@ enum ReportBuilder {
         if let heading = cap.heading { where_ += " · \(Formatters.heading(heading))" }
         lines.append(where_)
         lines.append("SHA-256 \(shortHash(cap))…")
+        if let seconds = cap.durationSeconds { lines.append("\(L("evidence.duration")): \(elapsedLabel(seconds))") }
         if cap.newDamage { lines.append(L("compare.newDamage")) }
+        if !cap.damageSummary.isEmpty { lines.append(cap.damageSummary) }
         let note = cap.note.trimmingCharacters(in: .whitespacesAndNewlines)
         if !note.isEmpty { lines.append(note) }
         return lines.joined(separator: "\n")
@@ -657,7 +686,7 @@ enum ReportBuilder {
                 }
                 image.draw(in: drawRect)
                 // Photos taken since build 2 carry the watermark in the file itself; older ones get it drawn here.
-                let alreadyStamped = cap.originalFileName != nil
+                let alreadyStamped = (cap.originalFileName != nil && !cap.stampFailed) || cap.stampedFileName != nil
                     || ((cap.kind == .photo) && ForensicImagePackager.inspect(fileURL: cap.fileURL).hasVisualStamp)
                 if options.burnInStamp && !alreadyStamped { drawStamp(for: cap, in: drawRect) }
             }
@@ -698,7 +727,7 @@ enum ReportBuilder {
             let imageWidth = min(width, imageHeight * image.size.width / max(image.size.height, 1))
             let rect = CGRect(x: margin, y: currentY(), width: imageWidth, height: imageHeight)
             image.draw(in: rect)
-            let alreadyStamped = capture.originalFileName != nil
+            let alreadyStamped = (capture.originalFileName != nil && !capture.stampFailed) || capture.stampedFileName != nil
                 || ((capture.kind == .photo) && (inspection?.hasVisualStamp ?? false))
             if options.burnInStamp && !alreadyStamped { drawStamp(for: capture, in: rect) }
             if capture.kind == .video {
@@ -719,7 +748,9 @@ enum ReportBuilder {
         if let heading = capture.heading { location += " · \(L("meta.heading")): \(Formatters.heading(heading))" }
         lines.append(location)
         lines.append("SHA-256 \(shortHash(capture))… · \(sourceLabel(capture)) · \(timeLabel(capture))")
+        if let seconds = capture.durationSeconds { lines.append("\(L("evidence.duration")): \(elapsedLabel(seconds))") }
         if capture.newDamage { lines.append(L("compare.newDamage")) }
+        if !capture.damageSummary.isEmpty { lines.append(capture.damageSummary) }
         if !capture.note.isEmpty { lines.append(capture.note) }
         _ = text(lines.joined(separator: "\n"), .monospacedSystemFont(ofSize: 7.5, weight: .regular), capture.newDamage ? Ink.danger : Ink.muted, 14)
     }
@@ -848,6 +879,17 @@ enum Manifest {
             if let exposure = capture.exposureSeconds { item["exposure_s"] = exposure }
             if let width = capture.pixelWidth { item["pixel_width"] = width }
             if let height = capture.pixelHeight { item["pixel_height"] = height }
+            if let seconds = capture.durationSeconds { item["duration_s"] = seconds }
+            if let recovered = capture.recoveredAt { item["recovered_at_utc"] = Sealer.iso8601.string(from: recovered) }
+            if capture.stampFailed { item["stamp_missing"] = true }
+            if let hash = capture.stampedHash { item["stamped_copy_sha256"] = hash }
+            if exported?.contains(capture.id) == true, ReportBuilder.stampedCopy(of: capture) != nil,
+               let copy = ReportBuilder.stampedCopyPath(for: capture, original: path) {
+                item["stamped_copy_file"] = copy
+            }
+            if !capture.damageItem.isEmpty { item["damaged_item"] = capture.damageItem }
+            if !capture.damagePurchased.isEmpty { item["damaged_item_purchased"] = capture.damagePurchased }
+            if !capture.damageCost.isEmpty { item["damaged_item_cost"] = capture.damageCost }
             if let session = capture.sessionID { item["session_id"] = session }
             if let shot = capture.sessionShot { item["session_shot"] = shot }
             if capture.kind == .photo {

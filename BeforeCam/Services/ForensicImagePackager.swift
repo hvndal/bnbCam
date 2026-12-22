@@ -145,6 +145,8 @@ enum ForensicImagePackager {
         let data: Data
         let fileExtension: String
         let proof: EmbeddedProof
+        /// True only when the stamp really is on the pixels of `data`.
+        let stamped: Bool
     }
 
     // MARK: - Package Captured Photo
@@ -164,7 +166,7 @@ enum ForensicImagePackager {
         let utcString = Sealer.iso8601.string(from: input.capturedAt)
 
         // Atomically resolve the hardware key ONCE and sign the canonical payload embedding that exact public key
-        func makeProof(pubKey: String, hwBacked: Bool, signature: String) -> EmbeddedProof {
+        func makeProof(stamped: Bool, pubKey: String, hwBacked: Bool, signature: String) -> EmbeddedProof {
             EmbeddedProof(
                 format: "beforecam-proof/2",
                 stayID: input.stayID.uuidString,
@@ -188,7 +190,7 @@ enum ForensicImagePackager {
                 appVersion: input.appVersion,
                 rawSensorSHA256: rawHash,
                 previousSeal: input.previousSeal,
-                visualStampBurnedIn: input.burnInStamp,
+                visualStampBurnedIn: stamped,
                 optics: optics,
                 hardwareBackedKey: hwBacked,
                 publicKeyX963: pubKey,
@@ -196,19 +198,29 @@ enum ForensicImagePackager {
             )
         }
 
-        let finalSig = SecureEnclaveSigner.signCanonical { pubKey, hwBacked in
-            makeProof(pubKey: pubKey, hwBacked: hwBacked, signature: "").canonicalSigningPayload
+        func signProof(stamped: Bool) -> EmbeddedProof {
+            let signature = SecureEnclaveSigner.signCanonical { pubKey, hwBacked in
+                makeProof(stamped: stamped, pubKey: pubKey, hwBacked: hwBacked, signature: "").canonicalSigningPayload
+            }
+            return makeProof(
+                stamped: stamped,
+                pubKey: signature?.publicKeyX963Base64 ?? "",
+                hwBacked: signature?.hardwareBacked ?? false,
+                signature: signature?.signatureDERBase64 ?? ""
+            )
         }
-        let signedProof = makeProof(
-            pubKey: finalSig?.publicKeyX963Base64 ?? "",
-            hwBacked: finalSig?.hardwareBacked ?? false,
-            signature: finalSig?.signatureDERBase64 ?? ""
-        )
+        /// When the picture cannot be drawn or encoded, the copy is the camera's file as is, and its proof says so.
+        func unstampedResult() -> PackagedResult {
+            PackagedResult(data: input.rawPhotoData,
+                           fileExtension: CaptureRecorder.imageExtension(for: input.rawPhotoData),
+                           proof: signProof(stamped: false),
+                           stamped: false)
+        }
+        let signedProof = signProof(stamped: input.burnInStamp)
 
         // Render upright image with burned-in forensic evidence banner (if burnInStamp is ON)
         guard let baseImage = UIImage(data: input.rawPhotoData) else {
-            let ext = CaptureRecorder.imageExtension(for: input.rawPhotoData)
-            return PackagedResult(data: input.rawPhotoData, fileExtension: ext, proof: signedProof)
+            return unstampedResult()
         }
 
         let outputImage: UIImage
@@ -220,11 +232,10 @@ enum ForensicImagePackager {
 
         let metadata = buildEnrichedMetadata(base: sourceProps, input: input, proof: signedProof, finalPixelSize: outputImage.size)
         if let encoded = encodeImage(outputImage, metadata: metadata, preferJPEG: input.proofCopyAsJPEG) {
-            return PackagedResult(data: encoded.data, fileExtension: encoded.ext, proof: signedProof)
+            return PackagedResult(data: encoded.data, fileExtension: encoded.ext, proof: signedProof, stamped: input.burnInStamp)
         }
 
-        let ext = CaptureRecorder.imageExtension(for: input.rawPhotoData)
-        return PackagedResult(data: input.rawPhotoData, fileExtension: ext, proof: signedProof)
+        return unstampedResult()
     }
 
     // MARK: - Read & Verify Embedded Metadata Straight From Any Saved Photo

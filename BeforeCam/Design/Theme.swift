@@ -40,7 +40,15 @@ enum BC {
         static let sealGlow = dynamic(light: 0x34D98A, dark: 0x6FF0B0)
         static let oatLight = dynamic(light: 0xFFF8E8, dark: 0x2A3166)
 
-        /// Brand fill for buttons and badges: royal at the top, royalDeep at the bottom. It stops at royal, not
+        /// The one colour that means "do this next". Used only by the main button of a screen, never for status,
+        /// decoration or selection, so the eye always lands on it. White on it is 4.85:1 at the lightest point.
+        static let action = SwiftUI.Color(uiColor: UIColor(hex: 0xB5562B))
+        static let actionDeep = SwiftUI.Color(uiColor: UIColor(hex: 0x9C4520))
+        static var actionGradient: LinearGradient {
+            LinearGradient(colors: [action, actionDeep], startPoint: .top, endPoint: .bottom)
+        }
+
+        /// Brand fill for badges and selected chips: royal at the top, royalDeep at the bottom. It stops at royal, not
         /// royalLift, so white labels keep 12:1 contrast (royalLift gave only 5.2:1 in dark mode).
         /// Still a LinearGradient so existing call sites compile unchanged.
         static var brandGradient: LinearGradient {
@@ -167,7 +175,8 @@ extension View {
     }
 }
 
-/// Tactile primary filled button in luminous brand blue with spring press response.
+/// The main button. One per screen, always in `BC.Color.action`, with a spring press and a soft haptic.
+/// It stays opaque on purpose: tinted glass lets the page through and the label loses contrast.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -178,8 +187,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(
                 Capsule()
-                    .fill(BC.Color.brandGradient)
-                    .shadow(color: BC.Color.brand.opacity(isEnabled ? (configuration.isPressed ? 0.14 : 0.30) : 0),
+                    .fill(BC.Color.actionGradient)
+                    .shadow(color: BC.Color.actionDeep.opacity(isEnabled ? (configuration.isPressed ? 0.14 : 0.30) : 0),
                             radius: configuration.isPressed ? 6 : 14,
                             y: configuration.isPressed ? 2 : 6)
             )
@@ -190,7 +199,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             // Top-lit sheen, so the button reads as a lit surface and not a flat pill.
             .overlay(
                 Capsule()
-                    .fill(LinearGradient(colors: [Color.white.opacity(0.20), Color.white.opacity(0)],
+                    .fill(LinearGradient(colors: [Color.white.opacity(0.12), Color.white.opacity(0)],
                                          startPoint: .top, endPoint: .center))
                     .allowsHitTesting(false)
             )
@@ -247,6 +256,24 @@ struct CardScrollFade: ViewModifier {
 
 extension View {
     func cardScrollFade() -> some View { modifier(CardScrollFade()) }
+}
+
+/// The main button in a card or banner, where a full-width capsule would shout. Same colour, 44 pt tall.
+struct CompactActionButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 44)
+            .background(BC.Color.actionGradient, in: Capsule())
+            .contentShape(Capsule())
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(isEnabled ? 1 : 0.48)
+            .animation(BC.Motion.snappySpring, value: configuration.isPressed)
+    }
 }
 
 /// Subtle secondary tactile pill button.
@@ -422,9 +449,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .automatic: "Automatic"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .automatic: L("appearance.automatic")
+        case .light: L("appearance.light")
+        case .dark: L("appearance.dark")
         }
     }
 

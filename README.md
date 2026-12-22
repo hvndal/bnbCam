@@ -266,6 +266,9 @@ The SHA-256 of the original is computed at capture and sealed into the hash chai
 ### Stays, checklist, ghost overlay, deadlines
 
 - A stay has an optional guest or reference label. Exports are filed as `Property / YYYY-MM-DD_Guest / Check-In (Before)` and `Check-Out (After)`.
+- Free-form: the camera works without a stay or a room. Pictures taken before anything is set up go to "Quick captures"; rooms a home does not have can be skipped. See `docs/SCREEN-AUDIT.md`.
+- Every capture is written to an inbox on disk before it is stamped and sealed (`Services/CaptureJournal.swift`, `Services/CapturePipeline.swift`). Anything unfinished is completed at the next launch.
+- Videos are sealed as recorded. A second copy, `<id>-stamped.mp4`, carries a running clock.
 - "Quick turnover" when adding a stay creates seven areas: kitchen, bathroom, bedroom, living area, floors and walls, appliances, exterior.
 - At check-out, the camera shows the check-in photos of the same room. Tap one to lay it over the viewfinder at 30% (slider and on/off button) to match the angle.
 - Recent stays show two small countdowns after check-out: a 14-day guest claim window and a 30-day host damage protection deadline. The wording is generic on purpose and names no platform.

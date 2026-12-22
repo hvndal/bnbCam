@@ -17,23 +17,40 @@ struct CompareView: View {
     @State private var beforeIndex = 0
     @State private var afterIndex = 0
 
-    private var roomsToDisplay: [Room] {
-        let base = stay.orderedRooms
+    /// A room, or the pictures taken without one.
+    struct Space: Identifiable {
+        let id: UUID
+        let room: Room?
+        var displayName: String { room?.displayName ?? L("capture.free") }
+        var symbol: String { room?.symbol ?? "camera.viewfinder" }
+    }
+
+    private func captures(in space: Space, phase: Phase) -> [Capture] {
+        guard let room = space.room else { return stay.unfiledCaptures(phase: phase) }
+        return stay.captures(in: room, phase: phase)
+    }
+
+    private var roomsToDisplay: [Space] {
+        // Skipped rooms have nothing to compare unless something was taken there after all.
+        var base = stay.orderedRooms
+            .filter { room in !room.skipped || stay.captures.contains { $0.room?.id == room.id } }
+            .map { Space(id: $0.id, room: $0) }
+        if !stay.unfiledCaptures().isEmpty { base.append(Space(id: stay.id, room: nil)) }
         guard onlyDamage else { return base }
         return base.filter { room in
-            let afters = stay.captures(in: room, phase: .checkOut) + stay.captures(in: room, phase: .incident)
+            let afters = captures(in: room, phase: .checkOut) + captures(in: room, phase: .incident)
             return afters.contains(where: \.newDamage)
         }
     }
 
-    private var selectedRoom: Room? {
+    private var selectedRoom: Space? {
         if let id = selectedRoomID, let match = roomsToDisplay.first(where: { $0.id == id }) {
             return match
         }
         // Prefer first room that has both Before & After photos for immediate comparison
         return roomsToDisplay.first(where: {
-            !stay.captures(in: $0, phase: .checkIn).filter({ $0.kind == .photo }).isEmpty
-            && !(stay.captures(in: $0, phase: .checkOut) + stay.captures(in: $0, phase: .incident)).filter({ $0.kind == .photo }).isEmpty
+            !captures(in: $0, phase: .checkIn).filter({ $0.kind == .photo }).isEmpty
+            && !(captures(in: $0, phase: .checkOut) + captures(in: $0, phase: .incident)).filter({ $0.kind == .photo }).isEmpty
         }) ?? roomsToDisplay.first
     }
 
@@ -45,7 +62,7 @@ struct CompareView: View {
                 ContentUnavailableView {
                     Label(L("compare.title"), systemImage: "rectangle.split.2x1")
                 } description: {
-                    Text(verbatim: onlyDamage ? "No damage-flagged captures yet." : L("timeline.empty.body"))
+                    Text(verbatim: onlyDamage ? L("compare.noDamage") : L("timeline.empty.body"))
                 }
             } else if mode == .slider, let room = selectedRoom {
                 sliderComparison(for: room)
@@ -53,7 +70,7 @@ struct CompareView: View {
                 sideBySideList
             }
         }
-        .background(BC.Color.bgPrimary)
+        .brandCanvas()
         .navigationTitle(L("compare.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -85,7 +102,7 @@ struct CompareView: View {
                     HStack(spacing: 8) {
                         ForEach(roomsToDisplay) { room in
                             let active = selectedRoom?.id == room.id
-                            let hasDamage = (stay.captures(in: room, phase: .checkOut) + stay.captures(in: room, phase: .incident)).contains(where: \.newDamage)
+                            let hasDamage = (captures(in: room, phase: .checkOut) + captures(in: room, phase: .incident)).contains(where: \.newDamage)
                             Button {
                                 Haptics.selection()
                                 withAnimation(BC.Motion.snappySpring) {
@@ -104,7 +121,7 @@ struct CompareView: View {
                                     }
                                 }
                                 .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
+                                .frame(minHeight: 44)
                                 .foregroundStyle(active ? .white : BC.Color.labelPrimary)
                                 .background(active ? BC.Color.brandGradient : LinearGradient(colors: [BC.Color.bgSecondary, BC.Color.bgSecondary], startPoint: .top, endPoint: .bottom), in: Capsule())
                                 .overlay(Capsule().stroke(active ? Color.clear : BC.Color.separator, lineWidth: 0.8))
@@ -118,14 +135,13 @@ struct CompareView: View {
         }
         .padding(.horizontal, BC.Space.md)
         .padding(.vertical, BC.Space.xs)
-        .background(BC.Color.bgPrimary)
     }
 
     // MARK: - Interactive Split-Curtain Slider Mode
 
-    private func sliderComparison(for room: Room) -> some View {
-        let befores = stay.captures(in: room, phase: .checkIn).filter { $0.kind == .photo }
-        let afterPool = stay.captures(in: room, phase: .checkOut) + stay.captures(in: room, phase: .incident)
+    private func sliderComparison(for room: Space) -> some View {
+        let befores = captures(in: room, phase: .checkIn).filter { $0.kind == .photo }
+        let afterPool = captures(in: room, phase: .checkOut) + captures(in: room, phase: .incident)
         let afters = (onlyDamage ? afterPool.filter(\.newDamage) : afterPool).filter { $0.kind == .photo }
 
         let safeBefore = befores.isEmpty ? nil : befores[min(beforeIndex, befores.count - 1)]
@@ -180,7 +196,7 @@ struct CompareView: View {
                 Haptics.selection()
                 index.wrappedValue = (safe - 1 + count) % count
             } label: {
-                Image(systemName: "chevron.left").font(.caption.weight(.bold))
+                Image(systemName: "chevron.backward").font(.caption.weight(.bold)).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             Text(verbatim: "\(safe + 1)/\(count)")
                 .font(.caption.weight(.bold).monospacedDigit())
@@ -188,13 +204,24 @@ struct CompareView: View {
                 Haptics.selection()
                 index.wrappedValue = (safe + 1) % count
             } label: {
-                Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                Image(systemName: "chevron.forward").font(.caption.weight(.bold)).frame(width: 44, height: 44).contentShape(Rectangle())
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .buttonStyle(.plain)
+        .foregroundStyle(BC.Color.brand)
+        .padding(.leading, 12)
         .frame(maxWidth: .infinity)
         .surfaceCard(radius: 12)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityValue(Text(verbatim: "\(safe + 1)/\(count)"))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: index.wrappedValue = (safe + 1) % count
+            case .decrement: index.wrappedValue = (safe - 1 + count) % count
+            @unknown default: break
+            }
+        }
     }
 
     // MARK: - Classic Side-by-Side Grid Mode
@@ -202,8 +229,8 @@ struct CompareView: View {
     private var sideBySideList: some View {
         List {
             ForEach(roomsToDisplay) { room in
-                let before = stay.captures(in: room, phase: .checkIn)
-                let after = filtered(stay.captures(in: room, phase: .checkOut) + stay.captures(in: room, phase: .incident))
+                let before = captures(in: room, phase: .checkIn)
+                let after = filtered(captures(in: room, phase: .checkOut) + captures(in: room, phase: .incident))
                 Section {
                     CompareRow(before: onlyDamage ? [] : before, after: after)
                         .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
@@ -321,7 +348,7 @@ private struct BeforeAfterCurtain: View {
                         }
                         Spacer()
                         if effectiveZoom > 1.05 {
-                            Text(verbatim: String(format: "%.1f× · Double-tap to reset", effectiveZoom))
+                            Text(verbatim: String(format: "%.1f× · ", effectiveZoom) + L("compare.zoomReset"))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 10)
@@ -366,6 +393,14 @@ private struct BeforeAfterCurtain: View {
                 }
             }
             .frame(height: 410)
+            .accessibilityElement(children: .combine)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: splitFraction = min(0.95, splitFraction + 0.1)
+                case .decrement: splitFraction = max(0.05, splitFraction - 0.1)
+                @unknown default: break
+                }
+            }
         }
         .task(id: before?.id) {
             beforeImage = await loadImage(before)

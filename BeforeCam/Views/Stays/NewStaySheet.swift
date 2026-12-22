@@ -44,8 +44,9 @@ struct NewStaySheet: View {
         let hasName = !name.trimmingCharacters(in: .whitespaces).isEmpty
         guard hasName else { return false }
         switch scope {
-        case .wholeProperty:
-            return !selectedRooms.isEmpty || !customAreas.isEmpty
+        case .wholeProperty, .freeform:
+            // Rooms are a help, not a requirement. A stay without any is simply free-form.
+            return true
         case .specificArea:
             if useCustomFocusedArea {
                 return !focusedCustomName.trimmingCharacters(in: .whitespaces).isEmpty
@@ -58,7 +59,7 @@ struct NewStaySheet: View {
         NavigationStack {
             Form {
                 Section(L("scope.title")) {
-                    HStack(spacing: BC.Space.xs) {
+                    VStack(spacing: BC.Space.xs) {
                         ForEach(CaptureScope.allCases) { option in
                             scopeCard(option)
                         }
@@ -113,6 +114,7 @@ struct NewStaySheet: View {
                     }
                 }
 
+                if scope != .freeform {
                 Section {
                     Picker(L("roomcat.picker"), selection: $areaCategory) {
                         ForEach(RoomCategory.allCases) { cat in
@@ -138,15 +140,23 @@ struct NewStaySheet: View {
                         Text(verbatim: L("scope.whole.footer"))
                     }
                 }
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) {
+                Button(action: create) {
+                    Label(scope == .wholeProperty ? L("action.create") : L("action.startCamera"),
+                          systemImage: scope == .wholeProperty ? "checkmark" : "camera.fill")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!canCreate)
+                .padding(.horizontal, BC.Space.md)
+                .padding(.vertical, BC.Space.xs)
             }
             .navigationTitle(L("stays.new"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("action.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(scope == .specificArea ? L("action.startCamera") : L("action.create"), action: create)
-                        .disabled(!canCreate)
-                }
             }
             .onAppear { selectedRooms = RoomTemplateSettings.decode(templateRaw) }
             .onChange(of: checkIn) { _, newValue in
@@ -165,8 +175,7 @@ struct NewStaySheet: View {
                 scope = option
             }
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
+            HStack(spacing: BC.Space.sm) {
                     Image(systemName: option.symbol)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(active ? .white : BC.Color.brand)
@@ -178,18 +187,18 @@ struct NewStaySheet: View {
                                 RoundedRectangle(cornerRadius: 10, style: .continuous).fill(BC.Color.brandSoft)
                             }
                         }
-                    Spacer()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: option.title)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(BC.Color.labelPrimary)
+                        Text(verbatim: option.subtitle)
+                            .font(.caption)
+                            .foregroundStyle(BC.Color.labelSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
                     Image(systemName: active ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(active ? BC.Color.brand : BC.Color.labelTertiary)
-                }
-                Text(verbatim: option.title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(BC.Color.labelPrimary)
-                Text(verbatim: option.subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(BC.Color.labelSecondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,7 +208,8 @@ struct NewStaySheet: View {
                     .stroke(active ? BC.Color.brand : Color.clear, lineWidth: 2)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableCardStyle())
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     // MARK: - Whole Property Checklist Picker
@@ -324,7 +334,7 @@ struct NewStaySheet: View {
                         Image(systemName: symbol)
                             .font(.subheadline)
                             .foregroundStyle(active ? .white : BC.Color.labelSecondary)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                             .background(active ? BC.Color.brand : BC.Color.bgGrouped, in: Circle())
                     }
                     .buttonStyle(.plain)
@@ -362,6 +372,8 @@ struct NewStaySheet: View {
                 room.stay = stay
                 order += 1
             }
+        case .freeform:
+            break
         case .specificArea:
             if useCustomFocusedArea {
                 let custom = focusedCustomName.trimmingCharacters(in: .whitespacesAndNewlines)

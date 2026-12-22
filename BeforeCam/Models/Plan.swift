@@ -116,7 +116,7 @@ enum PlanRules {
     /// Properties that count against the plan: those with a current or upcoming stay.
     /// Past stays never count, and stay readable and exportable whatever the plan.
     static func activePlaces(in stays: [Stay], at date: Date = .now) -> Set<String> {
-        Set(stays.filter { $0.bucket(at: date) != .past }.map { placeKey($0.name) })
+        Set(stays.filter { !$0.isQuickCapture && $0.bucket(at: date) != .past }.map { placeKey($0.name) })
     }
 
     static func canAddStay(named name: String, activePlaces: Set<String>, plan: Plan?) -> Bool {

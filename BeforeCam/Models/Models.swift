@@ -39,12 +39,15 @@ enum StayRole: String, Codable, CaseIterable, Identifiable {
 /// Whether the user is documenting a full property or one focused area / spot check.
 enum CaptureScope: String, Codable, CaseIterable, Identifiable {
     case wholeProperty, specificArea
+    /// No room list at all: just take pictures, and file them under a room later if wanted.
+    case freeform
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .wholeProperty: L("scope.whole")
         case .specificArea: L("scope.area")
+        case .freeform: L("scope.free")
         }
     }
 
@@ -52,6 +55,7 @@ enum CaptureScope: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .wholeProperty: L("scope.whole.sub")
         case .specificArea: L("scope.area.sub")
+        case .freeform: L("scope.free.sub")
         }
     }
 
@@ -59,6 +63,7 @@ enum CaptureScope: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .wholeProperty: "house.fill"
         case .specificArea: "scope"
+        case .freeform: "camera.viewfinder"
         }
     }
 }
@@ -271,6 +276,8 @@ final class Stay {
     var createdAt: Date = Date()
     /// Guest name or booking reference for this stay. Optional; used for folder names and the report cover.
     var guestLabel: String = ""
+    /// Made by the camera itself for pictures taken without setting anything up. Never counts as a property.
+    var isQuickCapture: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \Room.stay) var rooms: [Room] = []
     @Relationship(deleteRule: .cascade, inverse: \Capture.stay) var captures: [Capture] = []
 
@@ -311,12 +318,32 @@ final class Stay {
         captures.filter { $0.room?.id == room.id && $0.phase == phase }.sorted { $0.capturedAt < $1.capturedAt }
     }
 
+    /// Free-form captures: taken without a room, or whose room was removed. Oldest first.
+    func unfiledCaptures(phase: Phase? = nil) -> [Capture] {
+        captures
+            .filter { $0.room == nil && (phase == nil || $0.phase == phase) }
+            .sorted { $0.capturedAt < $1.capturedAt }
+    }
+
+    /// Rooms this home really has. Skipped rooms stay in the list but never count as missing.
+    var activeRooms: [Room] { orderedRooms.filter { !$0.skipped } }
+
+    /// The next room that still needs a picture. Nil when every room is done or skipped.
+    func nextOpenRoom(for phase: Phase, after current: Room? = nil) -> Room? {
+        let rooms = activeRooms
+        let start = current.flatMap { room in rooms.firstIndex { $0.id == room.id } }.map { $0 + 1 } ?? 0
+        let rotated = Array(rooms[start...]) + Array(rooms[..<start])
+        return rotated.first { room in
+            room.id != current?.id && !captures.contains { $0.room?.id == room.id && $0.phase == phase }
+        }
+    }
+
     func capturedRoomCount(for phase: Phase) -> Int {
-        rooms.filter { room in captures.contains { $0.room?.id == room.id && $0.phase == phase } }.count
+        activeRooms.filter { room in captures.contains { $0.room?.id == room.id && $0.phase == phase } }.count
     }
 
     func capturedRoomCount(for phase: Phase, category: RoomCategory) -> Int {
-        rooms(in: category).filter { room in captures.contains { $0.room?.id == room.id && $0.phase == phase } }.count
+        rooms(in: category).filter { !$0.skipped }.filter { room in captures.contains { $0.room?.id == room.id && $0.phase == phase } }.count
     }
 
     /// Days remaining in the standard 14-day dispute / claim window after check-out (nil if not a past stay or expired).
@@ -372,6 +399,14 @@ final class Stay {
         captures.filter { !$0.imported }.sorted { $0.sequence < $1.sequence }
     }
 
+    /// What a camera opened today should be recording: the state on leaving once check-out day has come.
+    func suggestedPhase(at date: Date = .now) -> Phase {
+        guard !isQuickCapture else { return .checkIn }
+        let calendar = Calendar.current
+        let leaving = calendar.startOfDay(for: date) >= calendar.startOfDay(for: checkOut)
+        return leaving && !calendar.isDate(checkIn, inSameDayAs: checkOut) ? .checkOut : .checkIn
+    }
+
     enum Bucket { case now, upcoming, past }
     func bucket(at date: Date = .now) -> Bucket {
         let calendar = Calendar.current
@@ -390,6 +425,8 @@ final class Room {
     var customSymbol: String? = nil
     var categoryRaw: String = RoomCategory.core.rawValue
     var order: Int = 0
+    /// This home does not have the room, or the user does not want it. It stops counting as missing.
+    var skipped: Bool = false
     var stay: Stay?
 
     init(template: RoomTemplate, order: Int) {
@@ -491,8 +528,26 @@ final class Capture {
     /// One camera session (one walkthrough) and the position of this shot inside it.
     var sessionID: String?
     var sessionShot: Int?
-    /// Seal format: 1 covers the original fields, 2 also covers the signals above.
+    /// Seal format: 1 covers the original fields, 2 also covers the signals above, 3 adds the length of a video.
     var sealVersion: Int = 1
+
+    // Added in 1.1. All optional or defaulted so earlier captures keep loading.
+    /// Length of a video in seconds. `capturedAt` is its first frame.
+    var durationSeconds: Double?
+    /// A copy of the video with a running clock on every frame. Made after sealing; the sealed file is the untouched recording.
+    var stampedFileName: String?
+    var stampedHash: String?
+    /// True when the stamp could not be drawn on the proof copy, so nothing ever claims a stamp that is not there.
+    var stampFailed: Bool = false
+    /// Set when the app was interrupted before sealing and finished the job later.
+    var recoveredAt: Date?
+    /// A copy is still owed to the Photos library.
+    var photosPending: Bool = false
+    var photosSavedAt: Date?
+    // Claim details for a damaged item. Like notes, they are not part of the seal.
+    var damageItem: String = ""
+    var damagePurchased: String = ""
+    var damageCost: String = ""
 
     var stay: Stay?
     var room: Room?
@@ -523,4 +578,20 @@ final class Capture {
     var bestOriginalFileName: String { originalFileName ?? fileName }
 
     var fileURL: URL { EvidenceStore.shared.url(for: fileName) }
+
+    var stampedURL: URL? { stampedFileName.map { EvidenceStore.shared.url(for: $0) } }
+
+    /// What people should see and send first: the time-stamped copy when there is one.
+    var presentationURL: URL { stampedURL ?? fileURL }
+
+    /// Name for lists: the room, or "Free-form" when it was taken without one.
+    var placeTitle: String { room?.displayName ?? L("capture.free") }
+
+    /// "Sofa, IKEA Ektorp · 2023-05 · 450 EUR", or empty when nothing was filled in.
+    var damageSummary: String {
+        [damageItem, damagePurchased, damageCost]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
 }

@@ -137,7 +137,7 @@ struct OnboardingView: View {
                 Text(verbatim: L("onb.welcome.tagline"))
                     .font(.caption2.weight(.heavy))
                     .tracking(2.4)
-                    .foregroundStyle(BC.Color.rust)
+                    .foregroundStyle(BC.Color.labelSecondary)
             }
             .padding(.top, BC.Space.sm)
             .softReveal(visible, delay: 0.05, offsetY: 8)

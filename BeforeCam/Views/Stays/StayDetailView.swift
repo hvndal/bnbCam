@@ -21,10 +21,14 @@ struct StayDetailView: View {
     @State private var showingImport = false
     @State private var chainBanner: (valid: Bool, message: String)?
 
+    @State private var importError: String?
+    @State private var verifying = false
+
     struct CaptureTarget: Identifiable {
         let id = UUID()
         let phase: Phase
         let room: Room?
+        var freeform = false
     }
 
     private var visibleRooms: [Room] {
@@ -36,16 +40,17 @@ struct StayDetailView: View {
         return RoomTemplate.otherTemplates.filter { !existingKeys.contains($0.key) }
     }
 
+    /// Nil when every room is done or skipped, and for stays without rooms: the camera then opens free-form.
     private var continueRoom: Room? {
-        visibleRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
-            ?? stay.orderedRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
+        visibleRooms.first { !$0.skipped && stay.captures(in: $0, phase: phase).isEmpty }
+            ?? stay.nextOpenRoom(for: phase)
     }
 
     private var bottomCTATitle: String {
         if let target = continueRoom {
             return "\(L("action.continue")): \(target.displayName)"
         }
-        return phase == .checkIn ? L("checklist.checkin") : L("checklist.checkout")
+        return L("stays.photoNow")
     }
 
     var body: some View {
@@ -92,7 +97,10 @@ struct StayDetailView: View {
                 progressCard
             }
 
+            freeformSection
+
             // Core Rooms | Other Areas Tab Switcher
+            if stay.scope != .freeform || !stay.rooms.isEmpty {
             Section {
                 Picker(L("roomcat.picker"), selection: $areaCategory) {
                     ForEach(RoomCategory.allCases) { cat in
@@ -132,6 +140,17 @@ struct StayDetailView: View {
                                 importRoom = room
                                 showingImport = true
                             } label: { Label(L("action.importPhotos"), systemImage: "photo.badge.plus") }
+                            Button { toggleSkip(room) } label: {
+                                Label(room.skipped ? L("capture.unskipRoom") : L("capture.skipRoom"),
+                                      systemImage: room.skipped ? "arrow.uturn.backward" : "forward.end")
+                            }
+                        }
+                        .swipeActions(edge: .leading) {
+                            Button { toggleSkip(room) } label: {
+                                Label(room.skipped ? L("capture.unskipRoom") : L("capture.skipRoom"),
+                                      systemImage: room.skipped ? "arrow.uturn.backward" : "forward.end")
+                            }
+                            .tint(BC.Color.brand)
                         }
                     }
                     .onDelete(perform: deleteVisibleRooms)
@@ -173,15 +192,15 @@ struct StayDetailView: View {
                     Label(areaCategory == .other ? L("room.add.other") : L("room.add"), systemImage: "plus")
                 }
             }
+            }
 
             Section {
                 Button {
                     Haptics.tap()
-                    captureTarget = CaptureTarget(phase: .incident, room: nextRoom ?? stay.orderedRooms.first)
+                    captureTarget = CaptureTarget(phase: .incident, room: nil, freeform: true)
                 } label: {
                     Label(L("timeline.incident"), systemImage: "exclamationmark.triangle")
                 }
-                .disabled(stay.rooms.isEmpty)
                 NavigationLink { CompareView(stay: stay) } label: {
                     Label(L("compare.title"), systemImage: "rectangle.split.2x1")
                 }
@@ -200,11 +219,6 @@ struct StayDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                NavigationLink { CompareView(stay: stay) } label: {
-                    Image(systemName: "rectangle.split.2x1")
-                }
-                .accessibilityLabel(Text(verbatim: L("compare.title")))
-
                 NavigationLink { ExportView(stay: stay) } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -215,17 +229,18 @@ struct StayDetailView: View {
             HStack(spacing: BC.Space.sm) {
                 Button {
                     Haptics.tap()
-                    captureTarget = CaptureTarget(phase: phase, room: nextRoom)
+                    captureTarget = CaptureTarget(phase: phase, room: continueRoom, freeform: continueRoom == nil)
                 } label: {
                     Label(bottomCTATitle, systemImage: "camera.fill")
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(stay.rooms.isEmpty)
 
                 Button {
                     verifyFullChain()
                 } label: {
-                    Image(systemName: "checkmark.shield.fill")
+                    Group {
+                        if verifying { ProgressView() } else { Image(systemName: "checkmark.shield.fill") }
+                    }
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(BC.Color.sealed)
                         .frame(width: 54, height: 54)
@@ -233,7 +248,7 @@ struct StayDetailView: View {
                         .overlay(Circle().stroke(BC.Color.sealed.opacity(0.35), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .disabled(stay.chain.isEmpty)
+                .disabled(stay.chain.isEmpty || verifying)
                 .opacity(stay.chain.isEmpty ? 0.45 : 1)
                 .accessibilityLabel(Text(verbatim: L("seal.verify")))
             }
@@ -241,7 +256,7 @@ struct StayDetailView: View {
             .padding(.bottom, BC.Space.xs)
         }
         .onAppear {
-            if stay.bucket() == .past || stay.capturedRoomCount(for: .checkIn) == stay.rooms.count && !stay.rooms.isEmpty && Date() > stay.checkOut.addingTimeInterval(-86_400) {
+            if stay.bucket() == .past || stay.suggestedPhase() == .checkOut {
                 phase = .checkOut
             }
             if stay.coreRooms.isEmpty && !stay.otherRooms.isEmpty {
@@ -249,7 +264,7 @@ struct StayDetailView: View {
             }
         }
         .fullScreenCover(item: $captureTarget) { target in
-            CaptureView(stay: stay, phase: target.phase, startRoom: target.room)
+            CaptureView(stay: stay, phase: target.phase, startRoom: target.room, freeform: target.freeform)
                 .environmentObject(store)
         }
         .sheet(isPresented: $showingAddArea) {
@@ -262,8 +277,13 @@ struct StayDetailView: View {
         }
         .photosPicker(isPresented: $showingImport, selection: $importItems, maxSelectionCount: 20, matching: .images)
         .onChange(of: importItems) { _, items in
-            guard !items.isEmpty, let room = importRoom else { return }
-            Task { await importPhotos(items, room: room) }
+            guard !items.isEmpty else { return }
+            Task { await importPhotos(items, room: importRoom) }
+        }
+        .alert(L("capture.error.title"), isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
+            Button(L("action.ok"), role: .cancel) {}
+        } message: {
+            Text(verbatim: importError ?? "")
         }
     }
 
@@ -280,7 +300,7 @@ struct StayDetailView: View {
             }
 
             HStack(spacing: BC.Space.sm) {
-                Image(systemName: stay.scope == .specificArea ? "scope" : stay.type.symbol)
+                Image(systemName: stay.scope == .wholeProperty ? stay.type.symbol : stay.scope.symbol)
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
@@ -313,7 +333,7 @@ struct StayDetailView: View {
 
     /// Circular progress ring tracking the active category (Core Rooms vs Other Areas) cleanly.
     private var progressCard: some View {
-        let roomsInCat = visibleRooms
+        let roomsInCat = visibleRooms.filter { !$0.skipped }
         let captured = stay.capturedRoomCount(for: phase, category: areaCategory)
         let total = max(roomsInCat.count, 1)
         let fraction = roomsInCat.isEmpty ? 0.0 : Double(captured) / Double(total)
@@ -402,15 +422,68 @@ struct StayDetailView: View {
         .presentationDetents([.medium])
     }
 
-    private var nextRoom: Room? {
-        visibleRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
-            ?? visibleRooms.first
-            ?? stay.orderedRooms.first { stay.captures(in: $0, phase: phase).isEmpty }
-            ?? stay.orderedRooms.first
+    /// Pictures without a room, and the way to take more. Always here, so nothing taken ever drops out of sight,
+    /// also when its room was removed.
+    private var freeformSection: some View {
+        let unfiled = stay.unfiledCaptures()
+        return Section {
+            if !unfiled.isEmpty {
+                NavigationLink {
+                    RoomGalleryView(stay: stay, room: nil, initialPhase: phase)
+                } label: {
+                    HStack(spacing: BC.Space.sm) {
+                        Image(systemName: "camera.viewfinder")
+                            .frame(width: 38, height: 38)
+                            .foregroundStyle(BC.Color.sealed)
+                            .background(BC.Color.sealedSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        Text(verbatim: "\(L("capture.free")) · \(Formatters.count(unfiled.count))")
+                            .font(.body.weight(.medium))
+                        Spacer(minLength: 4)
+                        HStack(spacing: -8) {
+                            ForEach(unfiled.suffix(3)) { CaptureThumb(capture: $0, size: 38) }
+                        }
+                    }
+                }
+            }
+            Button {
+                Haptics.tap()
+                captureTarget = CaptureTarget(phase: phase, room: nil, freeform: true)
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: L("scope.free")).font(.body.weight(.medium))
+                        Text(verbatim: L("capture.free.hint")).font(.caption).foregroundStyle(BC.Color.labelSecondary)
+                    }
+                } icon: {
+                    Image(systemName: "camera")
+                }
+            }
+            Button {
+                importRoom = nil
+                showingImport = true
+            } label: {
+                Label(L("action.importPhotos"), systemImage: "photo.badge.plus")
+            }
+        }
+        .foregroundStyle(BC.Color.labelPrimary)
+    }
+
+    private func toggleSkip(_ room: Room) {
+        Haptics.selection()
+        withAnimation(BC.Motion.snappySpring) { room.skipped.toggle() }
+        try? modelContext.save()
     }
 
     private func verifyFullChain() {
-        let result = Sealer.verifyChain(of: stay)
+        verifying = true
+        Task { @MainActor in
+            let result = await Sealer.verifyChainInBackground(of: stay)
+            verifying = false
+            showVerdict(result)
+        }
+    }
+
+    private func showVerdict(_ result: SealCheck) {
         let valid = (result == .valid)
         if valid {
             Haptics.sealConfirmed()
@@ -466,6 +539,7 @@ struct StayDetailView: View {
 
     private func deleteStay() {
         ReminderScheduler.cancel(for: stay.id)
+        CapturePipeline.shared.journal.discard(stayID: stay.id)
         for capture in stay.captures { EvidenceStore.shared.deleteFiles(of: capture) }
         modelContext.delete(stay)
         try? modelContext.save()
@@ -473,14 +547,36 @@ struct StayDetailView: View {
         dismiss()
     }
 
-    private func importPhotos(_ items: [PhotosPickerItem], room: Room) async {
-        for item in items {
-            guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
-            let takenAt = ImageMetadata.captureDate(of: data)
-            _ = try? CaptureRecorder.importPhoto(data, takenAt: takenAt, stay: stay, room: room, phase: phase, in: modelContext)
-        }
+    private func importPhotos(_ items: [PhotosPickerItem], room: Room?) async {
+        let failed = await PhotoImport.run(items, stay: stay, room: room, phase: phase, in: modelContext)
         importItems = []
-        Haptics.success()
+        importError = failed == 0 ? nil : PhotoImport.message(failed: failed)
+    }
+}
+
+/// Imports picked photos and counts what did not make it, so a failed import is never reported as a success.
+@MainActor
+enum PhotoImport {
+    static func run(_ items: [PhotosPickerItem], stay: Stay, room: Room?, phase: Phase, in context: ModelContext) async -> Int {
+        var failed = 0
+        for item in items {
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self) else {
+                    failed += 1
+                    continue
+                }
+                _ = try CaptureRecorder.importPhoto(data, takenAt: ImageMetadata.captureDate(of: data), stay: stay,
+                                                    room: room, phase: phase, in: context)
+            } catch {
+                failed += 1
+            }
+        }
+        if failed == 0 { Haptics.success() } else { Haptics.error() }
+        return failed
+    }
+
+    static func message(failed: Int) -> String {
+        String(format: L("import.partial"), locale: activeAppLocale, failed)
     }
 }
 
@@ -519,14 +615,16 @@ private struct RoomRow: View {
             Button(action: onCapture) {
                 Image(systemName: captures.isEmpty ? "camera.fill" : "plus.viewfinder")
                     .font(.subheadline)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 44, height: 44)
                     .background(BC.Color.brandSoft, in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.borderless)
             .foregroundStyle(BC.Color.brand)
             .accessibilityLabel(Text(verbatim: L("capture.photo")))
         }
         .padding(.vertical, 3)
+        .opacity(room.skipped ? 0.6 : 1)
     }
 
     private func rowContent(captures: [Capture]) -> some View {
@@ -548,9 +646,9 @@ private struct RoomRow: View {
                     }
                 }
                 if captures.isEmpty {
-                    Text(verbatim: L("room.notCaptured"))
+                    Text(verbatim: room.skipped ? L("room.skipped") : L("room.notCaptured"))
                         .font(.caption)
-                        .foregroundStyle(BC.Color.labelTertiary)
+                        .foregroundStyle(BC.Color.labelSecondary)
                 } else {
                     Text(verbatim: summaryLine)
                         .font(.caption)
@@ -574,7 +672,8 @@ private struct RoomRow: View {
 /// 2-column thumbnail grid showing every capture inside a specific room/area so users can inspect, verify, or add shots.
 struct RoomGalleryView: View {
     let stay: Stay
-    let room: Room
+    /// Nil shows the free-form pictures: those without a room.
+    let room: Room?
     let initialPhase: Phase
 
     @Environment(\.modelContext) private var modelContext
@@ -583,10 +682,13 @@ struct RoomGalleryView: View {
     @State private var showingCamera = false
     @State private var importItems: [PhotosPickerItem] = []
     @State private var showingImport = false
+    @State private var importError: String?
+
+    private var title: String { room?.displayName ?? L("capture.free") }
 
     private var captures: [Capture] {
         stay.captures
-            .filter { $0.room?.id == room.id && (selectedPhase == nil || $0.phase == selectedPhase) }
+            .filter { $0.room?.id == room?.id && (selectedPhase == nil || $0.phase == selectedPhase) }
             .sorted { $0.capturedAt > $1.capturedAt }
     }
 
@@ -606,7 +708,7 @@ struct RoomGalleryView: View {
 
                 if captures.isEmpty {
                     ContentUnavailableView {
-                        Label(room.displayName, systemImage: room.symbol)
+                        Label(title, systemImage: room?.symbol ?? "camera.viewfinder")
                     } description: {
                         Text(verbatim: L("room.notCaptured"))
                     } actions: {
@@ -625,7 +727,7 @@ struct RoomGalleryView: View {
                             } label: {
                                 galleryTile(capture)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableCardStyle())
                         }
                     }
                     .padding(.horizontal, BC.Space.md)
@@ -633,8 +735,8 @@ struct RoomGalleryView: View {
             }
             .padding(.bottom, 100)
         }
-        .background(BC.Color.bgPrimary)
-        .navigationTitle(room.displayName)
+        .brandCanvas()
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -643,12 +745,14 @@ struct RoomGalleryView: View {
                 } label: {
                     Image(systemName: "photo.badge.plus")
                 }
+                .accessibilityLabel(Text(verbatim: L("action.importPhotos")))
                 Button {
                     Haptics.tap()
                     showingCamera = true
                 } label: {
                     Image(systemName: "camera.fill")
                 }
+                .accessibilityLabel(Text(verbatim: L("capture.photo")))
             }
         }
         .onAppear {
@@ -657,21 +761,22 @@ struct RoomGalleryView: View {
             }
         }
         .fullScreenCover(isPresented: $showingCamera) {
-            CaptureView(stay: stay, phase: selectedPhase ?? initialPhase, startRoom: room)
+            CaptureView(stay: stay, phase: selectedPhase ?? initialPhase, startRoom: room, freeform: room == nil)
                 .environmentObject(store)
+        }
+        .alert(L("capture.error.title"), isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
+            Button(L("action.ok"), role: .cancel) {}
+        } message: {
+            Text(verbatim: importError ?? "")
         }
         .photosPicker(isPresented: $showingImport, selection: $importItems, maxSelectionCount: 20, matching: .images)
         .onChange(of: importItems) { _, items in
             guard !items.isEmpty else { return }
             let targetPhase = selectedPhase ?? initialPhase
             Task {
-                for item in items {
-                    guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
-                    let takenAt = ImageMetadata.captureDate(of: data)
-                    _ = try? CaptureRecorder.importPhoto(data, takenAt: takenAt, stay: stay, room: room, phase: targetPhase, in: modelContext)
-                }
+                let failed = await PhotoImport.run(items, stay: stay, room: room, phase: targetPhase, in: modelContext)
                 importItems = []
-                Haptics.success()
+                importError = failed == 0 ? nil : PhotoImport.message(failed: failed)
             }
         }
     }

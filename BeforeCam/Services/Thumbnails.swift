@@ -7,9 +7,9 @@ enum Thumbnails {
     private static let cache = NSCache<NSString, UIImage>()
 
     static func image(for capture: Capture, maxPixel: CGFloat) -> UIImage? {
-        let key = "\(capture.fileName)-\(Int(maxPixel))" as NSString
+        let url = capture.kind == .video ? capture.presentationURL : capture.fileURL
+        let key = "\(url.lastPathComponent)-\(Int(maxPixel))" as NSString
         if let cached = cache.object(forKey: key) { return cached }
-        let url = capture.fileURL
         let image: UIImage?
         switch capture.kind {
         case .photo: image = photo(at: url, maxPixel: maxPixel)

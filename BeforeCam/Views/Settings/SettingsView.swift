@@ -152,7 +152,12 @@ struct SettingsView: View {
                             SettingsIconBadge(symbol: "photo.on.rectangle.angled", tint: BC.Color.sealed)
                         }
                     }
-                    .onChange(of: autoSaveToPhotos) { _, _ in Haptics.selection() }
+                    .onChange(of: autoSaveToPhotos) { _, isOn in
+                        Haptics.selection()
+                        guard isOn else { return }
+                        // Ask now. If the answer is no, the switch goes back, so it never promises copies that cannot be made.
+                        Task { if !(await CaptureRecorder.requestPhotosAccess()) { autoSaveToPhotos = false } }
+                    }
 
                     Toggle(isOn: $remindersEnabled) {
                         Label {
@@ -171,7 +176,7 @@ struct SettingsView: View {
                         Label {
                             Text(verbatim: L("settings.cleanup"))
                         } icon: {
-                            SettingsIconBadge(symbol: "archivebox.fill", tint: BC.Color.rust)
+                            SettingsIconBadge(symbol: "archivebox.fill", tint: BC.Color.brand)
                         }
                     }
                     .onChange(of: cleanupDays) { _, _ in Haptics.selection() }

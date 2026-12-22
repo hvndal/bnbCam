@@ -31,6 +31,8 @@ enum Sealer {
         /// Extra sealed lines for format v2 (original file hash, clock checks, attitude, optics, session).
         /// Nil keeps the v1 form, so every seal made before build 2 still verifies.
         var extras: [String]? = nil
+        /// 2 for the original extra lines, 3 when the length of a video is sealed too. Ignored without extras.
+        var extrasVersion: Int = 2
 
         /// Language-neutral, stable text form. Never localized.
         var canonical: String {
@@ -39,7 +41,7 @@ enum Sealer {
                 return String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
             }
             let base = [
-                extras == nil ? "v1" : "v2",
+                extras == nil ? "v1" : "v\(extrasVersion)",
                 "stay=\(stayID.uuidString)",
                 "capture=\(captureID.uuidString)",
                 "seq=\(sequence)",
@@ -115,10 +117,11 @@ extension Sealer {
                  appVersion: capture.appVersion,
                  stayID: stayID,
                  captureID: capture.id,
-                 extras: capture.sealVersion >= 2 ? extraLines(for: capture) : nil)
+                 extras: capture.sealVersion >= 2 ? extraLines(for: capture) : nil,
+                 extrasVersion: max(2, capture.sealVersion))
     }
 
-    /// The v2 lines, in a fixed order and locale-independent form.
+    /// The extra lines (v2, plus the video length in v3), in a fixed order and locale-independent form.
     static func extraLines(for capture: Capture) -> [String] {
         func num(_ value: Double?, _ digits: Int) -> String {
             guard let value else { return "-" }
@@ -129,7 +132,7 @@ extension Sealer {
             return value.replacingOccurrences(of: "\n", with: " ")
         }
         func whole(_ value: Int?) -> String { value.map(String.init) ?? "-" }
-        return [
+        var lines = [
             "original=\(text(capture.originalHash))",
             "source=\(capture.imported ? "imported" : "live")",
             "timesrc=\(text(capture.timeSourceRaw))",
@@ -145,6 +148,10 @@ extension Sealer {
             "session=\(text(capture.sessionID))",
             "shot=\(whole(capture.sessionShot))",
         ]
+        if capture.sealVersion >= 3 {
+            lines.append("duration=\(num(capture.durationSeconds, 1))")
+        }
+        return lines
     }
 
     /// Checks one capture: its file bytes and its own seal.
@@ -173,5 +180,56 @@ extension Sealer {
             previous = capture.seal
         }
         return .valid
+    }
+
+    /// One link of the chain as plain values, so the files can be hashed away from the main thread.
+    private struct Link {
+        let sequence: Int
+        let previousSeal: String
+        let seal: String
+        let metadata: Metadata
+        /// The sealed file first, then the untouched original when it is a separate file.
+        let files: [(url: URL, hash: String)]
+    }
+
+    @MainActor
+    private static func link(for capture: Capture, stayID: UUID) -> Link {
+        var files = [(url: capture.fileURL, hash: capture.fileHash)]
+        if let url = capture.originalURL, let hash = capture.originalHash { files.append((url: url, hash: hash)) }
+        return Link(sequence: capture.sequence, previousSeal: capture.previousSeal, seal: capture.seal,
+                    metadata: metadata(for: capture, stayID: stayID), files: files)
+    }
+
+    private static func check(_ link: Link, after previous: String) -> SealCheck {
+        for file in link.files {
+            guard FileManager.default.fileExists(atPath: file.url.path) else { return .fileMissing }
+            guard (try? sha256(fileAt: file.url)) == file.hash else { return .fileChanged }
+        }
+        return seal(previous: previous, metadata: link.metadata, fileHash: link.files[0].hash) == link.seal ? .valid : .chainBroken
+    }
+
+    /// `verify` for one capture, with the hashing off the main thread. A long video takes seconds to read.
+    @MainActor
+    static func verifyInBackground(_ capture: Capture) async -> SealCheck {
+        guard !capture.imported, let stay = capture.stay else { return verify(capture) }
+        let link = link(for: capture, stayID: stay.id)
+        let previous = capture.previousSeal
+        return await Task.detached(priority: .userInitiated) { check(link, after: previous) }.value
+    }
+
+    /// The same check as `verifyChain`, without freezing the screen while large videos are hashed.
+    @MainActor
+    static func verifyChainInBackground(of stay: Stay) async -> SealCheck {
+        let links = stay.chain.map { link(for: $0, stayID: stay.id) }
+        return await Task.detached(priority: .userInitiated) { () -> SealCheck in
+            var previous = genesis
+            for (index, link) in links.enumerated() {
+                guard link.sequence == index + 1, link.previousSeal == previous else { return .chainBroken }
+                let result = check(link, after: previous)
+                guard result == .valid else { return result }
+                previous = link.seal
+            }
+            return .valid
+        }.value
     }
 }

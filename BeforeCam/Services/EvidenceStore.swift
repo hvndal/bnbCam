@@ -41,7 +41,16 @@ final class EvidenceStore {
     func move(from source: URL, fileName: String) throws -> URL {
         let url = url(for: fileName)
         try FileManager.default.moveItem(at: source, to: url)
+        // Same protection as files written directly.
+        try? FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path)
         return url
+    }
+
+    /// Removes leftovers of a capture whose record was never saved, before it is written again.
+    func deleteLeftovers(of id: UUID) {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        for name in names where name.hasPrefix(id.uuidString) { delete(fileName: name) }
     }
 
     func delete(fileName: String) {
@@ -53,6 +62,9 @@ final class EvidenceStore {
         delete(fileName: capture.fileName)
         if let original = capture.originalFileName {
             delete(fileName: original)
+        }
+        if let stamped = capture.stampedFileName {
+            delete(fileName: stamped)
         }
     }
 }
