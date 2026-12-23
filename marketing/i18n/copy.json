@@ -1,0 +1,167 @@
+{
+  "_note": "Launch languages chosen for rental-deposit relevance and App Store spend: en, de, ja, fr, es. Scene captions in the video reuse the approved strings from marketing/product-page-art/captions.i18n.json. Every other line was written for these assets and has NOT had a native-speaker review. Do not publish before one. Plain language on purpose: no 'metadata', 'hash' or 'chain'. The repair-cost story is an illustrative example, labelled as fictional; no real case, statistic or outcome is claimed.",
+  "launch": [
+    "en-US",
+    "de-DE",
+    "ja",
+    "fr-FR",
+    "es-ES"
+  ],
+  "locales": {
+    "en-US": {
+      "lang": "en",
+      "headScale": 1.0,
+      "tagline": [
+        "Prove the place",
+        "was fine."
+      ],
+      "line": "Photos of check-in and check-out that nobody can edit later.",
+      "chips": [
+        "Locked with date & place",
+        "Before vs after, side by side",
+        "PDF for your claim"
+      ],
+      "free": "Free first proof · No account · Local-only",
+      "cta": "Your first proof is free.",
+      "cta2": "No account. Local-only.",
+      "who": "For guests, hosts, B&Bs and inns",
+      "story": {
+        "ex": "Example (fictional)",
+        "s1": "A guest checks out. The host finds a damaged table.",
+        "s2": "Repair quote: $1,800. The guest says it was already like that.",
+        "s3": "Without proof, it's one word against another.",
+        "proof": "Dated photos from check-in show how it looked before.",
+        "amount": "$1,800"
+      },
+      "how": {
+        "title": "Locked the moment you shoot.",
+        "l1": "Each photo is saved with its date, time and place.",
+        "l2": "Change it later, and it shows."
+      }
+    },
+    "de-DE": {
+      "lang": "de",
+      "headScale": 0.86,
+      "tagline": [
+        "Beweise, dass",
+        "alles in Ordnung war."
+      ],
+      "line": "Ein- und Auszugsfotos, die niemand nachträglich ändern kann.",
+      "chips": [
+        "Mit Datum & Ort gesichert",
+        "Vorher/Nachher nebeneinander",
+        "PDF für deine Forderung"
+      ],
+      "free": "Erster Beweis gratis · Kein Konto · Nur lokal",
+      "cta": "Dein erster Beweis ist gratis.",
+      "cta2": "Kein Konto. Nur lokal.",
+      "who": "Für Gäste, Gastgeber, Pensionen und Gasthöfe",
+      "story": {
+        "ex": "Beispiel (fiktiv)",
+        "s1": "Ein Gast reist ab. Der Gastgeber findet einen beschädigten Tisch.",
+        "s2": "Reparatur: 1.800 €. Der Gast sagt, der Tisch war schon vorher so.",
+        "s3": "Ohne Beweis steht Aussage gegen Aussage.",
+        "proof": "Datierte Fotos vom Einzug zeigen, wie es vorher aussah.",
+        "amount": "1.800 €"
+      },
+      "how": {
+        "title": "Gesichert im Moment der Aufnahme.",
+        "l1": "Jedes Foto wird mit Datum, Uhrzeit und Ort gespeichert.",
+        "l2": "Wird es später geändert, fällt das auf."
+      }
+    },
+    "ja": {
+      "lang": "ja",
+      "headScale": 0.9,
+      "tagline": [
+        "「問題なかった」を",
+        "証明する。"
+      ],
+      "line": "入退去の写真を、後から誰にも書き換えられない形で。",
+      "chips": [
+        "日時と場所つきで保護",
+        "退去前後を並べて比較",
+        "請求用PDFをすぐ作成"
+      ],
+      "free": "最初の1枚は無料 · アカウント不要 · 端末内のみ",
+      "cta": "最初の1枚は無料です。",
+      "cta2": "アカウント不要・端末内のみ",
+      "who": "ゲスト・ホスト・民宿・B&B・宿のために",
+      "story": {
+        "ex": "例（架空）",
+        "s1": "ゲストがチェックアウト。ホストはテーブルの破損に気づく。",
+        "s2": "修理見積もりは18万円。ゲストは「元からだった」と言う。",
+        "s3": "証拠がなければ、言った言わないの争いに。",
+        "proof": "入居時の日付入り写真が、以前の状態を示します。",
+        "amount": "18万円"
+      },
+      "how": {
+        "title": "撮影の瞬間にロック。",
+        "l1": "写真は日付・時刻・場所と一緒に保存されます。",
+        "l2": "後から変更すれば、必ずわかります。"
+      }
+    },
+    "fr-FR": {
+      "lang": "fr",
+      "headScale": 0.86,
+      "tagline": [
+        "Prouvez que tout",
+        "était en ordre."
+      ],
+      "line": "Des photos d'arrivée et de départ que personne ne peut modifier après coup.",
+      "chips": [
+        "Verrouillé avec date et lieu",
+        "Avant / après côte à côte",
+        "PDF pour votre réclamation"
+      ],
+      "free": "Première preuve offerte · Sans compte · 100 % local",
+      "cta": "Votre première preuve est offerte.",
+      "cta2": "Sans compte. 100 % local.",
+      "who": "Pour voyageurs, hôtes, chambres d'hôtes et auberges",
+      "story": {
+        "ex": "Exemple (fictif)",
+        "s1": "Un voyageur part. L'hôte découvre une table abîmée.",
+        "s2": "Devis de réparation : 1 800 €. Le voyageur dit qu'elle était déjà comme ça.",
+        "s3": "Sans preuve, c'est parole contre parole.",
+        "proof": "Des photos datées de l'arrivée montrent l'état d'origine.",
+        "amount": "1 800 €"
+      },
+      "how": {
+        "title": "Verrouillé à l'instant de la prise de vue.",
+        "l1": "Chaque photo est enregistrée avec sa date, son heure et son lieu.",
+        "l2": "Toute modification ultérieure se voit."
+      }
+    },
+    "es-ES": {
+      "lang": "es",
+      "headScale": 0.86,
+      "tagline": [
+        "Demuestra que",
+        "todo estaba bien."
+      ],
+      "line": "Fotos de entrada y salida que nadie puede modificar después.",
+      "chips": [
+        "Bloqueado con fecha y lugar",
+        "Antes / después lado a lado",
+        "PDF para tu reclamación"
+      ],
+      "free": "Primera prueba gratis · Sin cuenta · Solo local",
+      "cta": "Tu primera prueba es gratis.",
+      "cta2": "Sin cuenta. Solo local.",
+      "who": "Para huéspedes, anfitriones, B&B y posadas",
+      "story": {
+        "ex": "Ejemplo (ficticio)",
+        "s1": "Un huésped se va. El anfitrión encuentra una mesa dañada.",
+        "s2": "Presupuesto de reparación: 1.800 €. El huésped dice que ya estaba así.",
+        "s3": "Sin pruebas, es la palabra de uno contra la de otro.",
+        "proof": "Fotos con fecha de la entrada muestran cómo estaba antes.",
+        "amount": "1.800 €"
+      },
+      "how": {
+        "title": "Bloqueado en el momento de la foto.",
+        "l1": "Cada foto se guarda con su fecha, hora y lugar.",
+        "l2": "Si se cambia después, se nota."
+      }
+    }
+  }
+}

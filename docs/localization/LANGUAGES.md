@@ -1,3 +1,5 @@
+> **Update 2026-12-05:** the app now ships all 52 catalog languages at once (English variants, the European languages, Arabic, Hebrew, Urdu, Indic languages, CJK, Indonesian, Malay, Thai, Vietnamese). Spanish for Latin America uses `es-419`. The catalog lives at `BeforeCam/Resources/Localizable.xcstrings`; the wave plan below is kept for history.
+
 # Languages and localization plan
 
 Decided 2026-12-02 at the owner's request: the app is multi-language from day one. The machine-readable list is [languages.json](languages.json); the checker is [tools/l10n/check_catalog.py](../../tools/l10n/check_catalog.py).
@@ -36,7 +38,7 @@ Regional variants (en-CA, en-GB, en-AU, fr-CA, es-MX) override **only the string
 ## Translation workflow
 
 - Claude drafts every wave-1 translation straight into the catalog with state `needs_review`. **Nothing ships until a native speaker or a paid proofreader has reviewed it.** Pay extra attention to the strings that carry legal or claim meaning: evidence-pack headings, the "how verification works" text, the privacy copy and paywall terms. Japanese needs a politeness-level decision (keigo) and a consistent term for "evidence".
-- `python3 tools/l10n/check_catalog.py --catalog BnbCam/Resources/Localizable.xcstrings --wave 1 --strict` must pass before every release: no missing strings, nothing left in `new` or `needs_review` at release time, no placeholder mismatches.
+- `python3 tools/l10n/check_catalog.py --catalog BeforeCam/Resources/Localizable.xcstrings --wave 1 --strict` must pass before every release: no missing strings, nothing left in `new` or `needs_review` at release time, no placeholder mismatches.
 - Add new strings in English first; the checker lists what each language is missing.
 
 ## App Store side

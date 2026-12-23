@@ -1,0 +1,31 @@
+# Expo Workflows: first compile check on an Expo-hosted Mac.
+# Needs no Apple account and no secrets. Generates the Xcode project, builds BeforeCam for the
+# iPhone simulator, runs the unit tests, and attaches the simulator app and the logs to the run.
+#
+# Manual only: there is no `on:` trigger, so it never starts on a push. Start it from the Expo connector, from
+# expo.dev > project > Workflows, or with:
+#   npx eas-cli@latest workflow:run .eas/workflows/build-check.yml
+# Setup: README.md, "Build and TestFlight with Expo".
+name: Build check
+
+jobs:
+  build_check:
+    name: Build and test on the iPhone simulator
+    runs_on: macos-medium
+    image: latest
+    steps:
+      - uses: eas/checkout
+      - name: Generate the Xcode project
+        run: bash tools/ci/generate-project.sh
+      - name: Build and run the unit tests
+        run: bash tools/ci/build-check.sh
+      - name: Attach the simulator app and logs
+        if: ${{ always() }}
+        uses: eas/upload_artifact
+        with:
+          type: other
+          name: build-check
+          ignore_error: true
+          path: |
+            build/out/*
+            build/logs/*

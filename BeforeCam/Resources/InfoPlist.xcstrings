@@ -1,0 +1,1274 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم BeforeCam الكاميرا لالتقاط صور وفيديوهات مختومة لإقامتك."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam আপনার থাকার সিল করা ছবি ও ভিডিওর জন্য ক্যামেরা ব্যবহার করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam fa servir la càmera per fer fotos i vídeos segellats de la teva estada."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam používá kameru k pořizování zapečetěných fotek a videí vašeho pobytu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam bruger kameraet til forseglede fotos og videoer af dit ophold."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam nutzt die Kamera für versiegelte Fotos und Videos deines Aufenthalts."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το BeforeCam χρησιμοποιεί την κάμερα για σφραγισμένες φωτογραφίες και βίντεο της διαμονής σας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam uses the camera to take sealed photos and videos of your stay."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam uses the camera to take sealed photos and videos of your stay."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam uses the camera to take sealed photos and videos of your stay."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam uses the camera to take sealed photos and videos of your stay."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam usa la cámara para hacer fotos y vídeos sellados de tu estancia."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam usa la cámara para hacer fotos y vídeos sellados de tu estancia."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam käyttää kameraa sinetöityjen kuvien ja videoiden ottamiseen majoituksestasi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam utilise l’appareil photo pour prendre des photos et vidéos scellées de votre séjour."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam utilise l’appareil photo pour prendre des photos et vidéos scellées de votre séjour."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam તમારા રોકાણના સીલ કરેલા ફોટા અને વીડિયો માટે કૅમેરા વાપરે છે."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam משתמש במצלמה כדי לצלם תמונות וסרטונים חתומים של השהייה שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam आपके स्टे की सील की गई फ़ोटो और वीडियो के लिए कैमरा इस्तेमाल करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam koristi kameru za zapečaćene fotografije i videozapise tvog boravka."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A BeforeCam a kamerát használja a szállásod lepecsételt fotóihoz és videóihoz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menggunakan kamera untuk mengambil foto dan video tersegel dari tempat menginap Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam usa la fotocamera per scattare foto e video sigillati del tuo soggiorno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCamは滞在先の封印された写真とビデオを撮るためにカメラを使用します。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam тұруыңыздың мөрленген фото мен бейнелері үшін камераны пайдаланады."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ನಿಮ್ಮ ವಾಸ್ತವ್ಯದ ಸೀಲ್ ಮಾಡಿದ ಫೋಟೋ ಮತ್ತು ವೀಡಿಯೊಗಳಿಗೆ ಕ್ಯಾಮೆರಾ ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam은 숙소의 봉인된 사진과 동영상을 찍기 위해 카메라를 사용합니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam naudoja kamerą jūsų viešnagės užantspauduotoms nuotraukoms ir vaizdo įrašams."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ താമസത്തിന്റെ സീൽ ചെയ്ത ഫോട്ടോകൾക്കും വീഡിയോകൾക്കും BeforeCam ക്യാമറ ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam तुमच्या मुक्कामाचे सील केलेले फोटो आणि व्हिडिओ घेण्यासाठी कॅमेरा वापरते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menggunakan kamera untuk mengambil foto dan video penginapan anda yang dimeterai."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam bruker kameraet til forseglede bilder og videoer av oppholdet ditt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam gebruikt de camera voor verzegelde foto's en video's van je verblijf."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ଆପଣଙ୍କ ରହଣିର ସିଲ୍ ହୋଇଥିବା ଫଟୋ ଓ ଭିଡିଓ ପାଇଁ କ୍ୟାମେରା ବ୍ୟବହାର କରେ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ਤੁਹਾਡੀ ਠਹਿਰ ਦੀਆਂ ਸੀਲ ਕੀਤੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਲਈ ਕੈਮਰਾ ਵਰਤਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam używa aparatu do zapieczętowanych zdjęć i filmów z Twojego pobytu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam usa a câmera para tirar fotos e vídeos selados da sua estadia."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam usa a câmara para tirar fotos e vídeos selados da sua estadia."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam folosește camera pentru poze și videoclipuri sigilate ale sejurului tău."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam использует камеру для запечатанных фото и видео вашего проживания."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam používa kameru na zapečatené fotky a videá vášho pobytu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam uporablja kamero za zapečatene fotografije in videe tvojega bivanja."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam använder kameran för förseglade bilder och videor av din vistelse."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் தங்குமிடத்தின் முத்திரையிட்ட படங்களையும் வீடியோக்களையும் எடுக்க BeforeCam கேமராவைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ బస యొక్క సీల్ చేసిన ఫోటోలు, వీడియోలు తీయడానికి BeforeCam కెమెరాను ఉపయోగిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ใช้กล้องเพื่อถ่ายรูปและวิดีโอที่ผนึกไว้ของที่พักของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam, konaklamanızın mühürlü fotoğraf ve videoları için kamerayı kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam використовує камеру для запечатаних фото й відео вашого проживання."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam آپ کے قیام کی مہر شدہ تصاویر اور ویڈیوز کے لیے کیمرہ استعمال کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam dùng camera để chụp ảnh và quay video được niêm phong về chỗ ở của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam 使用相机为你的住宿拍摄已封存的照片和视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam 使用相機為你的住宿拍攝已封存的照片和影片。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسجّل BeforeCam الصوت في فيديوهات الجولة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ঘুরে দেখার ভিডিওতে শব্দ রেকর্ড করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistra el so dels vídeos de recorregut."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam nahrává zvuk u videoprohlídek."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam optager lyd til rundvisningsvideoer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam nimmt bei Rundgang-Videos Ton auf."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το BeforeCam καταγράφει ήχο στα βίντεο περιήγησης."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam records sound with walkthrough videos."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam records sound with walkthrough videos."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam records sound with walkthrough videos."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam records sound with walkthrough videos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam graba el sonido de los vídeos de recorrido."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam graba el sonido de los vídeos de recorrido."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam tallentaa äänen esittelyvideoihin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistre le son des vidéos de visite."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistre le son des vidéos de visite."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam વૉકથ્રૂ વીડિયોમાં અવાજ રેકોર્ડ કરે છે."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam מקליט קול בסרטוני הסיור."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam वॉकथ्रू वीडियो में आवाज़ रिकॉर्ड करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam snima zvuk u videozapisima obilaska."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A BeforeCam hangot rögzít a bejárási videókhoz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam merekam suara pada video keliling ruangan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam registra l’audio dei video di ispezione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCamはウォークスルービデオで音声を録音します。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam шолу бейнелерінде дыбыс жазады."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ವಾಕ್‌ಥ್ರೂ ವೀಡಿಯೊಗಳಲ್ಲಿ ಧ್ವನಿ ದಾಖಲಿಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam은 둘러보기 동영상에서 소리를 녹음합니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam įrašo garsą apžiūros vaizdo įrašuose."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വാക്ക്‌ത്രൂ വീഡിയോകളിൽ BeforeCam ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam वॉकथ्रू व्हिडिओमध्ये आवाज रेकॉर्ड करते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam merakam bunyi bersama video jelajah."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam tar opp lyd i gjennomgangsvideoer."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam neemt geluid op bij rondleidingsvideo's."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ୱାକଥ୍ରୁ ଭିଡିଓରେ ଶବ୍ଦ ରେକର୍ଡ କରେ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ਵਾਕਥਰੂ ਵੀਡੀਓ ਵਿੱਚ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam nagrywa dźwięk w filmach z obchodu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam grava o som dos vídeos de vistoria."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam grava o som dos vídeos de vistoria."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam înregistrează sunetul în videoclipurile de inspecție."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam записывает звук в видеообходах."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam nahráva zvuk vo videoprehliadkach."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam snema zvok v videih ogleda."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam spelar in ljud i genomgångsvideor."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சுற்றிப்பார்க்கும் வீடியோக்களுடன் BeforeCam ஒலியைப் பதிவுசெய்கிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "వాక్‌త్రూ వీడియోలతో BeforeCam శబ్దాన్ని రికార్డ్ చేస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam บันทึกเสียงในวิดีโอเดินชมห้อง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam, gezinti videolarında ses kaydeder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam записує звук у відеообходах."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam واک تھرو ویڈیوز میں آواز ریکارڈ کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ghi âm cùng video đi một vòng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam 会在巡视视频中录制声音。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam 會在巡視影片中錄製聲音。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف BeforeCam مكان التقاط كل صورة إلى سجلها المختوم. لا يغادر جهاز iPhone إلا إذا صدّرت تقريرًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam প্রতিটি ছবি কোথায় তোলা তা সিল করা রেকর্ডে যোগ করে। রিপোর্ট এক্সপোর্ট না করলে এটি আপনার iPhone ছাড়ে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam afegeix on s’ha fet cada foto al seu registre segellat. Mai surt del teu iPhone tret que exportis un informe."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam přidává místo pořízení každé fotky do jejího zapečetěného záznamu. Váš iPhone nikdy neopustí, pokud nevyexportujete zprávu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam tilføjer, hvor hvert foto blev taget, til den forseglede registrering. Det forlader aldrig din iPhone, medmindre du eksporterer en rapport."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam speichert den Aufnahmeort jedes Fotos im versiegelten Eintrag. Er verlässt dein iPhone nur, wenn du einen Bericht exportierst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το BeforeCam προσθέτει την τοποθεσία κάθε φωτογραφίας στη σφραγισμένη εγγραφή της. Δεν φεύγει ποτέ από το iPhone σας, εκτός αν εξαγάγετε αναφορά."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam adds where each photo was taken to its sealed record. It never leaves your iPhone unless you export a report."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam adds where each photo was taken to its sealed record. It never leaves your iPhone unless you export a report."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam adds where each photo was taken to its sealed record. It never leaves your iPhone unless you export a report."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam adds where each photo was taken to its sealed record. It never leaves your iPhone unless you export a report."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam añade dónde se hizo cada foto a su registro sellado. Nunca sale de tu iPhone salvo que exportes un informe."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam añade dónde se hizo cada foto a su registro sellado. Nunca sale de tu iPhone salvo que exportes un informe."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam lisää kunkin kuvan ottopaikan sinetöityyn tietueeseen. Se ei poistu iPhonestasi, ellet vie raporttia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ajoute le lieu de chaque photo à son enregistrement scellé. Il ne quitte jamais votre iPhone, sauf si vous exportez un rapport."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ajoute le lieu de chaque photo à son enregistrement scellé. Il ne quitte jamais votre iPhone, sauf si vous exportez un rapport."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam દરેક ફોટાનું સ્થળ તેના સીલ કરેલા રેકોર્ડમાં ઉમેરે છે. તમે રિપોર્ટ એક્સપોર્ટ ન કરો ત્યાં સુધી તે તમારા iPhone થી બહાર જતું નથી."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam מוסיף לרשומה החתומה היכן צולמה כל תמונה. המידע לא עוזב את ה‑iPhone אלא אם מייצאים דוח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam हर फ़ोटो की जगह उसके सील रिकॉर्ड में जोड़ता है। यह आपके iPhone से बाहर नहीं जाती, जब तक आप रिपोर्ट एक्सपोर्ट न करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam dodaje mjesto svake fotografije u njezin zapečaćeni zapis. Nikad ne napušta tvoj iPhone osim ako izvezeš izvješće."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A BeforeCam a lepecsételt rekordba menti, hol készült az egyes fotó. Csak akkor hagyja el az iPhone-t, ha jelentést exportálsz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menambahkan lokasi pengambilan setiap foto ke catatan tersegelnya. Data ini tidak pernah keluar dari iPhone Anda kecuali Anda mengekspor laporan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam aggiunge il luogo di ogni foto al suo record sigillato. Non lascia mai il tuo iPhone, a meno che tu non esporti un report."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCamは各写真の撮影場所を封印された記録に追加します。レポートを書き出さない限り、iPhoneの外に送られることはありません。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam әр фотоның түсірілген жерін мөрленген жазбаға қосады. Есеп экспорттамасаңыз, ол iPhone-нан ешқашан шықпайды."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ಪ್ರತಿ ಫೋಟೋದ ಸ್ಥಳವನ್ನು ಅದರ ಸೀಲ್ ದಾಖಲೆಗೆ ಸೇರಿಸುತ್ತದೆ. ನೀವು ವರದಿ ರಫ್ತು ಮಾಡದ ಹೊರತು ಅದು ನಿಮ್ಮ iPhone ಬಿಟ್ಟು ಹೋಗುವುದಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam은 각 사진을 찍은 위치를 봉인된 기록에 추가합니다. 보고서를 내보내지 않는 한 iPhone 밖으로 나가지 않습니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam prideda kiekvienos nuotraukos vietą prie užantspauduoto įrašo. Ji niekada nepalieka jūsų iPhone, nebent eksportuojate ataskaitą."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഓരോ ഫോട്ടോയും എടുത്ത സ്ഥലം BeforeCam അതിന്റെ സീൽ ചെയ്ത രേഖയിൽ ചേർക്കുന്നു. റിപ്പോർട്ട് എക്സ്പോർട്ട് ചെയ്യാത്തിടത്തോളം അത് നിങ്ങളുടെ iPhone വിടില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam प्रत्येक फोटोचे ठिकाण त्याच्या सील केलेल्या नोंदीत जोडते. तुम्ही अहवाल एक्सपोर्ट केल्याशिवाय ते तुमच्या iPhone बाहेर जात नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menambah lokasi setiap foto diambil pada rekod bermeterainya. Ia tidak pernah keluar dari iPhone anda melainkan anda mengeksport laporan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam legger til hvor hvert bilde ble tatt i den forseglede registreringen. Det forlater aldri iPhonen din med mindre du eksporterer en rapport."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam voegt de plek van elke foto toe aan het verzegelde record. Die verlaat je iPhone alleen als je een rapport exporteert."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ପ୍ରତ୍ୟେକ ଫଟୋର ସ୍ଥାନ ତାର ସିଲ୍ ରେକର୍ଡରେ ଯୋଡ଼େ। ଆପଣ ରିପୋର୍ଟ ଏକ୍ସପୋର୍ଟ ନକଲେ ଏହା ଆପଣଙ୍କ iPhone ଛାଡ଼େ ନାହିଁ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ਹਰ ਫ਼ੋਟੋ ਦੀ ਥਾਂ ਉਸਦੇ ਸੀਲ ਰਿਕਾਰਡ ਵਿੱਚ ਜੋੜਦਾ ਹੈ। ਜਦ ਤੱਕ ਤੁਸੀਂ ਰਿਪੋਰਟ ਐਕਸਪੋਰਟ ਨਹੀਂ ਕਰਦੇ, ਇਹ ਤੁਹਾਡੇ iPhone ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam dodaje miejsce wykonania każdego zdjęcia do zapieczętowanego zapisu. Nie opuszcza ono iPhone’a, chyba że wyeksportujesz raport."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam adiciona o local de cada foto ao registro selado. Ele nunca sai do seu iPhone, a menos que você exporte um relatório."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam adiciona o local de cada foto ao registro selado. Ele nunca sai do o seu iPhone, a menos que o utilizador exporte um relatório."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam adaugă locul fiecărei poze în înregistrarea sigilată. Nu părăsește niciodată iPhone-ul tău decât dacă exporți un raport."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam добавляет место съемки каждого фото в запечатанную запись. Оно не покидает ваш iPhone, если вы не экспортируете отчет."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam pridáva miesto každej fotky do jej zapečateného záznamu. Váš iPhone nikdy neopustí, pokiaľ neexportujete správu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam doda kraj vsake fotografije v njen zapečateni zapis. Tvojega iPhona nikoli ne zapusti, razen če izvoziš poročilo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam lägger till var varje bild togs i den förseglade posten. Den lämnar aldrig din iPhone om du inte exporterar en rapport."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஒவ்வொரு படமும் எடுக்கப்பட்ட இடத்தை BeforeCam அதன் முத்திரையிட்ட பதிவில் சேர்க்கிறது. நீங்கள் அறிக்கையை ஏற்றுமதி செய்யாவிட்டால் அது உங்கள் iPhone-ஐ விட்டு வெளியேறாது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రతి ఫోటో ఎక్కడ తీశారో BeforeCam దాని సీల్ చేసిన రికార్డులో జోడిస్తుంది. మీరు నివేదికను ఎగుమతి చేయకపోతే అది మీ iPhone నుండి బయటకు వెళ్లదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam เพิ่มตำแหน่งที่ถ่ายรูปแต่ละรูปลงในบันทึกที่ผนึกไว้ ข้อมูลจะไม่ออกจาก iPhone ของคุณเว้นแต่คุณส่งออกรายงาน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam her fotoğrafın çekildiği yeri mühürlü kayda ekler. Rapor dışa aktarmadığınız sürece iPhone’unuzdan hiç çıkmaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam додає місце зйомки кожного фото до запечатаного запису. Воно ніколи не залишає ваш iPhone, якщо ви не експортуєте звіт."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ہر تصویر کی جگہ اس کے مہر شدہ ریکارڈ میں شامل کرتا ہے۔ یہ آپ کے iPhone سے باہر نہیں جاتی جب تک آپ رپورٹ برآمد نہ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam thêm nơi chụp mỗi bức ảnh vào bản ghi niêm phong. Thông tin này không rời khỏi iPhone trừ khi bạn xuất báo cáo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam 会把每张照片的拍摄地点加入封存记录。除非你导出报告，否则这些信息不会离开你的 iPhone。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam 會把每張照片的拍攝地點加入封存紀錄。除非你匯出報告，否則這些資訊不會離開你的 iPhone。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ BeforeCam الصور المختومة في مكتبة الصور عندما تختار «حفظ في الصور»."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam desa les fotos segellades a la teva fototeca quan tries Desa a Fotos."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ukládá zapečetěné fotky do vaší knihovny fotek, když zvolíte Uložit do Fotek."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam gemmer forseglede fotos i dit fotobibliotek, når du vælger Gem i Fotos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam sichert versiegelte Fotos in deiner Fotomediathek, wenn du „In Fotos sichern“ wählst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το BeforeCam αποθηκεύει σφραγισμένες φωτογραφίες στη βιβλιοθήκη φωτογραφιών σας όταν επιλέγετε «Αποθήκευση στις Φωτογραφίες»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam guarda las fotos selladas en tu fototeca cuando eliges Guardar en Fotos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam guarda las fotos selladas en tu fototeca cuando eliges Guardar en Fotos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam tallentaa sinetöidyt kuvat kuvakirjastoosi, kun valitset Tallenna Kuviin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistre les photos scellées dans votre photothèque lorsque vous choisissez Enregistrer dans Photos."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam enregistre les photos scellées dans votre photothèque lorsque vous choisissez Enregistrer dans Photos."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam שומר תמונות חתומות בספריית התמונות שלך כשבוחרים ״שמירה בתמונות״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam sprema zapečaćene fotografije u vašu medijateku fotografija kada odaberete Spremi u Foto."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A BeforeCam a lepecsételt fotókat a fotókönyvtáradba menti, amikor a Mentés a Fotókba lehetőséget választod."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menyimpan foto tersegel ke perpustakaan Foto Anda saat Anda memilih Simpan ke Foto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam salva le foto sigillate nella tua libreria foto quando scegli Salva in Foto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「写真に保存」を選ぶと、BeforeCamは封印済みの写真を写真ライブラリに保存します。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Фотоларға сақтау» таңдалғанда, BeforeCam мөрленген фотоларды фото кітапханаңызға сақтайды."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'사진에 저장'을 선택하면 BeforeCam이 봉인된 사진을 사진 보관함에 저장합니다."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„BeforeCam“ išsaugo užantspauduotas nuotraukas jūsų nuotraukų bibliotekoje, kai pasirenkate „Išsaugoti nuotraukose“."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam menyimpan foto termeterai ke pustaka Foto anda apabila anda memilih Simpan ke Foto."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam lagrer forseglede bilder i bildebiblioteket ditt når du velger Lagre i Bilder."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam bewaart verzegelde foto's in je fotobibliotheek wanneer je Bewaar in Foto's kiest."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam zapisuje zapieczętowane zdjęcia w Twojej bibliotece zdjęć, gdy wybierzesz Zachowaj w Zdjęciach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam salva as fotos seladas na sua fototeca quando você escolhe Salvar em Fotos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O BeforeCam guarda as fotografias seladas na sua fototeca quando escolhe Guardar em Fotografias."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam salvează fotografiile sigilate în biblioteca ta foto atunci când alegi Salvează în Poze."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam сохраняет запечатанные фото в вашу медиатеку, когда вы выбираете «Сохранить в Фото»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam ukladá zapečatené fotky do vašej knižnice fotiek, keď zvolíte Uložiť do Fotiek."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam shrani zapečatene fotografije v vašo knjižnico fotografij, ko izberete Shrani v Fotografije."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam sparar förseglade bilder i ditt bildbibliotek när du väljer Spara i Bilder."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam จะบันทึกรูปภาพที่ปิดผนึกแล้วลงในคลังรูปภาพของคุณเมื่อคุณเลือก “บันทึกไปยังรูปภาพ”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraflar'a Kaydet'i seçtiğinizde BeforeCam mühürlü fotoğrafları fotoğraf arşivinize kaydeder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam зберігає запечатані фото у вашій фототеці, коли ви вибираєте «Зберегти у Фото»."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BeforeCam saves sealed photos to your Photos library when you choose Save to Photos."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BeforeCam lưu ảnh đã niêm phong vào thư viện Ảnh của bạn khi bạn chọn Lưu vào Ảnh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你选择“存储到照片”时，BeforeCam 会将已封存的照片存入你的照片图库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當你選擇「儲存到照片」時，BeforeCam 會將已封存的照片存入你的照片圖庫。"
+          }
+        }
+      }
+    }
+  }
+}

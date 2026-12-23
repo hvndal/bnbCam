@@ -1,0 +1,1 @@
+bnb,proof,photo,video,timestamp,camera,damage,claim,landlord,tenant,guest,hotel,checkin,checkout

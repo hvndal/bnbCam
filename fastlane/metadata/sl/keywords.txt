@@ -1,0 +1,1 @@
+primopredaja,primopredajni,stanovanje,apartma,najemnik,najemodajalec,gost,gostitelj,inventar,hotel

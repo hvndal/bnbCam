@@ -1,0 +1,1 @@
+Forsegl rumfotos og video ved ankomst og afrejse med SHA-256-kæde, tid og GPS på iPhone. Sammenlign før/efter og eksportér PDF+ZIP. Kun lokalt, uden konto.

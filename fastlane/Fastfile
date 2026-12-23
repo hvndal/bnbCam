@@ -1,0 +1,35 @@
+default_platform(:ios)
+
+# App Store Connect API key (create one under Users and Access > Integrations).
+# Set ASC_KEY_ID, ASC_ISSUER_ID and either ASC_KEY_FILE (path to the .p8) or ASC_KEY_P8 (its text).
+def asc_key
+  return nil unless ENV["ASC_KEY_ID"] && ENV["ASC_ISSUER_ID"]
+  if ENV["ASC_KEY_FILE"]
+    app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"],
+                              key_filepath: ENV["ASC_KEY_FILE"], in_house: false)
+  elsif ENV["ASC_KEY_P8"]
+    app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"],
+                              key_content: ENV["ASC_KEY_P8"], in_house: false)
+  end
+end
+
+platform :ios do
+  desc "Upload product page text and screenshots (no binary, no review submission). Runs on Windows, macOS or Linux."
+  lane :metadata do
+    asc_key
+    deliver(skip_binary_upload: true, skip_screenshots: false, overwrite_screenshots: true)
+  end
+
+  desc "Upload product page text only. Runs on Windows, macOS or Linux."
+  lane :text do
+    asc_key
+    deliver(skip_binary_upload: true, skip_screenshots: true)
+  end
+
+  desc "Build, sign and upload to TestFlight. Needs macOS. Runs the same script as the Expo workflow (.eas/workflows/testflight.yml)."
+  lane :beta do
+    # tools/ci/testflight.sh takes the key as a file path, as text or as base64, and sets a new build number each run.
+    ENV["ASC_KEY_P8"] ||= ENV["ASC_KEY_FILE"]
+    sh("cd .. && bash tools/ci/generate-project.sh && bash tools/ci/testflight.sh")
+  end
+end

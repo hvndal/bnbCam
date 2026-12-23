@@ -1,0 +1,1 @@
+Sigilează pozele și clipurile la sosire și plecare cu SHA-256, oră și GPS pe iPhone. Compară camerele și exportă PDF+ZIP. Local, fără cont sau server.

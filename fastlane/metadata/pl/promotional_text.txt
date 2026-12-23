@@ -1,0 +1,1 @@
+Zabezpiecz zdjęcia i wideo z zameldowania i wymeldowania łańcuchem SHA-256, czasem i GPS na iPhonie. Porównuj pokoje i eksportuj PDF+ZIP. Lokalnie, bez konta.

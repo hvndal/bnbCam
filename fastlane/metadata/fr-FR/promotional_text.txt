@@ -1,0 +1,1 @@
+Scellez photos et vidéos d’arrivée et de départ par chaîne SHA-256, heure et GPS sur iPhone. Comparez pièce par pièce et exportez PDF+ZIP. 100 % local, sans compte.

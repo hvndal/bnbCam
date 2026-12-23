@@ -1,0 +1,1 @@
+Sella fotos y videos de cada estancia con SHA-256, hora y ubicación en tu iPhone. Compara entrada y salida y exporta informe PDF+ZIP sin cuentas ni servidores.

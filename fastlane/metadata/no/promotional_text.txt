@@ -1,0 +1,1 @@
+Forsegl rombilder og video ved inn- og utsjekking med SHA-256, tid og GPS på iPhone. Sammenlign før/etter og eksporter PDF+ZIP. Kun lokalt, uten konto.

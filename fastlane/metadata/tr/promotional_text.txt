@@ -1,0 +1,1 @@
+Giriş ve çıkış fotoğraf ile videolarını iPhone’da SHA-256 mührü, saat ve konumla koruyun. Odaları kıyaslayın, PDF+ZIP dışa aktarın. Hesapsız ve tamamen yerel.

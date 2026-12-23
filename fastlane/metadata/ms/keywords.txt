@@ -1,0 +1,1 @@
+kondo,penyewa,tuan,rumah,homestay,gambar,inventori,bilik,rosak,check,in,out,owner,hotel,tuntutan

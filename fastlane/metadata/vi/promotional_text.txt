@@ -1,0 +1,1 @@
+Niêm phong ảnh và video nhận trả phòng bằng chuỗi SHA-256, thời gian và vị trí trên iPhone. Đối chiếu từng phòng và xuất PDF+ZIP không cần tài khoản.

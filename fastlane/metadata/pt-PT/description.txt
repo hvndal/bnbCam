@@ -1,0 +1,18 @@
+Prove que estava tudo certo.
+
+O BeforeCam transforma o seu iPhone numa câmara de provas para cada estadia: hotéis, alojamento local, pousadas e casas arrendadas. Percorra divisão por divisão no check-in e no check-out: cada foto e vídeo recebe hora, local e dados do aparelho, e é selado para que qualquer edição posterior apareça.
+
+• Captura guiada por divisão, com listas para cada tipo de hospedagem
+• Selo à prova de adulteração e hash do ficheiro em cada foto
+• Linha do tempo da estadia inteira, incluindo ocorrências
+• Comparação antes / depois lado a lado
+• Exportação da prova com um toque: relatório PDF, registo por foto, rascunho do Gmail, Ficheiros, Google Drive ou Dropbox
+• Modelos para reclamações de danos em alojamento local e disputas de caução
+
+Privado desde a conceção: sem conta e sem nuvem. As suas fotos ficam no iPhone até decidir partilhá-las.
+
+Para hóspedes, anfitriões, inquilinos e senhorios.
+
+Transferência gratuita. Planos mensais, anuais ou vitalícios (pagamento único) consoante o número de imóveis, de um até todo o seu portefólio. Cancele quando quiser na sua conta Apple.
+
+Termos de utilização (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

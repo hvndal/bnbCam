@@ -1,0 +1,6 @@
+build/
+fastlane/screenshots/
+fastlane/metadata/
+marketing/
+docs/screens/
+BeforeCam.xcodeproj/

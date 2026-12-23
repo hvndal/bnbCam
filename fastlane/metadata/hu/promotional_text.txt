@@ -1,0 +1,1 @@
+Pecsételd le az érkezési és távozási fotókat SHA-256 lánccal, idővel és GPS-szel iPhone-on. Hasonlítsd össze a szobákat és exportálj PDF+ZIP-et fiók nélkül.
