@@ -93,7 +93,7 @@ enum ReportBuilder {
     }
 
     /// The copy with the time printed on it, when the file exists. Never the original.
-    static func stampedCopy(of capture: Capture) -> URL? {
+    nonisolated static func stampedCopy(of capture: Capture) -> URL? {
         let url: URL?
         switch capture.kind {
         case .photo: url = capture.originalFileName != nil && !capture.stampFailed ? capture.fileURL : nil
@@ -103,7 +103,7 @@ enum ReportBuilder {
     }
 
     /// "…/001_Kitchen.heic" becomes "…/001_Kitchen_time-stamped.jpg".
-    static func stampedCopyPath(for capture: Capture, original: String) -> String? {
+    nonisolated static func stampedCopyPath(for capture: Capture, original: String) -> String? {
         let name = capture.kind == .video ? capture.stampedFileName : capture.fileName
         guard let ext = name.map({ ($0 as NSString).pathExtension.lowercased() }), !ext.isEmpty else { return nil }
         return (original as NSString).deletingPathExtension + "_time-stamped." + ext
