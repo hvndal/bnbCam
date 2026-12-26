@@ -38,8 +38,8 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       BUNDLE_ID: com.beforecam.app
-      MODE: ${{ github.event.inputs.mode || 'update_notes_only' }}
-      MIN_BUILD: ${{ github.event.inputs.min_build || '2612260000' }}
+      MODE: ${{ github.event.inputs.mode || 'attach_and_submit' }}
+      MIN_BUILD: ${{ github.event.inputs.min_build || '2612262132' }}
       PYTHONUNBUFFERED: "1"
     steps:
       - run: pip install --quiet pyjwt==2.* cryptography
@@ -277,7 +277,7 @@ jobs:
               vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/versions?limit=10", allow_error=True)
               if "_error" not in vers_r and vers_r.get("data"):
                   print(f"    IAP {pid} versions: {[(x['id'], x['attributes'].get('state')) for x in vers_r['data']]}")
-                  cand = next((x for x in vers_r["data"] if x["attributes"].get("state") in {"READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW", "IN_REVIEW"}), vers_r["data"][0])
+                  cand = next((x for x in vers_r["data"] if x["attributes"].get("state") in {"READY_FOR_REVIEW", "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW", "IN_REVIEW"}), vers_r["data"][0])
                   iap_ver_id = cand["id"]
               if iap_ver_id and iap_ver_id in already_targets:
                   print(f"  IAP version already in submission: {pid} ({iap_ver_id})")
