@@ -15,10 +15,11 @@ struct PaywallView: View {
 
     @Namespace private var billingNamespace
     @State private var selected: Plan = .single
-    @State private var billing: Billing = .lifetime
+    @State private var billing: Billing = .monthly
     @State private var purchasing = false
     @State private var restoring = false
     @State private var errorMessage: String?
+    @State private var statusMessage: String?
     @State private var revealed = false
 
     private var selectedOffer: Offer {
@@ -135,6 +136,11 @@ struct PaywallView: View {
             Button(L("action.ok"), role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
+        }
+        .alert(L("paywall.restore"), isPresented: Binding(get: { statusMessage != nil }, set: { if !$0 { statusMessage = nil } })) {
+            Button(L("action.ok"), role: .cancel) {}
+        } message: {
+            Text(statusMessage ?? "")
         }
     }
 
@@ -256,9 +262,7 @@ struct PaywallView: View {
                                 .frame(width: 78, height: 14)
                         }
 
-                        if billing == .lifetime && plan == .portfolio {
-                            StatusPill(verbatim: L("paywall.bestValue"), systemImage: "star.fill", tone: .sealed)
-                        } else if billing == .yearly, let saving = store.yearlySavings(for: plan) {
+                        if billing == .yearly, let saving = store.yearlySavings(for: plan) {
                             StatusPill(
                                 verbatim: String(format: L("paywall.save"), locale: activeAppLocale, saving),
                                 tone: .brand
@@ -299,7 +303,7 @@ struct PaywallView: View {
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
-            .disabled(purchasing || isAlreadyCurrent)
+            .disabled(purchasing || isAlreadyCurrent || store.loading || store.products[selectedOffer] == nil)
 
             Button {
                 Haptics.selection()
@@ -316,28 +320,42 @@ struct PaywallView: View {
 
     private var primaryButtonTitle: String {
         let verb = billing == .lifetime ? L("paywall.buy") : L("paywall.subscribe")
-        if let price = store.rawPriceText(for: selectedOffer) {
+        if let price = store.priceText(for: selectedOffer) {
             return "\(verb) · \(price)"
         }
         return verb
     }
 
+    private var selectedPlanSummary: String {
+        let period = billing.title
+        if let price = store.priceText(for: selectedOffer) {
+            return "\(selected.title) (\(period)) · \(price)"
+        }
+        return "\(selected.title) (\(period))"
+    }
+
     private var disclosures: some View {
         VStack(spacing: BC.Space.sm) {
             VStack(spacing: 4) {
+                Text(verbatim: selectedPlanSummary)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(BC.Color.labelPrimary)
                 Text(verbatim: L("paywall.propertyNote"))
                 Text(verbatim: L("paywall.keepAccess"))
                 switch billing {
-                case .monthly: Text(verbatim: L("paywall.renewal"))
-                case .yearly: Text(verbatim: L("paywall.renewalYear"))
-                case .lifetime: Text(verbatim: L("paywall.lifetimeNote"))
+                case .monthly:
+                    Text(verbatim: "Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew monthly unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in App Store Account Settings.")
+                case .yearly:
+                    Text(verbatim: "Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew yearly unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in App Store Account Settings.")
+                case .lifetime:
+                    Text(verbatim: L("paywall.lifetimeNote"))
                 }
             }
             .font(.caption)
             .foregroundStyle(BC.Color.labelSecondary)
             .multilineTextAlignment(.center)
 
-            HStack(spacing: BC.Space.md) {
+            HStack(spacing: BC.Space.sm) {
                 Button {
                     Task { await restore() }
                 } label: {
@@ -345,19 +363,44 @@ struct PaywallView: View {
                         ProgressView().scaleEffect(0.75)
                     } else {
                         Text(verbatim: L("paywall.restore"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 }
                 .disabled(restoring)
 
                 if let terms = AppLinks.termsOfUse {
-                    Button(L("paywall.terms")) { openURL(terms) }
+                    Button {
+                        openURL(terms)
+                    } label: {
+                        Text(verbatim: L("paywall.terms"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
                 if let privacy = AppLinks.privacyPolicy {
-                    Button(L("paywall.privacy")) { openURL(privacy) }
+                    Button {
+                        openURL(privacy)
+                    } label: {
+                        Text(verbatim: L("paywall.privacy"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(BC.Color.brand)
+
+            if billing != .lifetime, let manage = AppLinks.manageSubscriptions {
+                Button {
+                    openURL(manage)
+                } label: {
+                    Text(verbatim: "Manage Subscriptions")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(BC.Color.labelSecondary)
+                        .underline()
+                }
+            }
         }
         .padding(.top, 4)
     }
@@ -400,6 +443,7 @@ struct PaywallView: View {
                 finish()
             } else {
                 Haptics.warning()
+                statusMessage = "No previous purchases were found for this Apple Account."
             }
         } catch {
             Haptics.error()
