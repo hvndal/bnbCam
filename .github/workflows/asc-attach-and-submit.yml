@@ -19,6 +19,11 @@ on:
         required: false
         default: "2612260000"
         type: string
+  push:
+    branches:
+      - claude/blissful-gauss-wzetmr
+    paths:
+      - .github/workflows/asc-attach-and-submit.yml
 
 concurrency:
   group: beforecam-asc-submit
@@ -33,8 +38,8 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       BUNDLE_ID: com.beforecam.app
-      MODE: ${{ github.event.inputs.mode }}
-      MIN_BUILD: ${{ github.event.inputs.min_build }}
+      MODE: ${{ github.event.inputs.mode || 'update_notes_only' }}
+      MIN_BUILD: ${{ github.event.inputs.min_build || '2612260000' }}
       PYTHONUNBUFFERED: "1"
     steps:
       - run: pip install --quiet pyjwt==2.* cryptography
