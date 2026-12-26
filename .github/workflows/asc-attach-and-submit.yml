@@ -147,6 +147,28 @@ jobs:
           print(f"Updated appStoreReviewDetail {rd_id}")
 
           if mode == "update_notes_only":
+              # Also inspect IAP version IDs and submission item structure so submit succeeds first try.
+              iaps = get_all(f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")
+              for iap in iaps:
+                  pid = iap["attributes"]["productId"]
+                  iap_id = iap["id"]
+                  st = iap["attributes"]["state"]
+                  detail = call("GET", f"/v2/inAppPurchases/{iap_id}", allow_error=True)
+                  rels = sorted((detail.get("data", {}) or {}).get("relationships", {}).keys()) if "_error" not in detail else [detail["_error"][:120]]
+                  vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/inAppPurchaseVersions?limit=5", allow_error=True)
+                  if "_error" not in vers_r:
+                      print(f"  IAP {pid} ({iap_id}, {st}) rels={rels} versions={[ (x['id'], x['attributes'].get('state')) for x in vers_r.get('data', []) ]}")
+                  else:
+                      print(f"  IAP {pid} ({iap_id}, {st}) rels={rels} versions_err={vers_r['_error'][:200]}")
+              rs_resp = call("GET", f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items")
+              for r in rs_resp.get("data", []):
+                  print(f"  RS {r['id']} state={r['attributes']['state']}")
+                  for it in (r.get("relationships", {}).get("items", {}) or {}).get("data", []):
+                      try:
+                          dec = base64.b64decode(it["id"] + "==").decode("utf-8", "ignore")
+                      except Exception:
+                          dec = "?"
+                      print(f"    item decoded={dec}")
               raise SystemExit(0)
 
           # 2. Wait for new build >= min_build for ver_str to become VALID
@@ -247,20 +269,36 @@ jobs:
                   print(f"  WARNING IAP not ready: {pid} ({st})")
                   failed_iaps.append((pid, st))
                   continue
-              res = call("POST", "/v1/reviewSubmissionItems", {
-                  "data": {
-                      "type": "reviewSubmissionItems",
-                      "relationships": {
-                          "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
-                          "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iap_id}},
-                      },
-                  }
-              }, allow_error=True)
+              # Resolve version-based IAP submission ID if available, else fall back to legacy inAppPurchaseV2/inAppPurchaseSubmissions.
+              iap_ver_id = None
+              vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/inAppPurchaseVersions?limit=10", allow_error=True)
+              if "_error" not in vers_r and vers_r.get("data"):
+                  cand = next((x for x in vers_r["data"] if x["attributes"].get("state") in {"READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW", "IN_REVIEW"}), vers_r["data"][0])
+                  iap_ver_id = cand["id"]
+              if iap_ver_id:
+                  res = call("POST", "/v1/reviewSubmissionItems", {
+                      "data": {
+                          "type": "reviewSubmissionItems",
+                          "relationships": {
+                              "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
+                              "inAppPurchaseVersion": {"data": {"type": "inAppPurchaseVersions", "id": iap_ver_id}},
+                          },
+                      }
+                  }, allow_error=True)
+              else:
+                  res = call("POST", "/v1/inAppPurchaseSubmissions", {
+                      "data": {
+                          "type": "inAppPurchaseSubmissions",
+                          "relationships": {
+                              "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iap_id}},
+                          },
+                      }
+                  }, allow_error=True)
               if "_error" in res:
-                  print(f"  WARN failed to add IAP {pid} ({iap_id}): {res['_error'][:300]}")
+                  print(f"  WARN failed to add/submit IAP {pid} ({iap_id}, ver={iap_ver_id}): {res['_error'][:300]}")
                   failed_iaps.append((pid, res["_error"][:200]))
               else:
-                  print(f"  Added IAP {pid} ({iap_id}) to RS {rs_id}")
+                  print(f"  Added/submitted IAP {pid} ({iap_id}, ver={iap_ver_id})")
                   added_iaps += 1
 
           # Also ensure all 8 subscriptions & group are present
