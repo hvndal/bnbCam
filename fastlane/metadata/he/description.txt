@@ -13,4 +13,6 @@ BeforeCam הופכת את ה‑iPhone למצלמת הוכחות לכל שהיי�
 
 ההורדה בחינם. מנויים חודשיים לפי מספר הנכסים, מנכס אחד ועד כל התיק שלך. אפשר לבטל בכל עת בחשבון ה-Apple.
 
+התשלום יחויב בחשבון Apple שלך באישור הרכישה. המנויים מתחדשים אוטומטית אלא אם בוטלו לפחות 24 שעות לפני סיום התקופה הנוכחית. ניתן לנהל או לבטל בכל עת בהגדרות חשבון App Store.
 תנאי שימוש (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

@@ -15,4 +15,6 @@ Per ospiti, host, inquilini e proprietari.
 
 Download gratuito. Piani mensili, annuali o a vita con pagamento unico in base al numero di immobili, da uno fino a tutto il tuo portafoglio. Annulli quando vuoi dal tuo account Apple.
 
+Il pagamento viene addebitato sul tuo account Apple alla conferma dell’acquisto. Gli abbonamenti si rinnovano automaticamente se non annullati almeno 24 ore prima della fine del periodo corrente. Gestisci o annulla in qualsiasi momento nelle impostazioni del tuo account App Store.
 Condizioni d'uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

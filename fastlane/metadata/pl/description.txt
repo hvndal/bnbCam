@@ -13,4 +13,6 @@ Prywatność od podstaw: bez konta i bez chmury. Zdjęcia zostają na iPhonie, d
 
 Bezpłatne pobieranie. Plany miesięczne, roczne lub dożywotnie (jednorazowy zakup) zależne od liczby nieruchomości, od jednej do całego portfela. Zrezygnujesz w dowolnym momencie na koncie Apple.
 
+Płatność zostanie pobrana z konta Apple po potwierdzeniu zakupu. Subskrypcje odnawiają się automatycznie, chyba że zostaną anulowane co najmniej 24 godziny przed końcem bieżącego okresu. Zarządzaj lub anuluj w ustawieniach konta App Store.
 Warunki użytkowania (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

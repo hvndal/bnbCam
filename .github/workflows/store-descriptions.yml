@@ -1,0 +1,116 @@
+name: Update Store Descriptions
+
+# Safely updates ONLY the description field on the editable App Store version (all 50 locales)
+# from fastlane/metadata/<locale>/description.txt without touching Contact Info, Screenshots, or Prices.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/blissful-gauss-wzetmr
+    paths:
+      - .github/workflows/store-descriptions.yml
+
+concurrency:
+  group: beforecam-store-descriptions
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE_ID: com.beforecam.app
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: pip install --quiet pyjwt==2.* cryptography
+
+      - name: Patch descriptions across all existing version localizations
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib, re, time, urllib.error, urllib.request
+          import jwt
+
+          raw = os.environ["ASC_KEY_P8"].strip()
+          if "BEGIN" in raw:
+              pem = raw.replace("\\n", "\n")
+          else:
+              pem = base64.b64decode(re.sub(r"\s+", "", raw)).decode("utf-8")
+
+          tok_cache = [None, 0]
+          def token():
+              now = int(time.time())
+              if now > tok_cache[1] - 60:
+                  tok_cache[1] = now + 900
+                  tok_cache[0] = jwt.encode(
+                      {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": tok_cache[1], "aud": "appstoreconnect-v1"},
+                      pem, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"},
+                  )
+              return tok_cache[0]
+
+          API = "https://api.appstoreconnect.apple.com"
+          def call(method, path, body=None):
+              url = path if path.startswith("http") else API + path
+              for attempt in range(5):
+                  req = urllib.request.Request(
+                      url, method=method,
+                      data=json.dumps(body).encode() if body is not None else None,
+                      headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"},
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          raw_r = r.read()
+                          return json.loads(raw_r) if raw_r else {}
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode("utf-8", "ignore")
+                      if e.code == 429 and attempt < 4:
+                          time.sleep(5 * (attempt + 1))
+                          continue
+                      raise RuntimeError(f"{method} {path}: HTTP {e.code} {msg}")
+
+          apps = call("GET", f"/v1/apps?filter[bundleId]={os.environ['BUNDLE_ID']}")["data"]
+          app_id = apps[0]["id"]
+          vers = call("GET", f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=10")["data"]
+          editable_states = {"PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED", "METADATA_REJECTED"}
+          ver = next((v for v in vers if v["attributes"]["appStoreState"] in editable_states), None)
+          if not ver:
+              print("Versions found:", [(v["attributes"]["versionString"], v["attributes"]["appStoreState"]) for v in vers])
+              raise SystemExit("No editable iOS App Store version found")
+          print(f"Updating version {ver['attributes']['versionString']} ({ver['attributes']['appStoreState']})")
+
+          locs = []
+          url = f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=100"
+          while url:
+              page = call("GET", url)
+              locs += page.get("data", [])
+              url = page.get("links", {}).get("next")
+
+          updated = skipped = 0
+          meta_root = pathlib.Path("fastlane/metadata")
+          for loc in locs:
+              code = loc["attributes"]["locale"]
+              desc_file = meta_root / code / "description.txt"
+              if not desc_file.exists():
+                  print(f"  skip {code}: no local description.txt")
+                  skipped += 1
+                  continue
+              new_desc = desc_file.read_text(encoding="utf-8").strip()
+              if (loc["attributes"].get("description") or "").strip() == new_desc:
+                  print(f"  ok   {code}: already up to date")
+                  skipped += 1
+                  continue
+              call("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {
+                  "data": {
+                      "type": "appStoreVersionLocalizations",
+                      "id": loc["id"],
+                      "attributes": {"description": new_desc},
+                  }
+              })
+              updated += 1
+              print(f"  upd  {code}: {len(new_desc)} chars")
+          print(f"Done: updated={updated}, skipped={skipped}, total={len(locs)}")
+          PY

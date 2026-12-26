@@ -13,4 +13,6 @@ Zasebnost že v zasnovi: brez računa, brez oblaka. Fotografije ostanejo v iPhon
 
 Prenos je brezplačen. Mesečni paketi glede na število nepremičnin, od ene do celotnega portfelja. Kadar koli prekličite v računu Apple.
 
+Plačilo se zaračuna vašemu računu Apple ob potrditvi nakupa. Naročnine se samodejno podaljšujejo, razen če jih prekličete vsaj 24 ur pred koncem trenutnega obdobja. Upravljajte ali prekličite kadar koli v nastavitvah računa App Store.
 Pogoji uporabe (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

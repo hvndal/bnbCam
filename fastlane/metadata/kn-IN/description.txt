@@ -11,4 +11,6 @@ BeforeCam ನಿಮ್ಮ iPhone ಅನ್ನು ಪ್ರತಿ ವಾಸ್ತ
 
 ಡೌನ್‌ಲೋಡ್ ಉಚಿತ. ಆಸ್ತಿಗಳ ಸಂಖ್ಯೆಗೆ ಅನುಗುಣವಾಗಿ ಮಾಸಿಕ ಯೋಜನೆಗಳು, ಒಂದು ಆಸ್ತಿಯಿಂದ ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಪೋರ್ಟ್‌ಫೋಲಿಯೊವರೆಗೆ. ನಿಮ್ಮ Apple ಖಾತೆಯಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಮಾಡಿ.
 
+Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store Account Settings.
 ಬಳಕೆಯ ನಿಯಮಗಳು (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

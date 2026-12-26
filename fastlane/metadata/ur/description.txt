@@ -11,4 +11,6 @@ BeforeCam آپ کے iPhone کو ہر قیام کے لیے ثبوت کا کیمر
 
 ڈاؤن لوڈ مفت ہے۔ جائیدادوں کی تعداد کے مطابق ماہانہ پلان، ایک جائیداد سے لے کر آپ کے پورے پورٹ فولیو تک۔ اپنے Apple اکاؤنٹ سے کسی بھی وقت منسوخ کریں۔
 
+Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store Account Settings.
 استعمال کی شرائط (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

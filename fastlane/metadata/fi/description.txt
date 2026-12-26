@@ -13,4 +13,6 @@ Yksityinen alusta asti: ei tiliä, ei pilveä. Kuvasi pysyvät iPhonessasi, kunn
 
 Lataus on ilmainen. Kuukausi- tai vuositilaus tai kertaostona elinikäinen käyttöoikeus kiinteistöjen määrän mukaan, yhdestä koko salkkuusi. Peruuta milloin tahansa Apple-tililtäsi.
 
+Maksu veloitetaan Apple-tililtäsi ostoksen vahvistuksen yhteydessä. Tilaukset uusiutuvat automaattisesti, ellei niitä peruta vähintään 24 tuntia ennen kuluvan kauden päättymistä. Hallitse tai peru milloin tahansa App Store -tilisi asetuksissa.
 Käyttöehdot (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

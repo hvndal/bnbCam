@@ -11,4 +11,6 @@ BeforeCam ਤੁਹਾਡੇ iPhone ਨੂੰ ਹਰ ਠਹਿਰਾਅ ਲਈ �
 
 ਡਾਊਨਲੋਡ ਮੁਫ਼ਤ ਹੈ। ਜਾਇਦਾਦਾਂ ਦੀ ਗਿਣਤੀ ਅਨੁਸਾਰ ਮਹੀਨਾਵਾਰ ਪਲਾਨ, ਇੱਕ ਜਾਇਦਾਦ ਤੋਂ ਲੈ ਕੇ ਤੁਹਾਡੇ ਪੂਰੇ ਪੋਰਟਫੋਲੀਓ ਤੱਕ। ਆਪਣੇ Apple ਖਾਤੇ ਤੋਂ ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ।
 
+Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store Account Settings.
 ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

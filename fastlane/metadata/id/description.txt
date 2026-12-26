@@ -13,4 +13,6 @@ Privat sejak awal: tanpa akun, tanpa cloud. Foto tetap di iPhone sampai Anda mem
 
 Gratis diunduh. Paket bulanan berdasarkan jumlah properti, dari satu properti hingga seluruh portofolio Anda. Batalkan kapan saja di akun Apple Anda.
 
+Pembayaran ditagih ke Akun Apple Anda saat konfirmasi pembelian. Langganan diperpanjang otomatis kecuali dibatalkan minimal 24 jam sebelum akhir periode berjalan. Kelola atau batalkan kapan saja di Pengaturan Akun App Store.
 Ketentuan Penggunaan (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

@@ -13,4 +13,6 @@ BeforeCamは、iPhoneをあらゆる滞在の証拠カメラにします。ホ�
 
 ダウンロードは無料です。物件数に応じた月額・年額・買い切りプランをご用意しています(1物件からポートフォリオ全体まで)。解約はAppleアカウントからいつでも可能です。
 
+お支払いは購入確認時にAppleアカウントに請求されます。現在の期間終了の24時間前までにキャンセルしない限り、サブスクリプションは自動更新されます。App Storeアカウント設定でいつでも管理・キャンセルできます。
 利用規約 (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

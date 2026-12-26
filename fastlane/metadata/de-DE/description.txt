@@ -15,4 +15,6 @@ Für Gäste, Gastgeber, Mieter und Vermieter.
 
 Kostenlos laden. Tarife monatlich, jährlich oder als Einmalkauf nach Anzahl der Objekte, von einem bis zum ganzen Portfolio. Jederzeit in deinem Apple-Account kündbar.
 
+Die Zahlung wird bei Kaufbestätigung über deinen Apple-Account abgerechnet. Abonnements verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt werden. Jederzeit in den App-Store-Kontoeinstellungen verwalten oder kündigen.
 Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

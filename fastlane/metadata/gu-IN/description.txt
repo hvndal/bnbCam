@@ -11,4 +11,6 @@ BeforeCam તમારા iPhone ને દરેક રોકાણ માટ�
 
 ડાઉનલોડ મફત છે. મિલકતોની સંખ્યા મુજબ માસિક પ્લાન, એક મિલકતથી લઈને તમારા આખા પોર્ટફોલિયો સુધી. તમારા Apple એકાઉન્ટમાંથી ગમે ત્યારે રદ કરો.
 
+Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store Account Settings.
 ઉપયોગની શરતો (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

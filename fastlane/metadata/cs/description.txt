@@ -13,4 +13,6 @@ Soukromí v základu: žádný účet, žádný cloud. Fotky zůstanou v iPhonu,
 
 Stažení zdarma. Měsíční tarify podle počtu nemovitostí, od jedné až po celé portfolio. Zrušit můžete kdykoli v účtu Apple.
 
+Platba je stržena z vašeho účtu Apple při potvrzení nákupu. Předplatné se automaticky obnovuje, pokud není zrušeno nejméně 24 hodin před koncem aktuálního období. Spravujte nebo zrušte kdykoli v nastavení účtu App Store.
 Podmínky použití (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

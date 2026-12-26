@@ -13,4 +13,6 @@ Privat fra bunnen av: ingen konto, ingen sky. Bildene blir på iPhonen til du de
 
 Gratis å laste ned. Måneds- eller årsabonnement eller engangskjøp på livstid etter antall eiendommer, fra én til hele porteføljen din. Si opp når som helst i Apple-kontoen din.
 
+Betaling belastes Apple-kontoen din ved bekreftelse av kjøp. Abonnementer fornyes automatisk med mindre de sies opp minst 24 timer før slutten av gjeldende periode. Administrer eller si opp når som helst i App Store-kontoinnstillingene.
 Vilkår for bruk (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

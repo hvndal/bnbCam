@@ -13,4 +13,6 @@ Privatnost u temelju: bez računa i bez oblaka. Fotografije ostaju na iPhoneu do
 
 Preuzimanje je besplatno. Mjesečni planovi prema broju nekretnina, od jedne do cijelog portfelja. Otkažite bilo kada u svom Apple računu.
 
+Plaćanje se naplaćuje putem vašeg Apple računa pri potvrdi kupnje. Pretplate se automatski obnavljaju ako se ne otkažu najmanje 24 sata prije kraja tekućeg razdoblja. Upravljajte ili otkažite u bilo kojem trenutku u postavkama App Store računa.
 Uvjeti korištenja (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

@@ -13,4 +13,6 @@ Riêng tư từ thiết kế: không tài khoản, không đám mây. Ảnh ở 
 
 Tải miễn phí. Gói theo tháng tùy số bất động sản, từ một căn đến cả danh mục của bạn. Hủy bất cứ lúc nào trong tài khoản Apple.
 
+Thanh toán được tính vào Tài khoản Apple khi xác nhận mua. Gói đăng ký tự động gia hạn trừ khi hủy ít nhất 24 giờ trước khi kết thúc kỳ hiện tại. Quản lý hoặc hủy bất cứ lúc nào trong Cài đặt Tài khoản App Store.
 Điều khoản sử dụng (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy

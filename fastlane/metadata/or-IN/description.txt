@@ -11,4 +11,6 @@ BeforeCam ଆପଣଙ୍କ iPhone କୁ ପ୍ରତି ରହଣି ପା�
 
 ଡାଉନଲୋଡ୍ ମାଗଣା। ସମ୍ପତ୍ତି ସଂଖ୍ୟା ଅନୁସାରେ ମାସିକ ପ୍ଲାନ୍, ଗୋଟିଏ ସମ୍ପତ୍ତିରୁ ଆପଣଙ୍କ ସମ୍ପୂର୍ଣ୍ଣ ପୋର୍ଟଫୋଲିଓ ପର୍ଯ୍ୟନ୍ତ। ଆପଣଙ୍କ Apple ଆକାଉଣ୍ଟରୁ ଯେକୌଣସି ସମୟରେ ବାତିଲ୍ କରନ୍ତୁ।
 
+Payment is charged to your Apple Account at confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store Account Settings.
 ବ୍ୟବହାର ସର୍ତ୍ତାବଳୀ (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://www.mander.tech/apps/beforecam/privacy
