@@ -143,18 +143,17 @@ jobs:
               print(f"  IAP {ia['productId']} type={ia['inAppPurchaseType']} state={ia['state']} locs={locs_n} shot={shot_state} note_len={len(ia.get('reviewNote') or '')}")
 
           print("\n=== REVIEW SUBMISSIONS ===")
-          subs_r = get(f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items", allow_error=True)
+          subs_r = get(f"/v1/apps/{app_id}/reviewSubmissions?limit=10", allow_error=True)
           if "_error" in subs_r:
               print("  error:", subs_r["_error"])
           else:
-              inc_map = {x["id"]: (x["type"], x.get("attributes", {})) for x in subs_r.get("included", [])}
               for rs in subs_r.get("data", []):
                   ra = rs["attributes"]
-                  items = (rs.get("relationships", {}).get("items", {}) or {}).get("data", [])
-                  print(f"  RS id={rs['id']} state={ra.get('state')} submittedDate={ra.get('submittedDate')} platform={ra.get('platform')} items={len(items)}")
-                  for it in items:
-                      itype, iattr = inc_map.get(it["id"], (it["type"], {}))
-                      print(f"    item id={it['id']} type={itype} state={iattr.get('state')}")
+                  items_all = get_all(f"/v1/reviewSubmissions/{rs['id']}/items?limit=50")
+                  print(f"  RS id={rs['id']} state={ra.get('state')} submittedDate={ra.get('submittedDate')} platform={ra.get('platform')} items={len(items_all)}")
+                  for it in items_all:
+                      dec = base64.b64decode(it["id"] + "==").decode("utf-8", "ignore")
+                      print(f"    item {dec} state={it.get('attributes', {}).get('state')}")
 
           print("\n=== AVAILABILITY (USA, CHN) ===")
           avail = get(f"/v1/apps/{app_id}/appAvailabilityV2", allow_error=True)
