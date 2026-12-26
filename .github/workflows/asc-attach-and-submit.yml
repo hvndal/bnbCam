@@ -101,44 +101,39 @@ jobs:
               iap_versions.append((pid, cand["id"], cand["attributes"].get("state")))
           print(f"Lifetime IAP versions ({len(iap_versions)}): {iap_versions}")
 
-          # 3. Inspect existing active reviewSubmission and harvest group(19) and sub(18) version IDs
-          rs_resp = call("GET", f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items")
-          old_rs = next((r for r in rs_resp.get("data", []) if r["attributes"]["state"] in {"UNRESOLVED_ISSUES", "READY_FOR_REVIEW"}), None)
+          # 3. Wait for any CANCELING submission to finish canceling, and reuse READY_FOR_REVIEW submission if present
+          rs_resp = call("GET", f"/v1/apps/{app_id}/reviewSubmissions?limit=20&include=items")
+          for r in rs_resp.get("data", []):
+              if r["attributes"]["state"] == "CANCELING":
+                  cid = r["id"]
+                  print(f"Waiting for RS {cid} to leave CANCELING...")
+                  for _ in range(24):
+                      chk = call("GET", f"/v1/reviewSubmissions/{cid}")["data"]["attributes"]["state"]
+                      print(f"  RS {cid} state={chk}")
+                      if chk != "CANCELING":
+                          break
+                      time.sleep(5)
+          rs_resp = call("GET", f"/v1/apps/{app_id}/reviewSubmissions?limit=20&include=items")
+          # Harvest group(19) and sub(18) version IDs from any prior submission if needed
           group_ver_ids = []
           sub_ver_ids = []
-          if old_rs:
-              old_rs_id = old_rs["id"]
-              print(f"Existing RS: {old_rs_id} state={old_rs['attributes']['state']}")
-              for it in (old_rs.get("relationships", {}).get("items", {}) or {}).get("data", []):
+          for r in sorted(rs_resp.get("data", []), key=lambda x: x["attributes"].get("submittedDate") or "", reverse=True):
+              g_tmp, s_tmp = [], []
+              for it in (r.get("relationships", {}).get("items", {}) or {}).get("data", []):
                   dec = base64.b64decode(it["id"] + "==").decode("utf-8", "ignore")
                   parts = dec.split("|")
                   if len(parts) == 3:
-                      _, kind, target_id = parts
-                      if kind == "19":
-                          group_ver_ids.append(target_id)
-                      elif kind == "18":
-                          sub_ver_ids.append(target_id)
-              print(f"Harvested group_ver_ids={group_ver_ids} sub_ver_ids={len(sub_ver_ids)}")
+                      if parts[1] == "19": g_tmp.append(parts[2])
+                      elif parts[1] == "18": s_tmp.append(parts[2])
+              if len(g_tmp) >= 1 and len(s_tmp) >= 8:
+                  group_ver_ids, sub_ver_ids = g_tmp, s_tmp
+                  break
+          print(f"Harvested group_ver_ids={group_ver_ids} sub_ver_ids={len(sub_ver_ids)}")
 
-              # Cancel old UNRESOLVED_ISSUES submission so all 14 items can be bundled together in one submission.
-              # Wait: only cancel if old_rs is NOT already READY_FOR_REVIEW (if READY_FOR_REVIEW, reuse it!).
-              if old_rs["attributes"]["state"] == "UNRESOLVED_ISSUES":
-                  c = call("PATCH", f"/v1/reviewSubmissions/{old_rs_id}", {
-                      "data": {
-                          "type": "reviewSubmissions",
-                          "id": old_rs_id,
-                          "attributes": {"canceled": True},
-                      }
-                  }, allow_error=True)
-                  if "_error" in c:
-                      print(f"ERROR canceling old RS {old_rs_id}: {c['_error']}")
-                      raise SystemExit(1)
-                  print(f"Canceled old RS {old_rs_id} -> state={c['data']['attributes'].get('state')}")
-                  # Give Apple a few seconds to unlock items
-                  time.sleep(5)
-                  new_rs_id = None
-              else:
-                  new_rs_id = old_rs_id
+          old_rs = next((r for r in rs_resp.get("data", []) if r["attributes"]["state"] == "READY_FOR_REVIEW"), None)
+          if old_rs:
+              new_rs_id = old_rs["id"]
+              print(f"Reusing READY_FOR_REVIEW RS: {new_rs_id}")
           else:
               new_rs_id = None
 
@@ -165,7 +160,7 @@ jobs:
                   }
               }, allow_error=True)
               if "_error" in r:
-                  print(f"  FAIL {label} ({rel_name}={res_id}): {r['_error'][:350]}")
+                  print(f"  FAIL {label} ({rel_name}={res_id}): {r['_error']}")
                   return False
               print(f"  OK   {label} ({rel_name}={res_id}) -> {r['data']['id']}")
               return True
