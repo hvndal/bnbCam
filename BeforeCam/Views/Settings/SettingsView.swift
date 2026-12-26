@@ -23,7 +23,8 @@ struct SettingsView: View {
     @State private var showingPaywall = false
     @State private var showingLanguageDropdown = false
     @State private var restoring = false
-    /// Developer switches show in debug builds and TestFlight, never in the App Store build.
+    @State private var restoreMessage: String?
+    /// Developer switches show in debug builds only, never in App Review Sandbox or Production.
     @State private var showDeveloper = false
     @State private var freeProofUsed = FreeProof.isUsed
     @AppStorage(UserRole.storageKey) private var roleRaw = ""
@@ -112,10 +113,17 @@ struct SettingsView: View {
                         restoring = true
                         Task {
                             defer { restoring = false }
-                            if (try? await store.restore()) == true {
-                                Haptics.success()
-                            } else {
-                                Haptics.warning()
+                            do {
+                                if try await store.restore() {
+                                    Haptics.success()
+                                    restoreMessage = L("paywall.current") + ": " + (store.plan?.title ?? "–")
+                                } else {
+                                    Haptics.warning()
+                                    restoreMessage = "No previous purchases were found for this Apple Account."
+                                }
+                            } catch {
+                                Haptics.error()
+                                restoreMessage = error.localizedDescription
                             }
                         }
                     } label: {
@@ -295,11 +303,14 @@ struct SettingsView: View {
                 #if DEBUG
                 showDeveloper = true
                 #else
-                if case .verified(let transaction)? = try? await AppTransaction.shared {
-                    showDeveloper = transaction.environment != .production
-                }
+                showDeveloper = false
                 #endif
                 freeProofUsed = FreeProof.isUsed
+            }
+            .alert(L("paywall.restore"), isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
+                Button(L("action.ok"), role: .cancel) {}
+            } message: {
+                Text(restoreMessage ?? "")
             }
             .sheet(isPresented: $showingPaywall) { PaywallView().environmentObject(store) }
             .sheet(isPresented: $showingLanguageDropdown) {
