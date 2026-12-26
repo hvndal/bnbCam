@@ -1,0 +1,168 @@
+name: ASC Inspect BeforeCam
+
+# Read-only inspection of BeforeCam App Store Connect metadata, builds, IAPs,
+# subscriptions, and review submission state. Does not print secrets or contact PII.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/blissful-gauss-wzetmr
+    paths:
+      - .github/workflows/asc-inspect.yml
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE_ID: com.beforecam.app
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - run: pip install --quiet pyjwt==2.* cryptography
+      - name: Inspect ASC state (read-only)
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time, urllib.error, urllib.request
+          import jwt
+
+          raw = os.environ["ASC_KEY_P8"].strip()
+          pem = raw.replace("\\n", "\n") if "BEGIN" in raw else base64.b64decode(re.sub(r"\s+", "", raw)).decode("utf-8")
+
+          tok_cache = [None, 0]
+          def token():
+              now = int(time.time())
+              if now > tok_cache[1] - 60:
+                  tok_cache[1] = now + 900
+                  tok_cache[0] = jwt.encode(
+                      {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": tok_cache[1], "aud": "appstoreconnect-v1"},
+                      pem, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"},
+                  )
+              return tok_cache[0]
+
+          API = "https://api.appstoreconnect.apple.com"
+          def get(path, allow_error=False):
+              url = path if path.startswith("http") else API + path
+              for attempt in range(5):
+                  req = urllib.request.Request(url, method="GET", headers={"Authorization": "Bearer " + token()})
+                  try:
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          raw_r = r.read()
+                          return json.loads(raw_r) if raw_r else {}
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode("utf-8", "ignore")
+                      if e.code == 429 and attempt < 4:
+                          time.sleep(5 * (attempt + 1))
+                          continue
+                      if allow_error:
+                          return {"_error": f"HTTP {e.code} {msg[:300]}"}
+                      raise RuntimeError(f"GET {path}: HTTP {e.code} {msg}")
+
+          def get_all(path):
+              out = []
+              url = path
+              while url:
+                  page = get(url)
+                  out += page.get("data", [])
+                  url = page.get("links", {}).get("next")
+              return out
+
+          app = get(f"/v1/apps?filter[bundleId]={os.environ['BUNDLE_ID']}")["data"][0]
+          app_id = app["id"]
+          print(f"APP: id={app_id} name={app['attributes'].get('name')} bundle={app['attributes'].get('bundleId')}")
+
+          print("\n=== APP STORE VERSIONS ===")
+          vers = get_all(f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20&include=build")
+          for v in vers:
+              a = v["attributes"]
+              b_rel = (v.get("relationships", {}).get("build", {}) or {}).get("data")
+              print(f"  ver={a['versionString']} id={v['id']} state={a['appStoreState']} build_id={b_rel['id'] if b_rel else None} release={a.get('releaseType')}")
+              rd = get(f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", allow_error=True)
+              if "_error" in rd:
+                  print(f"    reviewDetail: {rd['_error']}")
+              elif rd.get("data"):
+                  da = rd["data"]["attributes"]
+                  print(f"    reviewDetail id={rd['data']['id']} contact_filled={bool(da.get('contactFirstName')) and bool(da.get('contactLastName')) and bool(da.get('contactEmail')) and bool(da.get('contactPhone'))} demoReq={da.get('demoAccountRequired')} notes_len={len(da.get('notes') or '')}")
+                  print(f"    reviewNotes: {(da.get('notes') or '')!r}")
+
+          print("\n=== RECENT BUILDS ===")
+          builds = get(f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=15&include=preReleaseVersion")["data"]
+          prv_map = {x["id"]: x["attributes"].get("version") for x in []}
+          builds_resp = get(f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=15&include=preReleaseVersion")
+          for inc in builds_resp.get("included", []):
+              if inc["type"] == "preReleaseVersions":
+                  prv_map[inc["id"]] = inc["attributes"].get("version")
+          for b in builds_resp.get("data", []):
+              a = b["attributes"]
+              prv_id = ((b.get("relationships", {}).get("preReleaseVersion", {}) or {}).get("data") or {}).get("id")
+              print(f"  build={a['version']} appVer={prv_map.get(prv_id)} id={b['id']} state={a['processingState']} expired={a.get('expired')} uploaded={a.get('uploadedDate')} usesEnc={a.get('usesNonExemptEncryption')}")
+
+          print("\n=== APP INFOS & PRIVACY URLS ===")
+          infos = get(f"/v1/apps/{app_id}/appInfos?limit=10")["data"]
+          for info in infos:
+              ia = info["attributes"]
+              print(f"  appInfo id={info['id']} state={ia.get('appStoreState')} age={ia.get('appStoreAgeRating')}")
+              locs = get_all(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=100")
+              missing_pp = [l["attributes"]["locale"] for l in locs if not l["attributes"].get("privacyPolicyUrl")]
+              pp_urls = sorted(set(l["attributes"].get("privacyPolicyUrl") or "" for l in locs))
+              print(f"    locs={len(locs)} missing_privacy_url={len(missing_pp)} {missing_pp[:10]} distinct_pp_urls={pp_urls}")
+
+          print("\n=== EULA / END USER LICENSE AGREEMENT ===")
+          eula = get(f"/v1/apps/{app_id}/endUserLicenseAgreement", allow_error=True)
+          print("  eula:", "custom" if eula.get("data") else ("standard/none" if "_error" in eula else "none"), eula.get("_error", ""))
+
+          print("\n=== SUBSCRIPTION GROUPS & SUBSCRIPTIONS ===")
+          groups = get_all(f"/v1/apps/{app_id}/subscriptionGroups?limit=50")
+          for g in groups:
+              glocs = get_all(f"/v1/subscriptionGroups/{g['id']}/subscriptionGroupLocalizations?limit=100")
+              print(f"  GROUP id={g['id']} ref={g['attributes'].get('referenceName')} locs={len(glocs)}")
+              subs = get_all(f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50")
+              for s in subs:
+                  sa = s["attributes"]
+                  slocs = get_all(f"/v1/subscriptions/{s['id']}/subscriptionLocalizations?limit=100")
+                  shot = get(f"/v1/subscriptions/{s['id']}/appStoreReviewScreenshot", allow_error=True)
+                  has_shot = bool(shot.get("data")) and (shot["data"]["attributes"].get("assetDeliveryState", {}).get("state") == "COMPLETE")
+                  shot_state = shot["data"]["attributes"].get("assetDeliveryState", {}).get("state") if shot.get("data") else "NONE"
+                  prices = get(f"/v1/subscriptions/{s['id']}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=10", allow_error=True)
+                  pp_val = None
+                  for inc in prices.get("included", []):
+                      if inc["type"] == "subscriptionPricePoints":
+                          pp_val = inc["attributes"].get("customerPrice")
+                  print(f"    SUB {sa['productId']} state={sa['state']} period={sa.get('subscriptionPeriod')} lvl={sa.get('groupLevel')} locs={len(slocs)} shot={shot_state} note_len={len(sa.get('reviewNote') or '')} us_price={pp_val}")
+
+          print("\n=== IN-APP PURCHASES V2 (LIFETIME) ===")
+          iaps = get_all(f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")
+          for iap in iaps:
+              ia = iap["attributes"]
+              ilocs = get_all(f"/v1/inAppPurchasesV2/{iap['id']}/inAppPurchaseLocalizations?limit=100")
+              shot = get(f"/v1/inAppPurchasesV2/{iap['id']}/appStoreReviewScreenshot", allow_error=True)
+              shot_state = shot["data"]["attributes"].get("assetDeliveryState", {}).get("state") if shot.get("data") else "NONE"
+              print(f"  IAP {ia['productId']} type={ia['inAppPurchaseType']} state={ia['state']} locs={len(ilocs)} shot={shot_state} note_len={len(ia.get('reviewNote') or '')}")
+
+          print("\n=== REVIEW SUBMISSIONS ===")
+          subs_r = get(f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items", allow_error=True)
+          if "_error" in subs_r:
+              print("  error:", subs_r["_error"])
+          else:
+              inc_map = {x["id"]: (x["type"], x.get("attributes", {})) for x in subs_r.get("included", [])}
+              for rs in subs_r.get("data", []):
+                  ra = rs["attributes"]
+                  items = (rs.get("relationships", {}).get("items", {}) or {}).get("data", [])
+                  print(f"  RS id={rs['id']} state={ra.get('state')} submittedDate={ra.get('submittedDate')} platform={ra.get('platform')} items={len(items)}")
+                  for it in items:
+                      itype, iattr = inc_map.get(it["id"], (it["type"], {}))
+                      print(f"    item id={it['id']} type={itype} state={iattr.get('state')}")
+
+          print("\n=== AVAILABILITY (USA, CHN) ===")
+          avail = get(f"/v1/apps/{app_id}/appAvailabilityV2", allow_error=True)
+          if avail.get("data"):
+              print("  availableInNewTerritories:", avail["data"]["attributes"].get("availableInNewTerritories"))
+              terr = get_all(f"/v2/appAvailabilities/{avail['data']['id']}/territoryAvailabilities?limit=200")
+              enabled = sum(1 for t in terr if t["attributes"].get("available"))
+              chn = next((t["attributes"].get("available") for t in terr if t["id"].endswith("CHN") or t["id"] == "CHN"), "?")
+              print(f"  territories enabled={enabled}/{len(terr)} CHN={chn}")
+          else:
+              print("  avail:", avail.get("_error", "none"))
+          PY
