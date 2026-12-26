@@ -1,0 +1,334 @@
+name: ASC Attach Build and Resubmit
+
+# Updates BeforeCam 1.0.1 review notes, waits for the new TestFlight build to finish
+# processing, attaches it, adds the 4 missing Lifetime non-consumable IAPs to the
+# review submission, resolves the rejected version item, and resubmits for review.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "update_notes_only or attach_and_submit"
+        required: true
+        default: "attach_and_submit"
+        type: choice
+        options:
+          - update_notes_only
+          - attach_and_submit
+      min_build:
+        description: "Minimum numeric build version to attach (e.g. 2612262119)"
+        required: false
+        default: "2612260000"
+        type: string
+
+concurrency:
+  group: beforecam-asc-submit
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE_ID: com.beforecam.app
+      MODE: ${{ github.event.inputs.mode }}
+      MIN_BUILD: ${{ github.event.inputs.min_build }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - run: pip install --quiet pyjwt==2.* cryptography
+      - name: Update Review Notes, attach build, include all 12 products, and resubmit
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time, urllib.error, urllib.request
+          import jwt
+
+          raw = os.environ["ASC_KEY_P8"].strip()
+          pem = raw.replace("\\n", "\n") if "BEGIN" in raw else base64.b64decode(re.sub(r"\s+", "", raw)).decode("utf-8")
+
+          tok_cache = [None, 0]
+          def token():
+              now = int(time.time())
+              if now > tok_cache[1] - 60:
+                  tok_cache[1] = now + 900
+                  tok_cache[0] = jwt.encode(
+                      {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": tok_cache[1], "aud": "appstoreconnect-v1"},
+                      pem, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"},
+                  )
+              return tok_cache[0]
+
+          API = "https://api.appstoreconnect.apple.com"
+          def call(method, path, body=None, allow_error=False):
+              url = path if path.startswith("http") else API + path
+              for attempt in range(5):
+                  req = urllib.request.Request(
+                      url, method=method,
+                      data=json.dumps(body).encode() if body is not None else None,
+                      headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"},
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          raw_r = r.read()
+                          return json.loads(raw_r) if raw_r else {}
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode("utf-8", "ignore")
+                      if e.code == 429 and attempt < 4:
+                          time.sleep(5 * (attempt + 1))
+                          continue
+                      if allow_error:
+                          return {"_error": f"HTTP {e.code} {msg}", "_code": e.code}
+                      raise RuntimeError(f"{method} {path}: HTTP {e.code} {msg}")
+
+          def get_all(path):
+              out = []
+              url = path
+              while url:
+                  page = call("GET", url)
+                  out += page.get("data", [])
+                  url = page.get("links", {}).get("next")
+              return out
+
+          mode = os.environ["MODE"]
+          min_build = int(os.environ.get("MIN_BUILD") or "2612260000")
+          print(f"Mode={mode} min_build={min_build}")
+
+          app = call("GET", f"/v1/apps?filter[bundleId]={os.environ['BUNDLE_ID']}")["data"][0]
+          app_id = app["id"]
+          print(f"App: {app_id} ({app['attributes'].get('name')})")
+
+          vers = get_all(f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20&include=build")
+          editable_states = {"PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED", "METADATA_REJECTED"}
+          ver = next((v for v in vers if v["attributes"]["appStoreState"] in editable_states), None)
+          if not ver:
+              raise SystemExit(f"No editable iOS version found: {[(v['attributes']['versionString'], v['attributes']['appStoreState']) for v in vers]}")
+          ver_id = ver["id"]
+          ver_str = ver["attributes"]["versionString"]
+          print(f"Target version: {ver_str} id={ver_id} state={ver['attributes']['appStoreState']}")
+
+          # 1. Update App Store Review Notes to match updated build and include fixes summary.
+          NEW_NOTES = (
+              "BeforeCam needs no account and has no server. Everything stays on the iPhone until the user exports a report.\n\n"
+              "To try the app: tap \"New stay\", pick a type and the rooms, then tap \"Check-in\" and take a photo in each room. "
+              "Open a photo and tap \"Verify\" to re-check its seal. Tap \"Export proof\", then \"Create report & open Gmail\" to build "
+              "the PDF and ZIP report and open the share sheet (Gmail is optional; any share target works).\n\n"
+              "Permissions: Camera is required (sealed photos must be taken in the app). Location is optional and only adds where each photo "
+              "was taken. Microphone is used only for walkthrough videos. PhotosPicker is used to import older photos, which are marked "
+              "\"not sealed\"; no photo-library permission is requested.\n\n"
+              "How to locate all 12 In-App Purchases & Subscriptions (no account required, no storefront or device restrictions):\n"
+              "1. Main screen (Stays): Without a plan, tapping \"New stay\" / \"+\" opens the Plans screen immediately.\n"
+              "2. Camera screen: Switching to Video mode without a plan (or tapping the shutter after the 1 free photo) also opens the Plans screen.\n"
+              "3. Settings: Anytime via \"Settings\" -> section \"Subscription\" -> row \"Current plan\".\n"
+              "4. Inside the Plans screen: Use the billing switcher at the top to toggle between \"Monthly\", \"Yearly\", and \"Lifetime\" "
+              "(it opens on \"Monthly\" by default). All four tiers appear under every billing option: \"One property\", \"Up to 2 properties\", "
+              "\"Up to 3 properties\", and \"Unlimited properties\".\n\n"
+              "Product IDs (all 12 included with this submission):\n"
+              "- Auto-Renewable Subscriptions (group \"BeforeCam plans\"): com.beforecam.app.sub.{single,duo,trio,portfolio}.{monthly,yearly} (8 products)\n"
+              "- Non-Consumable Lifetime plans: com.beforecam.app.lifetime.{single,duo,trio,portfolio} (4 products)\n\n"
+              "Updates in this resubmission (addressing 2.1.0, 3.0.0, 3.1.2):\n"
+              "- Included all 4 Lifetime non-consumable IAPs alongside the 8 auto-renewable subscriptions in this submission.\n"
+              "- Paywall opens on Monthly by default, shows the billing period on the selected plan summary and purchase button, disables purchase until "
+              "StoreKit products load, and removed the \"Best value\" badge from the Lifetime Unlimited tier.\n"
+              "- Added full Guideline 3.1.2(c) auto-renewal, charge confirmation, and cancellation disclosure plus a \"Manage Subscriptions\" link, "
+              "and kept \"Terms of Use\" and \"Privacy Policy\" on single lines.\n"
+              "- Updated all 48 App Store descriptions with the 24-hour auto-renewal terms and Privacy Policy URL (https://www.mander.tech/apps/beforecam/privacy).\n"
+              "- Added explicit feedback alerts for \"Restore purchases\" in both the paywall and Settings, and restricted the internal Developer section to DEBUG builds only (hidden in Sandbox and Production)."
+          )
+          print(f"Review notes length: {len(NEW_NOTES)}/4000")
+          rd = call("GET", f"/v1/appStoreVersions/{ver_id}/appStoreReviewDetail")
+          rd_id = rd["data"]["id"]
+          call("PATCH", f"/v1/appStoreReviewDetails/{rd_id}", {
+              "data": {
+                  "type": "appStoreReviewDetails",
+                  "id": rd_id,
+                  "attributes": {"notes": NEW_NOTES},
+              }
+          })
+          print(f"Updated appStoreReviewDetail {rd_id}")
+
+          if mode == "update_notes_only":
+              raise SystemExit(0)
+
+          # 2. Wait for new build >= min_build for ver_str to become VALID
+          chosen = None
+          for attempt in range(70):  # up to 35 minutes
+              resp = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
+              prv_map = {x["id"]: x["attributes"].get("version") for x in resp.get("included", []) if x["type"] == "preReleaseVersions"}
+              for b in resp.get("data", []):
+                  a = b["attributes"]
+                  prv_id = ((b.get("relationships", {}).get("preReleaseVersion", {}) or {}).get("data") or {}).get("id")
+                  app_ver = prv_map.get(prv_id)
+                  b_num_str = a.get("version") or "0"
+                  b_num = int(b_num_str) if b_num_str.isdigit() else 0
+                  if app_ver == ver_str and b_num >= min_build:
+                      print(f"  poll {attempt}: candidate build={b_num_str} appVer={app_ver} state={a['processingState']} expired={a.get('expired')}")
+                      if a["processingState"] == "VALID" and not a.get("expired"):
+                          chosen = b
+                          break
+                      elif a["processingState"] in {"FAILED", "INVALID"}:
+                          raise SystemExit(f"Build {b_num_str} failed processing: {a['processingState']}")
+              if chosen:
+                  break
+              if attempt % 4 == 0:
+                  print(f"  poll {attempt}: waiting for VALID build >= {min_build} for {ver_str}...")
+              time.sleep(30)
+
+          if not chosen:
+              raise SystemExit(f"Timed out waiting for VALID build >= {min_build} for {ver_str}")
+
+          build_id = chosen["id"]
+          build_ver = chosen["attributes"]["version"]
+          if chosen["attributes"].get("usesNonExemptEncryption") is None:
+              call("PATCH", f"/v1/builds/{build_id}", {
+                  "data": {"type": "builds", "id": build_id, "attributes": {"usesNonExemptEncryption": False}}
+              })
+              print(f"Set usesNonExemptEncryption=False on build {build_ver}")
+
+          # 3. Attach new build to appStoreVersion
+          call("PATCH", f"/v1/appStoreVersions/{ver_id}/relationships/build", {
+              "data": {"type": "builds", "id": build_id}
+          })
+          print(f"Attached build {build_ver} ({build_id}) to {ver_str} ({ver_id})")
+
+          # 4. Inspect active review submission and ensure all 4 Lifetime IAPs are included
+          rs_resp = call("GET", f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items")
+          inc_map = {x["id"]: (x["type"], x.get("attributes", {}), x.get("relationships", {})) for x in rs_resp.get("included", [])}
+          active_rs = next((r for r in rs_resp.get("data", []) if r["attributes"]["state"] in {"UNRESOLVED_ISSUES", "READY_FOR_REVIEW"}), None)
+          if not active_rs:
+              print("No UNRESOLVED_ISSUES/READY_FOR_REVIEW submission found; creating new reviewSubmission...")
+              created = call("POST", "/v1/reviewSubmissions", {
+                  "data": {
+                      "type": "reviewSubmissions",
+                      "attributes": {"platform": "IOS"},
+                      "relationships": {"app": {"data": {"type": "apps", "id": app_id}}},
+                  }
+              })
+              active_rs = created["data"]
+              rs_id = active_rs["id"]
+              call("POST", "/v1/reviewSubmissionItems", {
+                  "data": {
+                      "type": "reviewSubmissionItems",
+                      "relationships": {
+                          "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
+                          "appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver_id}},
+                      },
+                  }
+              })
+              existing_items = []
+          else:
+              rs_id = active_rs["id"]
+              existing_items = (active_rs.get("relationships", {}).get("items", {}) or {}).get("data", [])
+          print(f"Active RS: id={rs_id} state={active_rs['attributes']['state']} existing_items={len(existing_items)}")
+
+          # Collect raw item ids already attached (item id decodes or check relationships)
+          # Note: base64 of "<rs_id>|<kind>|<target_id>" is how ASC formats reviewSubmissionItem ids.
+          already_targets = set()
+          for it in existing_items:
+              try:
+                  dec = base64.b64decode(it["id"] + "==").decode("utf-8", "ignore")
+                  if "|" in dec:
+                      already_targets.add(dec.split("|")[-1])
+              except Exception:
+                  pass
+          print(f"Already in submission ({len(already_targets)}): {sorted(already_targets)}")
+
+          # Add any missing Lifetime non-consumables (READY_TO_SUBMIT)
+          iaps = get_all(f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")
+          added_iaps = 0
+          failed_iaps = []
+          for iap in iaps:
+              pid = iap["attributes"]["productId"]
+              iap_id = iap["id"]
+              st = iap["attributes"]["state"]
+              if iap_id in already_targets:
+                  print(f"  IAP already in submission: {pid} ({iap_id}, {st})")
+                  continue
+              if st not in {"READY_TO_SUBMIT", "WAITING_FOR_REVIEW", "IN_REVIEW", "APPROVED"}:
+                  print(f"  WARNING IAP not ready: {pid} ({st})")
+                  failed_iaps.append((pid, st))
+                  continue
+              res = call("POST", "/v1/reviewSubmissionItems", {
+                  "data": {
+                      "type": "reviewSubmissionItems",
+                      "relationships": {
+                          "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
+                          "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iap_id}},
+                      },
+                  }
+              }, allow_error=True)
+              if "_error" in res:
+                  print(f"  WARN failed to add IAP {pid} ({iap_id}): {res['_error'][:300]}")
+                  failed_iaps.append((pid, res["_error"][:200]))
+              else:
+                  print(f"  Added IAP {pid} ({iap_id}) to RS {rs_id}")
+                  added_iaps += 1
+
+          # Also ensure all 8 subscriptions & group are present
+          groups = get_all(f"/v1/apps/{app_id}/subscriptionGroups?limit=50")
+          for g in groups:
+              if g["id"] not in already_targets:
+                  res = call("POST", "/v1/reviewSubmissionItems", {
+                      "data": {
+                          "type": "reviewSubmissionItems",
+                          "relationships": {
+                              "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
+                              "subscriptionGroup": {"data": {"type": "subscriptionGroups", "id": g["id"]}},
+                          },
+                      }
+                  }, allow_error=True)
+                  print("  add group", g["id"], "ok" if "_error" not in res else res["_error"][:200])
+              for s in get_all(f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50"):
+                  if s["id"] not in already_targets:
+                      res = call("POST", "/v1/reviewSubmissionItems", {
+                          "data": {
+                              "type": "reviewSubmissionItems",
+                              "relationships": {
+                                  "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
+                                  "subscription": {"data": {"type": "subscriptions", "id": s["id"]}},
+                              },
+                          }
+                      }, allow_error=True)
+                      print("  add sub", s["attributes"]["productId"], "ok" if "_error" not in res else res["_error"][:200])
+
+          print(f"Summary before submit: added_iaps={added_iaps} failed_iaps={failed_iaps}")
+          if failed_iaps:
+              print("WARNING: Some IAPs could not be added automatically; inspect above before assuming all 12 are included.")
+
+          # 5. Mark rejected item(s) resolved=True if present
+          for it in existing_items:
+              itype, iattr, _ = inc_map.get(it["id"], (it["type"], {}, {}))
+              if iattr.get("state") == "REJECTED":
+                  r = call("PATCH", f"/v1/reviewSubmissionItems/{it['id']}", {
+                      "data": {
+                          "type": "reviewSubmissionItems",
+                          "id": it["id"],
+                          "attributes": {"resolved": True},
+                      }
+                  }, allow_error=True)
+                  print(f"  resolve item {it['id']}:", "ok" if "_error" not in r else r["_error"][:300])
+
+          # 6. Submit reviewSubmission!
+          if failed_iaps:
+              raise SystemExit(f"Aborting final submit so we can resolve missing IAP additions first: {failed_iaps}")
+
+          sub_res = call("PATCH", f"/v1/reviewSubmissions/{rs_id}", {
+              "data": {
+                  "type": "reviewSubmissions",
+                  "id": rs_id,
+                  "attributes": {"submitted": True},
+              }
+          }, allow_error=True)
+          if "_error" in sub_res:
+              print(f"ERROR submitting RS {rs_id}: {sub_res['_error']}")
+              raise SystemExit(1)
+
+          print("SUBMITTED! RS state:", sub_res["data"]["attributes"].get("state"), "submittedDate:", sub_res["data"]["attributes"].get("submittedDate"))
+
+          # 7. Final verification read
+          ver_after = call("GET", f"/v1/appStoreVersions/{ver_id}")["data"]
+          print(f"FINAL version {ver_after['attributes']['versionString']} state={ver_after['attributes']['appStoreState']}")
+          rs_after = call("GET", f"/v1/reviewSubmissions/{rs_id}?include=items")
+          print(f"FINAL RS {rs_id} state={rs_after['data']['attributes']['state']} items={len(rs_after['data']['relationships']['items']['data'])}")
+          for inc in rs_after.get("included", []):
+              print(f"  item {inc['id']} state={inc['attributes'].get('state')}")
+          PY
