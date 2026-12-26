@@ -136,10 +136,11 @@ jobs:
           iaps = get_all(f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")
           for iap in iaps:
               ia = iap["attributes"]
-              ilocs = get_all(f"/v1/inAppPurchasesV2/{iap['id']}/inAppPurchaseLocalizations?limit=100")
-              shot = get(f"/v1/inAppPurchasesV2/{iap['id']}/appStoreReviewScreenshot", allow_error=True)
-              shot_state = shot["data"]["attributes"].get("assetDeliveryState", {}).get("state") if shot.get("data") else "NONE"
-              print(f"  IAP {ia['productId']} type={ia['inAppPurchaseType']} state={ia['state']} locs={len(ilocs)} shot={shot_state} note_len={len(ia.get('reviewNote') or '')}")
+              ilocs = get(f"/v2/inAppPurchases/{iap['id']}/inAppPurchaseLocalizations?limit=100", allow_error=True)
+              shot = get(f"/v2/inAppPurchases/{iap['id']}/appStoreReviewScreenshot", allow_error=True)
+              shot_state = shot["data"]["attributes"].get("assetDeliveryState", {}).get("state") if shot.get("data") else shot.get("_error", "NONE")
+              locs_n = len(ilocs.get("data", [])) if "_error" not in ilocs else ilocs["_error"]
+              print(f"  IAP {ia['productId']} type={ia['inAppPurchaseType']} state={ia['state']} locs={locs_n} shot={shot_state} note_len={len(ia.get('reviewNote') or '')}")
 
           print("\n=== REVIEW SUBMISSIONS ===")
           subs_r = get(f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items", allow_error=True)
