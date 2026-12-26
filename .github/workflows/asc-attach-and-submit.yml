@@ -158,13 +158,11 @@ jobs:
                   pid = iap["attributes"]["productId"]
                   iap_id = iap["id"]
                   st = iap["attributes"]["state"]
-                  detail = call("GET", f"/v2/inAppPurchases/{iap_id}", allow_error=True)
-                  rels = sorted((detail.get("data", {}) or {}).get("relationships", {}).keys()) if "_error" not in detail else [detail["_error"][:120]]
-                  vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/inAppPurchaseVersions?limit=5", allow_error=True)
+                  vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/versions?limit=5", allow_error=True)
                   if "_error" not in vers_r:
-                      print(f"  IAP {pid} ({iap_id}, {st}) rels={rels} versions={[ (x['id'], x['attributes'].get('state')) for x in vers_r.get('data', []) ]}")
+                      print(f"  IAP {pid} ({iap_id}, {st}) versions={[ (x['id'], x['attributes'].get('state')) for x in vers_r.get('data', []) ]}")
                   else:
-                      print(f"  IAP {pid} ({iap_id}, {st}) rels={rels} versions_err={vers_r['_error'][:200]}")
+                      print(f"  IAP {pid} ({iap_id}, {st}) versions_err={vers_r['_error'][:200]}")
               rs_resp = call("GET", f"/v1/apps/{app_id}/reviewSubmissions?limit=10&include=items")
               for r in rs_resp.get("data", []):
                   print(f"  RS {r['id']} state={r['attributes']['state']}")
@@ -274,12 +272,16 @@ jobs:
                   print(f"  WARNING IAP not ready: {pid} ({st})")
                   failed_iaps.append((pid, st))
                   continue
-              # Resolve version-based IAP submission ID if available, else fall back to legacy inAppPurchaseV2/inAppPurchaseSubmissions.
+              # Resolve version-based IAP submission ID via /v2/inAppPurchases/{id}/versions
               iap_ver_id = None
-              vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/inAppPurchaseVersions?limit=10", allow_error=True)
+              vers_r = call("GET", f"/v2/inAppPurchases/{iap_id}/versions?limit=10", allow_error=True)
               if "_error" not in vers_r and vers_r.get("data"):
+                  print(f"    IAP {pid} versions: {[(x['id'], x['attributes'].get('state')) for x in vers_r['data']]}")
                   cand = next((x for x in vers_r["data"] if x["attributes"].get("state") in {"READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW", "IN_REVIEW"}), vers_r["data"][0])
                   iap_ver_id = cand["id"]
+              if iap_ver_id and iap_ver_id in already_targets:
+                  print(f"  IAP version already in submission: {pid} ({iap_ver_id})")
+                  continue
               if iap_ver_id:
                   res = call("POST", "/v1/reviewSubmissionItems", {
                       "data": {
@@ -306,32 +308,20 @@ jobs:
                   print(f"  Added/submitted IAP {pid} ({iap_id}, ver={iap_ver_id})")
                   added_iaps += 1
 
-          # Also ensure all 8 subscriptions & group are present
-          groups = get_all(f"/v1/apps/{app_id}/subscriptionGroups?limit=50")
-          for g in groups:
-              if g["id"] not in already_targets:
-                  res = call("POST", "/v1/reviewSubmissionItems", {
-                      "data": {
-                          "type": "reviewSubmissionItems",
-                          "relationships": {
-                              "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
-                              "subscriptionGroup": {"data": {"type": "subscriptionGroups", "id": g["id"]}},
-                          },
-                      }
-                  }, allow_error=True)
-                  print("  add group", g["id"], "ok" if "_error" not in res else res["_error"][:200])
-              for s in get_all(f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50"):
-                  if s["id"] not in already_targets:
-                      res = call("POST", "/v1/reviewSubmissionItems", {
-                          "data": {
-                              "type": "reviewSubmissionItems",
-                              "relationships": {
-                                  "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs_id}},
-                                  "subscription": {"data": {"type": "subscriptions", "id": s["id"]}},
-                              },
-                          }
-                      }, allow_error=True)
-                      print("  add sub", s["attributes"]["productId"], "ok" if "_error" not in res else res["_error"][:200])
+          # Count subscription group (kind 19) and subscription (kind 18) items already in submission
+          existing_kinds = []
+          for it in existing_items:
+              try:
+                  dec = base64.b64decode(it["id"] + "==").decode("utf-8", "ignore")
+                  if "|" in dec:
+                      existing_kinds.append(dec.split("|")[1])
+              except Exception:
+                  pass
+          n_group_items = existing_kinds.count("19")
+          n_sub_items = existing_kinds.count("18")
+          print(f"Existing submission item counts: group(19)={n_group_items}, sub(18)={n_sub_items}, total={len(existing_items)}")
+          if n_group_items < 1 or n_sub_items < 8:
+              print("WARNING: Expected 1 group and 8 subscriptions in submission; check manually if missing!")
 
           print(f"Summary before submit: added_iaps={added_iaps} failed_iaps={failed_iaps}")
           if failed_iaps:
