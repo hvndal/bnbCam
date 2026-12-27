@@ -144,7 +144,7 @@ jobs:
               included = [
                   {
                       "type": "inAppPurchasePrices",
-                      "id": f"${{p{n}}}",
+                      "id": "$" + "{" + f"p{n}" + "}",
                       "attributes": {"startDate": None},
                       "relationships": {
                           "inAppPurchaseV2": rel("inAppPurchases", ident),
