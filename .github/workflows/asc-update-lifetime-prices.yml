@@ -1,0 +1,185 @@
+name: ASC Update Lifetime Prices
+
+# Caps BeforeCam Trio Lifetime ($199.99 -> $99.99 USD) and Unlimited Lifetime
+# ($399.99 -> $149.99 USD) via App Store Connect API, preserving any existing
+# non-US manual discount ratios if present and letting Apple auto-equalize the rest.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/blissful-gauss-wzetmr
+    paths:
+      - .github/workflows/asc-update-lifetime-prices.yml
+
+concurrency:
+  group: beforecam-asc-pricing
+  cancel-in-progress: false
+
+jobs:
+  pricing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE_ID: com.beforecam.app
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - run: pip install --quiet pyjwt==2.* cryptography
+      - name: Update Trio ($99.99) and Portfolio ($149.99) Lifetime prices
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time, urllib.error, urllib.request
+          from decimal import Decimal
+          import jwt
+
+          raw = os.environ["ASC_KEY_P8"].strip()
+          pem = raw.replace("\\n", "\n") if "BEGIN" in raw else base64.b64decode(re.sub(r"\s+", "", raw)).decode("utf-8")
+
+          tok_cache = [None, 0]
+          def token():
+              now = int(time.time())
+              if now > tok_cache[1] - 60:
+                  tok_cache[1] = now + 900
+                  tok_cache[0] = jwt.encode(
+                      {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": tok_cache[1], "aud": "appstoreconnect-v1"},
+                      pem, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"},
+                  )
+              return tok_cache[0]
+
+          API = "https://api.appstoreconnect.apple.com"
+          def call(method, path, body=None, allow_error=False):
+              url = path if path.startswith("http") else API + path
+              for attempt in range(5):
+                  req = urllib.request.Request(
+                      url, method=method,
+                      data=json.dumps(body).encode() if body is not None else None,
+                      headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"},
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=90) as r:
+                          raw_r = r.read()
+                          return json.loads(raw_r) if raw_r else {}
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode("utf-8", "ignore")
+                      if e.code == 429 and attempt < 4:
+                          time.sleep(5 * (attempt + 1))
+                          continue
+                      if allow_error:
+                          return {"_error": f"HTTP {e.code} {msg}"}
+                      raise RuntimeError(f"{method} {path}: HTTP {e.code} {msg}")
+
+          def get_all(path):
+              out, inc = [], []
+              url = path
+              while url:
+                  page = call("GET", url)
+                  out += page.get("data", [])
+                  inc += page.get("included", [])
+                  url = page.get("links", {}).get("next")
+              return out, inc
+
+          def rel(kind, ident):
+              return {"data": {"type": kind, "id": ident}}
+
+          TARGETS = {
+              "com.beforecam.app.lifetime.trio": Decimal("99.99"),
+              "com.beforecam.app.lifetime.portfolio": Decimal("149.99"),
+          }
+
+          app = call("GET", f"/v1/apps?filter[bundleId]={os.environ['BUNDLE_ID']}")["data"][0]
+          app_id = app["id"]
+          iaps, _ = get_all(f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")
+
+          for iap in iaps:
+              pid = iap["attributes"]["productId"]
+              ident = iap["id"]
+              st = iap["attributes"]["state"]
+              # Inspect current USA + manual prices count for all 4 Lifetime IAPs
+              sched = call("GET", f"/v2/inAppPurchases/{ident}/iapPriceSchedule", allow_error=True)
+              if "_error" in sched:
+                  print(f"{pid} ({st}): sched error {sched['_error'][:200]}")
+                  continue
+              sched_id = sched["data"]["id"]
+              mans, inc = get_all(f"/v1/inAppPurchasePriceSchedules/{sched_id}/manualPrices?include=inAppPurchasePricePoint,territory&limit=200")
+              pp_map = {x["id"]: x["attributes"].get("customerPrice") for x in inc if x["type"] == "inAppPurchasePricePoints"}
+              us_cur = next((pp_map.get(m["relationships"]["inAppPurchasePricePoint"]["data"]["id"]) for m in mans if m["relationships"]["territory"]["data"]["id"] == "USA"), "?")
+              print(f"{pid} ({st}): current USA={us_cur}, manual_countries={len(mans)}")
+
+              if pid not in TARGETS:
+                  continue
+
+              target = TARGETS[pid]
+              # Preserve non-US manual discount ratios if any existed (ratio = old_manual / old_equalized)
+              usa_pts, _ = get_all(f"/v2/inAppPurchases/{ident}/pricePoints?filter[territory]=USA&limit=200")
+              new_usa_pt = next((p for p in usa_pts if Decimal(p["attributes"]["customerPrice"]) == target), None)
+              if not new_usa_pt:
+                  raise RuntimeError(f"No USA price point matching {target} for {pid}")
+
+              chosen = [new_usa_pt]
+              non_us_mans = [m for m in mans if m["relationships"]["territory"]["data"]["id"] != "USA"]
+              if non_us_mans:
+                  print(f"  preserving relative ratios for {len(non_us_mans)} existing non-US manual territories...")
+                  old_usa_pt = next((p for p in usa_pts if Decimal(p["attributes"]["customerPrice"]) == Decimal(us_cur)), None)
+                  if old_usa_pt:
+                      old_eq, _ = get_all(f"/v1/inAppPurchasePricePoints/{old_usa_pt['id']}/equalizations?include=territory&limit=200")
+                      old_eq_map = {p["relationships"]["territory"]["data"]["id"]: Decimal(p["attributes"]["customerPrice"]) for p in old_eq}
+                      new_eq, _ = get_all(f"/v1/inAppPurchasePricePoints/{new_usa_pt['id']}/equalizations?include=territory&limit=200")
+                      new_eq_map = {p["relationships"]["territory"]["data"]["id"]: Decimal(p["attributes"]["customerPrice"]) for p in new_eq}
+                      for m in non_us_mans:
+                          code = m["relationships"]["territory"]["data"]["id"]
+                          old_val = Decimal(pp_map.get(m["relationships"]["inAppPurchasePricePoint"]["data"]["id"]) or "0")
+                          old_full = old_eq_map.get(code, Decimal("0"))
+                          new_full = new_eq_map.get(code, Decimal("0"))
+                          if old_val > 0 and old_full > 0 and new_full > 0:
+                              ratio = old_val / old_full
+                              want = new_full * ratio
+                              t_pts, _ = get_all(f"/v2/inAppPurchases/{ident}/pricePoints?filter[territory]={code}&limit=200")
+                              real = [p for p in t_pts if Decimal(p["attributes"]["customerPrice"]) > 0]
+                              picked = min(real, key=lambda p: (abs(Decimal(p["attributes"]["customerPrice"]) - want), Decimal(p["attributes"]["customerPrice"])))
+                              chosen.append(picked)
+                              print(f"    {code}: {old_val} ({int(ratio*100)}%) -> {picked['attributes']['customerPrice']} (full {new_full})")
+
+              included = [
+                  {
+                      "type": "inAppPurchasePrices",
+                      "id": f"${{p{n}}}",
+                      "attributes": {"startDate": None},
+                      "relationships": {
+                          "inAppPurchaseV2": rel("inAppPurchases", ident),
+                          "inAppPurchasePricePoint": rel("inAppPurchasePricePoints", p["id"]),
+                      },
+                  }
+                  for n, p in enumerate(chosen)
+              ]
+              res = call("POST", "/v1/inAppPurchasePriceSchedules", {
+                  "data": {
+                      "type": "inAppPurchasePriceSchedules",
+                      "relationships": {
+                          "inAppPurchase": rel("inAppPurchases", ident),
+                          "baseTerritory": rel("territories", "USA"),
+                          "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": i["id"]} for i in included]},
+                      },
+                  },
+                  "included": included,
+              }, allow_error=True)
+              if "_error" in res:
+                  raise RuntimeError(f"Failed setting price schedule for {pid}: {res['_error']}")
+              print(f"  UPDATED {pid}: USA={target} ({len(chosen)} manual countries, Apple auto-equalizes rest)")
+
+          # Read back final prices + confirm review submission still WAITING_FOR_REVIEW
+          print("\n=== VERIFY FINAL PRICES & REVIEW STATE ===")
+          for iap in iaps:
+              pid = iap["attributes"]["productId"]
+              ident = iap["id"]
+              st = iap["attributes"]["state"]
+              sched = call("GET", f"/v2/inAppPurchases/{ident}/iapPriceSchedule")
+              mans, inc = get_all(f"/v1/inAppPurchasePriceSchedules/{sched['data']['id']}/manualPrices?include=inAppPurchasePricePoint,territory&limit=200")
+              pp_map = {x["id"]: x["attributes"].get("customerPrice") for x in inc if x["type"] == "inAppPurchasePricePoints"}
+              us_cur = next((pp_map.get(m["relationships"]["inAppPurchasePricePoint"]["data"]["id"]) for m in mans if m["relationships"]["territory"]["data"]["id"] == "USA"), "?")
+              print(f"  {pid}: state={st} USA={us_cur} manual={len(mans)}")
+          vers, _ = get_all(f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=5")
+          for v in vers:
+              print(f"  ver={v['attributes']['versionString']} state={v['attributes']['appStoreState']}")
+          PY
