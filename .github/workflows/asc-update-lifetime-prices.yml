@@ -18,7 +18,7 @@ concurrency:
 jobs:
   pricing:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -30,7 +30,7 @@ jobs:
       - name: Update Trio ($99.99) and Portfolio ($149.99) Lifetime prices
         run: |
           python3 - <<'PY'
-          import base64, json, os, re, time, urllib.error, urllib.request
+          import base64, concurrent.futures, json, os, re, time, urllib.error, urllib.request
           from decimal import Decimal
           import jwt
 
@@ -111,6 +111,9 @@ jobs:
                   continue
 
               target = TARGETS[pid]
+              if us_cur != "?" and Decimal(us_cur) == target:
+                  print(f"  SKIP {pid}: already at USA={us_cur}")
+                  continue
               # Preserve non-US manual discount ratios if any existed (ratio = old_manual / old_equalized)
               usa_pts, _ = get_all(f"/v2/inAppPurchases/{ident}/pricePoints?filter[territory]=USA&limit=200")
               new_usa_pt = next((p for p in usa_pts if Decimal(p["attributes"]["customerPrice"]) == target), None)
@@ -127,19 +130,27 @@ jobs:
                       old_eq_map = {p["relationships"]["territory"]["data"]["id"]: Decimal(p["attributes"]["customerPrice"]) for p in old_eq}
                       new_eq, _ = get_all(f"/v1/inAppPurchasePricePoints/{new_usa_pt['id']}/equalizations?include=territory&limit=200")
                       new_eq_map = {p["relationships"]["territory"]["data"]["id"]: Decimal(p["attributes"]["customerPrice"]) for p in new_eq}
-                      for m in non_us_mans:
+
+                      def pick_one(m):
                           code = m["relationships"]["territory"]["data"]["id"]
                           old_val = Decimal(pp_map.get(m["relationships"]["inAppPurchasePricePoint"]["data"]["id"]) or "0")
                           old_full = old_eq_map.get(code, Decimal("0"))
                           new_full = new_eq_map.get(code, Decimal("0"))
-                          if old_val > 0 and old_full > 0 and new_full > 0:
-                              ratio = old_val / old_full
-                              want = new_full * ratio
-                              t_pts, _ = get_all(f"/v2/inAppPurchases/{ident}/pricePoints?filter[territory]={code}&limit=200")
-                              real = [p for p in t_pts if Decimal(p["attributes"]["customerPrice"]) > 0]
-                              picked = min(real, key=lambda p: (abs(Decimal(p["attributes"]["customerPrice"]) - want), Decimal(p["attributes"]["customerPrice"])))
-                              chosen.append(picked)
-                              print(f"    {code}: {old_val} ({int(ratio*100)}%) -> {picked['attributes']['customerPrice']} (full {new_full})")
+                          if not (old_val > 0 and old_full > 0 and new_full > 0):
+                              return None, None
+                          ratio = old_val / old_full
+                          want = new_full * ratio
+                          t_pts, _ = get_all(f"/v2/inAppPurchases/{ident}/pricePoints?filter[territory]={code}&limit=200")
+                          real = [p for p in t_pts if Decimal(p["attributes"]["customerPrice"]) > 0]
+                          picked = min(real, key=lambda p: (abs(Decimal(p["attributes"]["customerPrice"]) - want), Decimal(p["attributes"]["customerPrice"])))
+                          return picked, f"    {code}: {old_val} ({int(ratio*100)}%) -> {picked['attributes']['customerPrice']} (full {new_full})"
+
+                      with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+                          for picked, line in ex.map(pick_one, non_us_mans):
+                              if picked:
+                                  chosen.append(picked)
+                                  if line:
+                                      print(line)
 
               included = [
                   {
