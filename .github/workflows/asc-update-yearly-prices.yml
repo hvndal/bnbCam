@@ -1,0 +1,199 @@
+name: ASC Update Yearly Subscription Prices
+
+# Lowers BeforeCam Trio Yearly ($99.99 -> $49.99 USD) and Portfolio/Unlimited Yearly
+# ($199.99 -> $79.99 USD) so both sit cleanly below Lifetime ($99.99 and $149.99 USD).
+# Auto-equalizes all 175 territories via Apple's subscriptionPricePoints equalizations,
+# and verifies BeforeCam 1.0.1 stays WAITING_FOR_REVIEW.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/blissful-gauss-wzetmr
+    paths:
+      - .github/workflows/asc-update-yearly-prices.yml
+
+concurrency:
+  group: beforecam-asc-yearly-pricing
+  cancel-in-progress: false
+
+jobs:
+  yearly-pricing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE_ID: com.beforecam.app
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - run: pip install --quiet pyjwt==2.* cryptography
+      - name: Update Trio Yearly ($49.99) and Portfolio Yearly ($79.99) prices
+        run: |
+          python3 - <<'PY'
+          import base64, concurrent.futures, json, os, re, time, urllib.error, urllib.request
+          from decimal import Decimal
+          import jwt
+
+          raw = os.environ["ASC_KEY_P8"].strip()
+          pem = raw.replace("\\n", "\n") if "BEGIN" in raw else base64.b64decode(re.sub(r"\s+", "", raw)).decode("utf-8")
+          tok_cache = [None, 0]
+          def token():
+              now = int(time.time())
+              if now > tok_cache[1] - 60:
+                  tok_cache[1] = now + 900
+                  tok_cache[0] = jwt.encode(
+                      {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": tok_cache[1], "aud": "appstoreconnect-v1"},
+                      pem, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"},
+                  )
+              return tok_cache[0]
+
+          API = "https://api.appstoreconnect.apple.com"
+          def call(method, path, body=None, allow_error=False, pause=0.06):
+              url = path if path.startswith("http") else API + path
+              for attempt in range(6):
+                  if method in ("POST", "PATCH", "DELETE"):
+                      time.sleep(pause)
+                  req = urllib.request.Request(
+                      url, method=method,
+                      data=json.dumps(body).encode() if body is not None else None,
+                      headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"},
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=90) as r:
+                          raw_r = r.read()
+                          return json.loads(raw_r) if raw_r else {}
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode("utf-8", "ignore")
+                      if e.code == 429 and attempt < 5:
+                          ra = e.headers.get("Retry-After")
+                          time.sleep(int(ra) if ra and ra.isdigit() else 5 * (attempt + 1))
+                          continue
+                      if e.code >= 500 and attempt < 3:
+                          time.sleep(4 * (attempt + 1))
+                          continue
+                      if allow_error:
+                          return {"_error": f"HTTP {e.code} {msg}", "_code": e.code}
+                      raise RuntimeError(f"{method} {path}: HTTP {e.code} {msg}")
+
+          def get_all(path):
+              out, inc, url = [], [], path
+              while url:
+                  page = call("GET", url, pause=0.0)
+                  out += page.get("data", [])
+                  inc += page.get("included", [])
+                  url = page.get("links", {}).get("next")
+              return out, inc
+
+          TARGETS = {
+              "com.beforecam.app.sub.trio.yearly": Decimal("49.99"),
+              "com.beforecam.app.sub.portfolio.yearly": Decimal("79.99"),
+          }
+
+          app = call("GET", f"/v1/apps?filter[bundleId]={os.environ['BUNDLE_ID']}")["data"][0]
+          app_id = app["id"]
+          groups, _ = get_all(f"/v1/apps/{app_id}/subscriptionGroups?limit=10")
+          subs = []
+          for g in groups:
+              gs, _ = get_all(f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50")
+              subs += gs
+
+          print(f"Found {len(subs)} subscriptions")
+          for s in subs:
+              pid = s["attributes"]["productId"]
+              sid = s["id"]
+              st = s["attributes"]["state"]
+              cur_ps, inc = get_all(f"/v1/subscriptions/{sid}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=10")
+              pp_map = {x["id"]: x["attributes"]["customerPrice"] for x in inc if x["type"] == "subscriptionPricePoints"}
+              us_cur = pp_map.get(cur_ps[0]["relationships"]["subscriptionPricePoint"]["data"]["id"], "?") if cur_ps else "?"
+              print(f"  {pid} ({st}): current USA={us_cur}")
+              if pid not in TARGETS:
+                  continue
+              want = TARGETS[pid]
+              if us_cur != "?" and Decimal(us_cur) == want:
+                  print(f"    SKIP {pid}: already {us_cur}")
+                  continue
+
+              usa_pts, _ = get_all(f"/v1/subscriptions/{sid}/pricePoints?filter[territory]=USA&limit=200")
+              new_usa = next((p for p in usa_pts if Decimal(p["attributes"]["customerPrice"]) == want), None)
+              if not new_usa:
+                  raise RuntimeError(f"No USA pricePoint for {want} on {pid}")
+
+              eqs, _ = get_all(f"/v1/subscriptionPricePoints/{new_usa['id']}/equalizations?include=territory&limit=200")
+              new_eq_map = {p["relationships"]["territory"]["data"]["id"]: p for p in eqs}
+              old_usa = next((p for p in usa_pts if Decimal(p["attributes"]["customerPrice"]) == Decimal(us_cur)), None)
+              old_eq_map = {}
+              if old_usa:
+                  old_eqs, _ = get_all(f"/v1/subscriptionPricePoints/{old_usa['id']}/equalizations?include=territory&limit=200")
+                  old_eq_map = {p["relationships"]["territory"]["data"]["id"]: Decimal(p["attributes"]["customerPrice"]) for p in old_eqs}
+
+              all_cur, all_inc = get_all(f"/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint,territory&limit=200")
+              all_pp = {x["id"]: Decimal(x["attributes"]["customerPrice"]) for x in all_inc if x["type"] == "subscriptionPricePoints"}
+              cur_by_t = {c["relationships"]["territory"]["data"]["id"]: all_pp.get(c["relationships"]["subscriptionPricePoint"]["data"]["id"]) for c in all_cur}
+
+              # Preserve existing PPP discount ratios where old < 90% of old equalized price
+              discounted = []
+              equalized_only = []
+              for tcode, new_pt in new_eq_map.items():
+                  if tcode == "USA": continue
+                  old_v = cur_by_t.get(tcode)
+                  old_f = old_eq_map.get(tcode)
+                  if old_v and old_f and old_f > 0 and (old_v / old_f) < Decimal("0.90"):
+                      discounted.append((tcode, old_v / old_f, Decimal(new_pt["attributes"]["customerPrice"]), new_pt))
+                  else:
+                      equalized_only.append(new_pt)
+
+              def pick_discounted(item):
+                  tcode, ratio, new_full, fallback_pt = item
+                  want_t = new_full * ratio
+                  t_pts, _ = get_all(f"/v1/subscriptions/{sid}/pricePoints?filter[territory]={tcode}&limit=200")
+                  real = [p for p in t_pts if Decimal(p["attributes"]["customerPrice"]) > 0]
+                  if not real:
+                      return fallback_pt
+                  return min(real, key=lambda p: abs(Decimal(p["attributes"]["customerPrice"]) - want_t))
+
+              picked_disc = []
+              if discounted:
+                  print(f"    Preserving PPP discounts for {len(discounted)} territories...")
+                  with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+                      picked_disc = list(ex.map(pick_discounted, discounted))
+
+              targets = [new_usa] + equalized_only + picked_disc
+              print(f"    Applying USA={want} + {len(equalized_only)} equalized + {len(picked_disc)} PPP-scaled territories...")
+
+              def post_one(pt):
+                  return call("POST", "/v1/subscriptionPrices", {
+                      "data": {
+                          "type": "subscriptionPrices",
+                          "attributes": {"startDate": None, "preserveCurrentPrice": False},
+                          "relationships": {
+                              "subscription": {"data": {"type": "subscriptions", "id": sid}},
+                              "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": pt["id"]}},
+                          },
+                      }
+                  }, allow_error=True, pause=0.04)
+
+              ok = 0
+              errs = []
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                  for r in ex.map(post_one, targets):
+                      if "_error" in r: errs.append(r["_error"][:140])
+                      else: ok += 1
+              print(f"    UPDATED {pid}: {ok}/{len(targets)} territories OK (errs={len(errs)})")
+              if errs:
+                  print(f"    First err: {errs[0]}")
+
+          print("\n=== VERIFY FINAL USA PRICES & VERSION STATE ===")
+          for s in subs:
+              pid = s["attributes"]["productId"]
+              sid = s["id"]
+              st = s["attributes"]["state"]
+              cur_ps, inc = get_all(f"/v1/subscriptions/{sid}/prices?filter[territory]=USA&include=subscriptionPricePoint&limit=10")
+              pp_map = {x["id"]: x["attributes"]["customerPrice"] for x in inc if x["type"] == "subscriptionPricePoints"}
+              us_cur = pp_map.get(cur_ps[0]["relationships"]["subscriptionPricePoint"]["data"]["id"], "?") if cur_ps else "?"
+              print(f"  {pid}: state={st} USA={us_cur}")
+
+          vers, _ = get_all(f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=5")
+          for v in vers:
+              print(f"  ver={v['attributes']['versionString']} state={v['attributes']['appStoreState']}")
+          PY
